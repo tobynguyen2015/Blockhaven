@@ -2,15 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Blockhaven</title>
 <meta name="claude:search" content="Blockhaven is a first-person 3D town roleplay game in the style of a blocky life-sim. Players customize avatars, spawn one of 55 furnished houses, place 175 props, drive 31 cars up to 200 mph, and explore a big map with a beach, skate park, water park, giant playground, fun fair, farm, stadium and dozens of shops. It has AI townspeople, police and wanted stars, weapons, day-night weather, room codes and live multiplayer.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1030;font-family:Fredoka,system-ui,sans-serif;user-select:none;-webkit-user-select:none;color:#fff}
-#gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-button{font:inherit;cursor:pointer;border:0;color:inherit}
+html,body{margin:0;height:100%;min-height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#0b1030;font-family:Fredoka,system-ui,sans-serif;user-select:none;-webkit-user-select:none;color:#fff}
+#gl{position:fixed;left:0;top:0;width:100vw;height:100vh;touch-action:none;display:block}
+button{font:inherit;cursor:pointer;border:0;color:inherit;touch-action:manipulation}
+#title,#pbody,#ebody,#etabs,#carDrawer,.opts,#hotbar,#chatBox{touch-action:pan-x pan-y}
 .glass{background:rgba(14,18,40,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:14px}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -69,7 +70,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity .6s;display:grid;place-items:center;font-size:24px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
 </style>
-<div id="hud" class="glass hide"><div><b id="cash">$0</b> · 🏦 <span id="bankT">$0</span> · 🎟 <span id="tix">0</span></div><div id="clock">Day 1 · 08:00</div><div id="room"></div><div id="hpw"><span>❤️</span><div id="hpb"><i id="hpi"></i></div><span id="hpt">100</span></div><div id="wanted"></div><div id="polT"></div></div>
+<div id="hud" class="glass hide"><div><b id="cash">$0</b> · 🏦 <span id="bankT">$0</span> · 🎟 <span id="tix">0</span></div><div id="clock">Day 1 · 08:00</div><div id="room"></div><div id="hpw"><span>❤️</span><div id="hpb"><i id="hpi"></i></div><span id="hpt">100</span></div><div id="wanted"></div><div id="polT" class="hide"></div></div>
 <canvas id="mini" class="hide" width="192" height="192"></canvas>
 <div id="tools" class="hide">
 <button class="glass" data-a="home" title="Home">🏡<span>Home</span></button>
@@ -147,6 +148,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .col{width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,255,255,.3)}
 .col.on{border-color:#ffd23f;transform:scale(1.1)}
 .lab{font-size:13px;opacity:.8;margin:4px 0}
+.sortRow{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 8px;font-size:13px}.sortRow span{opacity:.8}.sortRow select{font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:0;background:#fff;color:#14213d;max-width:62%}
 #chatBox{position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:26;display:flex;gap:6px;padding:6px;width:min(460px,94vw)}
 #chatIn{flex:1;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:0}
 #chatBox button{padding:0 14px;border-radius:10px;background:#2b8cff;font-weight:700}
@@ -215,7 +217,13 @@ scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,70,3
 const hemi=new THREE.HemisphereLight(0xffffff,0x4a6a3a,.75);scene.add(hemi);
 const sunL=new THREE.DirectionalLight(0xffffff,.85);scene.add(sunL);scene.add(sunL.target);
 const amb=new THREE.AmbientLight(0xffffff,.3);scene.add(amb);
-function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+let lastW=0,lastH=0;
+function resize(){const el=renderer.domElement,vv=window.visualViewport,w=Math.max(1,Math.round(Math.max(innerWidth,document.documentElement.clientWidth||0,vv?vv.width*vv.scale:0))),h=Math.max(1,Math.round(Math.max(innerHeight,document.documentElement.clientHeight||0,vv?vv.height*vv.scale:0)));if(w===lastW&&h===lastH&&el.style.width===w+'px')return;lastW=w;lastH=h;el.style.width=w+'px';el.style.height=h+'px';renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('orientationchange',()=>{setTimeout(resize,250);setTimeout(resize,800)});if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(resize,50));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(resize,100);setTimeout(resize,600)}});
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+renderer.domElement.addEventListener('webglcontextlost',e=>e.preventDefault());
 addEventListener('resize',resize);resize();
 
 const BOX=new THREE.BoxGeometry(1,1,1);
@@ -257,7 +265,27 @@ let panelOpen=false;
 function openPanel(title,html,bind){$('ptitle').textContent=title;$('pbody').innerHTML=html;$('panel').classList.remove('hide');panelOpen=true;exitLock();if(bind)bind($('pbody'))}
 function closePanel(){$('panel').classList.add('hide');panelOpen=false}
 $('pclose').onclick=closePanel;
-function choices(title,list){openPanel(title,`<div class="grid">${list.map((c,i)=>`<button class="it" data-i="${i}">${esc(c.t)}${c.s?`<small>${esc(c.s)}</small>`:''}</button>`).join('')}</div>`,b=>{b.querySelectorAll('.it').forEach(el=>el.onclick=()=>{sfx.click();const c=list[+el.dataset.i];if(!c.keep)closePanel();c.f&&c.f()})})}
+
+/* ---------- list sorting (every list starts A → Z; the dropdown changes it, remembered per list) ---------- */
+const SORTP=Object.assign({},store.get('bh_sort')||{});
+const nameKey=v=>String(v).replace(/^[^\p{L}\p{N}]+/u,'').toLowerCase();
+const AZ=[['az','A → Z','name',1],['za','Z → A','name',-1]],ORIG=['orig','Original order'];
+const SORT_OPTS={
+ props:[...AZ,['plh','Price: low to high','price',1],['phl','Price: high to low','price',-1],['int','Interactive first','inter',-1],ORIG],
+ travel:[...AZ,['near','Nearest first','dist',1],['far','Farthest first','dist',-1],['park','Parks & outdoor first','park',-1],ORIG],
+ cars:[...AZ,['fast','Fastest first','speed',-1],['slow','Slowest first','speed',1],['seats','Most seats','seats',-1],ORIG],
+ houses:[...AZ,['big','Biggest first','size',-1],['small','Smallest first','size',1],['floors','Most floors','floors',-1],ORIG],
+ items:[...AZ,['type','By type','type',1],['most','Most owned','count',-1],ORIG],
+ shop:[...AZ,['plh','Price: low to high','price',1],['phl','Price: high to low','price',-1],ORIG]};
+function sortList(kind,arr,get){const opt=SORT_OPTS[kind].find(o=>o[0]===(SORTP[kind]||'az'))||SORT_OPTS[kind][0];const a=arr.map((x,i)=>[x,i]);if(opt[0]==='orig')return arr.slice();
+ const byName=(x,y)=>nameKey(get.name(x)).localeCompare(nameKey(get.name(y)),undefined,{numeric:true});
+ a.sort(([x,i],[y,j])=>{let d=0;if(opt[2]==='name')d=byName(x,y)*opt[3];else{d=((+get[opt[2]](x)||0)-(+get[opt[2]](y)||0))*opt[3];if(!d)d=byName(x,y)}return d||i-j});return a.map(e=>e[0])}
+function sortUI(kind){const cur=SORTP[kind]||'az';return`<div class="sortRow"><span>Sort:</span><select data-sort="${kind}">${SORT_OPTS[kind].map(o=>`<option value="${o[0]}"${o[0]===cur?' selected':''}>${o[1]}</option>`).join('')}</select></div>`}
+function bindSort(b,reopen){b.querySelectorAll('[data-sort]').forEach(el=>el.onchange=()=>{SORTP[el.dataset.sort]=el.value;store.set('bh_sort',SORTP);const sc=$('pbody').scrollTop;reopen();})}
+const ITYPE={melee:0,gun:1,throw:2,heal:3};
+const priceOf=c=>{const m=/^\$([\d,]+)/.exec(c&&c.s||'');return m?+m[1].replace(/,/g,''):null};
+function choices(title,list){const idx=list.map((c,i)=>i),priced=idx.filter(i=>priceOf(list[i])!==null),shop=priced.length>=3;const order=shop?[...idx.filter(i=>priceOf(list[i])===null),...sortList('shop',priced,{name:i=>list[i].t,price:i=>priceOf(list[i])})]:idx;
+ openPanel(title,`${shop?sortUI('shop'):''}<div class="grid">${order.map(i=>{const c=list[i];return`<button class="it" data-i="${i}">${esc(c.t)}${c.s?`<small>${esc(c.s)}</small>`:''}</button>`}).join('')}</div>`,b=>{bindSort(b,()=>choices(title,list));b.querySelectorAll('.it').forEach(el=>el.onclick=()=>{sfx.click();const c=list[+el.dataset.i];if(!c.keep)closePanel();c.f&&c.f()})})}
 function fadeDo(text,fn){const f=$('fade');f.textContent=text||'';f.style.opacity=1;setTimeout(()=>{fn&&fn();setTimeout(()=>{f.style.opacity=0},400)},650)}
 
 /* ---------- player state ---------- */
@@ -392,6 +420,7 @@ box:st=>({label:()=>'Open box',act:()=>{toast(mpick(['📦 Just packing peanuts.
 stove:st=>({label:()=>'Cook food',act:()=>{toast(mpick(['🍳 You made pancakes!','🍝 Spaghetti night!','🥘 Delicious stew.']))}})
 };
 const furnState=[];
+const RIDEABLES=[];
 function addFurn(parent,type,x,z,rot=0,opt={}){
 const g=new THREE.Group();g.position.set(x,opt.y||0,z);g.rotation.y=rot*Math.PI/2;parent.add(g);
 const st=Object.assign({type,g,on:false,open:false},opt);
@@ -402,8 +431,9 @@ if(ITS[type])setIt(g,ITS[type](st));
 if(type==='safe'||type==='bigsafe')safes.push(st);
 if(meta.def&&(meta.def.k==='ball'||meta.def.k==='throw'))physAdd(st);
 if(st.door||st.doors||st.mat||st.anim)furnState.push(st);
+if(meta.def&&meta.def.k==='ride')RIDEABLES.push(st);
 return st}
-function removeFurn(st){st.g.parent&&st.g.parent.remove(st.g);const set=new Set();st.g.traverse(o=>set.add(o));inter=inter.filter(m=>!set.has(m));if(st.col){const i=cols.indexOf(st.col);if(i>=0)cols.splice(i,1)}const k=furnState.indexOf(st);if(k>=0)furnState.splice(k,1);const s=safes.indexOf(st);if(s>=0)safes.splice(s,1)}
+function removeFurn(st){st.g.parent&&st.g.parent.remove(st.g);const set=new Set();st.g.traverse(o=>set.add(o));inter=inter.filter(m=>!set.has(m));if(st.col){const i=cols.indexOf(st.col);if(i>=0)cols.splice(i,1)}const k=furnState.indexOf(st);if(k>=0)furnState.splice(k,1);const s=safes.indexOf(st);if(s>=0)safes.splice(s,1);const q=RIDEABLES.indexOf(st);if(q>=0)RIDEABLES.splice(q,1)}
 
 /* ---------- prop catalog (data-driven) ---------- */
 const GEO={};
@@ -684,14 +714,18 @@ else{toast(`💰 You stole $${m} from ${st.ownerName}'s safe!`,3000);const bot=b
 /* ---------- world: ground & roads ---------- */
 const WORLD=300;
 const RX=[-230,-160,-90,-30,30,90,160,230],RZ=[-230,-160,-90,-30,30,90,160,230];
-const INNER=[-30,30];const rext=v=>INNER.includes(v)?95:WORLD-2;
+const INNER=[-30,30];
+// road spans: h=1 for east-west roads (span in x), h=0 for north-south roads (span in z)
+const rlo=(h,v)=>INNER.includes(v)?-95:h?-(WORLD-2):-237.4;
+const rhi=(h,v)=>INNER.includes(v)?95:(h&&(v===-160||v===230))?167.4:WORLD-2;
+const inSpan=(h,v,t,m=0)=>t>=rlo(h,v)-m&&t<=rhi(h,v)+m;
 function plane(x,y,z,w,d,mat){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);scene.add(m);return m}
 plane(0,0,30,WORLD*2+80,WORLD*2+20,M(0x5fae4f));
 const roadM=M(0x3b3f45),walkM=M(0xc9c5bc),lineM=M(0xffd23f);
-for(const x of RX){const e=rext(x),len=e*2;plane(x,.02,0,10,len,roadM);plane(x-6.2,.03,0,2.4,len,walkM);plane(x+6.2,.03,0,2.4,len,walkM)}
-for(const z of RZ){const e=rext(z),len=e*2;plane(0,.021,z,len,10,roadM);plane(0,.031,z-6.2,len,2.4,walkM);plane(0,.031,z+6.2,len,2.4,walkM)}
-for(const x of RX){const e=rext(x);for(let z=-e+3;z<e-3;z+=6)if(!RZ.some(r=>Math.abs(z-r)<6))instAt('dash',scene,x,.035,z,.25,.01,2.5)}
-for(const z of RZ){const e=rext(z);for(let x=-e+3;x<e-3;x+=6)if(!RX.some(r=>Math.abs(x-r)<6))instAt('dash',scene,x,.035,z,2.5,.01,.25)}
+for(const x of RX){const a=rlo(0,x),b=rhi(0,x),len=b-a,c=(a+b)/2;plane(x,.02,c,10,len,roadM);plane(x-6.2,.03,c,2.4,len,walkM);plane(x+6.2,.03,c,2.4,len,walkM)}
+for(const z of RZ){const a=rlo(1,z),b=rhi(1,z),len=b-a,c=(a+b)/2;plane(c,.021,z,len,10,roadM);plane(c,.031,z-6.2,len,2.4,walkM);plane(c,.031,z+6.2,len,2.4,walkM)}
+for(const x of RX){for(let z=rlo(0,x)+3;z<rhi(0,x)-3;z+=6)if(!RZ.some(r=>Math.abs(z-r)<6&&inSpan(1,r,x)))instAt('dash',scene,x,.035,z,.25,.01,2.5)}
+for(const z of RZ){for(let x=rlo(1,z)+3;x<rhi(1,z)-3;x+=6)if(!RX.some(r=>Math.abs(x-r)<6&&inSpan(0,r,z)))instAt('dash',scene,x,.035,z,2.5,.01,.25)}
 flushInst('dash',BOX,lineM);
 // border hedges (south, east, west); the north edge is the ocean
 B(scene,0,0,WORLD+3,WORLD*2+8,1.6,1.5,M(0x2d6a2d));for(const s of[-1,1])B(scene,s*(WORLD+3),0,-10,1.5,1.6,WORLD*2-30,M(0x2d6a2d));
@@ -701,10 +735,10 @@ const ocean=plane(0,.32,-305,WORLD*2+200,90,new THREE.MeshLambertMaterial({color
 plane(0,.004,-305,WORLD*2+200,90,M(0xd9c48a));
 // street lights
 const lightPts=[];
-for(const x of RX)for(const z of RZ)if(Math.abs(z)<=rext(x)&&Math.abs(x)<=rext(z))lightPts.push([x+6.8,z+6.8]);
-for(const x of RX){const e=rext(x);for(let z=-e+10;z<=e-10;z+=24)if(!RZ.some(r=>Math.abs(z-r)<10))lightPts.push([x+6.8,z])}
-for(const z of RZ){const e=rext(z);if(e<100)continue;for(let x=-e+10;x<=e-10;x+=30)if(!RX.some(r=>Math.abs(x-r)<10))lightPts.push([x,z+6.8])}
-for(const[x,z]of lightPts){instAt('pole',scene,x,0,z,.18,5,.18);instAt('bulb',scene,x-.4,5,z,1,.25,.5)}
+for(const x of RX)for(const z of RZ)if(inSpan(0,x,z)&&inSpan(1,z,x))lightPts.push([x+6.8,z+6.8]);
+for(const x of RX){for(let z=rlo(0,x)+10;z<=rhi(0,x)-10;z+=24)if(!RZ.some(r=>Math.abs(z-r)<10&&inSpan(1,r,x)))lightPts.push([x+6.8,z])}
+for(const z of RZ){if(INNER.includes(z))continue;for(let x=rlo(1,z)+10;x<=rhi(1,z)-10;x+=30)if(!RX.some(r=>Math.abs(x-r)<10&&inSpan(0,r,z)))lightPts.push([x,z+6.8])}
+for(const[x,z]of lightPts){instAt('pole',scene,x,0,z,.18,5,.18);instAt('bulb',scene,x-.4,5,z,1,.25,.5);cols.push({minX:x-.14,maxX:x+.14,minZ:z-.14,maxZ:z+.14,minY:0,maxY:5,on:true})}
 flushInst('pole',BOX,M(0x2f3640));flushInst('bulb',BOX,bulbMat);
 // water you can swim in (pools, ocean, lakes)
 const WATERS=[{minX:-WORLD,maxX:WORLD,minZ:-WORLD-40,maxZ:-262,top:1.2,n:'ocean'}];
@@ -756,13 +790,14 @@ function renderHotbar(){const hb=$('hotbar');if(!hb)return;const ks=invKeys();hb
 hb.querySelectorAll('.hs').forEach(b=>b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audio();equip(b.dataset.k)}));
 const W=P.eq&&ITEMS[P.eq];$('atkB').classList.toggle('hide',!(isTouch&&W&&W.type!=='heal'&&!P.inCar));if(W)$('atkB').innerHTML=W.type==='melee'?'SWING':W.type==='throw'?`THROW<small>×${P.inv[P.eq]||0}</small>`:reloadT>0?'RELOAD':`FIRE<small>${P.ammo[P.eq]}/${W.mag}</small>`;
 $('ammo').textContent=!isTouch&&W&&W.mag?(reloadT>0?'Reloading…':`${P.ammo[P.eq]} / ${W.mag}`):'';hb.classList.toggle('hide',!ks.length||!!P.inCar||!started)}
-function openItems(){const ks=invKeys();openPanel('Items',`<div class="lab">Health ${Math.round(P.hp)}/100 · Buy weapons at <b>Blade & Blaster</b> and healing at the <b>Pharmacy</b> (next to the mall). Open a cabinet, fridge or your car trunk to store things.</div>${ks.length?`<div class="grid">${ks.map(k=>{const I=ITEMS[k];return`<div class="it"><b>${I.e} ${esc(I.n)}</b> ×${P.inv[k]}<small>${statLine(k)}</small><div class="row" style="margin-top:6px"><button class="opt" data-eq="${k}">${I.type==='heal'?'Use':P.eq===k?'Put away':'Equip'}</button><button class="opt" data-drop="${k}">Place</button></div></div>`}).join('')}</div>`:'<div class="lab">You have no items yet.</div>'}`,b=>{
-b.querySelectorAll('[data-eq]').forEach(el=>el.onclick=()=>{closePanel();equip(el.dataset.eq)});b.querySelectorAll('[data-drop]').forEach(el=>el.onclick=()=>{closePanel();dropItem(el.dataset.drop)})})}
+function openItems(){const ks=invKeys();const sk=sortList('items',ks,{name:k=>ITEMS[k].n,type:k=>ITYPE[ITEMS[k].type],count:k=>P.inv[k]});openPanel('Items',`<div class="lab">Health ${Math.round(P.hp)}/100 · Buy weapons at <b>Blade & Blaster</b> and healing at the <b>Pharmacy</b> (next to the mall). Open a cabinet, fridge or your car trunk to store things.</div>${ks.length?`${sortUI('items')}<div class="grid">${sk.map(k=>{const I=ITEMS[k];return`<div class="it"><b>${I.e} ${esc(I.n)}</b> ×${P.inv[k]}<small>${statLine(k)}</small><div class="row" style="margin-top:6px"><button class="opt" data-eq="${k}">${I.type==='heal'?'Use':P.eq===k?'Put away':'Equip'}</button><button class="opt" data-drop="${k}">Place</button></div></div>`}).join('')}</div>`:'<div class="lab">You have no items yet.</div>'}`,b=>{
+bindSort(b,openItems);b.querySelectorAll('[data-eq]').forEach(el=>el.onclick=()=>{closePanel();equip(el.dataset.eq)});b.querySelectorAll('[data-drop]').forEach(el=>el.onclick=()=>{closePanel();dropItem(el.dataset.drop)})})}
 function dropItem(k){if(!P.inv[k])return;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let x=P.pos.x+fx*1.3,z=P.pos.z+fz*1.3;if(!freeAt(x,z)){x=P.pos.x;z=P.pos.z}const[y]=groundAt(x,z,P.pos.y+1.2);const rec={t:'drop',k,x:Math.round(x*4)/4,y,z:Math.round(z*4)/4,r:Math.floor(Math.random()*4)};removeInv(k);P.placed.push(rec);spawnDrop(rec);toast(`${ITEMS[k].e} Placed ${ITEMS[k].n}.`,1300);sfx.pop();save()}
-function spawnDrop(rec){const g=itemModel(rec.k,true);g.position.set(rec.x,rec.y+.02,rec.z);g.rotation.y=(rec.r||0)*Math.PI/2;scene.add(g);setIt(g,{label:()=>`Pick up ${ITEMS[rec.k].n}`,act:()=>{scene.remove(g);dropInter(g);const i=P.placed.indexOf(rec);if(i>=0)P.placed.splice(i,1);addInv(rec.k);toast(`${ITEMS[rec.k].e} Picked up ${ITEMS[rec.k].n}.`,1300);save()}})}
+function dropTag(k){const s=label(`${ITEMS[k].e} ${ITEMS[k].n}`,'#ffffff',.7);s.position.y=.7;return s}
+function spawnDrop(rec){const g=itemModel(rec.k,true);g.add(dropTag(rec.k));g.position.set(rec.x,rec.y+.02,rec.z);g.rotation.y=(rec.r||0)*Math.PI/2;scene.add(g);setIt(g,{label:()=>`Pick up ${ITEMS[rec.k].n}`,act:()=>{scene.remove(g);dropInter(g);const i=P.placed.indexOf(rec);if(i>=0)P.placed.splice(i,1);addInv(rec.k);toast(`${ITEMS[rec.k].e} Picked up ${ITEMS[rec.k].n}.`,1300);save()}})}
 function storeOf(st){if(st.storeKey)return P.store[st.storeKey]||(P.store[st.storeKey]=[]);if(st.rec)return st.rec.s||(st.rec.s=[]);return st.store||(st.store=[])}
-function openStorage(name,arr){const ks=invKeys();openPanel(name,`<div class="lab">Inside (${arr.length}/12)</div><div class="grid">${arr.length?arr.map((k,i)=>ITEMS[k]?`<button class="it" data-take="${i}">${ITEMS[k].e} ${esc(ITEMS[k].n)}<small>Take</small></button>`:'').join(''):'<div class="lab">Empty.</div>'}</div><div class="lab" style="margin-top:10px">Your items</div><div class="grid">${ks.length?ks.map(k=>`<button class="it" data-put="${k}">${ITEMS[k].e} ${esc(ITEMS[k].n)} ×${P.inv[k]}<small>Store</small></button>`).join(''):'<div class="lab">You have no items.</div>'}</div>`,b=>{
-b.querySelectorAll('[data-take]').forEach(el=>el.onclick=()=>{const k=arr.splice(+el.dataset.take,1)[0];if(k)addInv(k);sfx.pop();save();openStorage(name,arr)});
+function openStorage(name,arr){const IG={name:k=>ITEMS[k]?ITEMS[k].n:k,type:k=>ITEMS[k]?ITYPE[ITEMS[k].type]:9,count:k=>P.inv[k]||arr.filter(x=>x===k).length};const ks=sortList('items',invKeys(),IG),inside=sortList('items',arr.map((k,i)=>i),{name:i=>IG.name(arr[i]),type:i=>IG.type(arr[i]),count:i=>IG.count(arr[i])});openPanel(name,`${sortUI('items')}<div class="lab">Inside (${arr.length}/12)</div><div class="grid">${arr.length?inside.map(i=>[arr[i],i]).map(([k,i])=>ITEMS[k]?`<button class="it" data-take="${i}">${ITEMS[k].e} ${esc(ITEMS[k].n)}<small>Take</small></button>`:'').join(''):'<div class="lab">Empty.</div>'}</div><div class="lab" style="margin-top:10px">Your items</div><div class="grid">${ks.length?ks.map(k=>`<button class="it" data-put="${k}">${ITEMS[k].e} ${esc(ITEMS[k].n)} ×${P.inv[k]}<small>Store</small></button>`).join(''):'<div class="lab">You have no items.</div>'}</div>`,b=>{
+bindSort(b,()=>openStorage(name,arr));b.querySelectorAll('[data-take]').forEach(el=>el.onclick=()=>{const k=arr.splice(+el.dataset.take,1)[0];if(k)addInv(k);sfx.pop();save();openStorage(name,arr)});
 b.querySelectorAll('[data-put]').forEach(el=>el.onclick=()=>{if(arr.length>=12){toast('It\'s full!');return}const k=el.dataset.put;removeInv(k);arr.push(k);sfx.pop();save();openStorage(name,arr)})})}
 // combat helpers
 function camDir(){return new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion)}
@@ -955,7 +990,7 @@ flushInst('win',BOX,winMat);
 /* ---------- trees & decor ---------- */
 
 function carModel(c){const g=new THREE.Group();B(g,0,.35,0,1.9,.7,4,M(c));B(g,0,1.05,-.2,1.7,.6,2.2,M(c));B(g,0,1.08,-.2,1.72,.5,2,glassMat);for(const[x,z]of[[-.95,-1.3],[.95,-1.3],[-.95,1.3],[.95,1.3]])B(g,x,0,z,.25,.7,.7,M(0x111111));B(g,-.6,.55,2.01,.35,.18,.02,M(0xfff3b0));B(g,.6,.55,2.01,.35,.18,.02,M(0xfff3b0));return g}
-const carSpots=[[157.5,-60,0],[162.5,40,0],[227.5,-130,0],[-157.5,80,0],[-232.5,-40,0],[0,157.5,1],[60,232.5,1],[-60,162.5,1],[120,-157.5,1],[-120,-162.5,1],[200,232.5,1],[-200,157.5,1],[-60,-27.5,1],[-48,-27.5,1],[0,-32.5,1],[12,-32.5,1],[60,-27.5,1],[-27.5,0,0],[-27.5,14,0],[27.5,-8,0],[32.5,20,0],[-60,32.5,1],[0,27.5,1],[48,27.5,1],[60,87.5,1],[-70,92.5,1],[92.5,-40,0],[-87.5,20,0],[-58,-92.5,1],[64,-92.5,1]];
+const carSpots=[[157.5,-60,0],[162.5,40,0],[227.5,-130,0],[-157.5,80,0],[-232.5,-40,0],[0,157.5,1],[60,232.5,1],[-60,162.5,1],[120,-157.5,1],[-120,-162.5,1],[-200,232.5,1],[-200,157.5,1],[-60,-27.5,1],[-48,-27.5,1],[0,-32.5,1],[12,-32.5,1],[60,-27.5,1],[-27.5,0,0],[-27.5,14,0],[27.5,-8,0],[32.5,20,0],[-60,32.5,1],[0,27.5,1],[48,27.5,1],[60,87.5,1],[-70,92.5,1],[92.5,-40,0],[-87.5,20,0],[-58,-92.5,1],[64,-92.5,1]];
 const decorCars=[];for(const[x,z,r]of carSpots){const c=carModel(mpick(['#e63946','#2b8cff','#ffd23f','#06d6a0','#ffffff','#212529','#8338ec','#ff8c42']));c.position.set(x,0,z);c.rotation.y=r*Math.PI/2;scene.add(c);decorCars.push({g:c,col:colFrom(c),x,z,r})}
 {const pc=carModel('#ffffff');B(pc,0,1.35,-.2,1,.2,.4,M(0x2b8cff));B(pc,0,.75,0,1.92,.3,4,M(0x14213d));pc.position.set(-75,0,-86);scene.add(pc);decorCars.push({g:pc,col:colFrom(pc),x:-75,z:-86,r:0,police:1})}
 
@@ -1066,7 +1101,7 @@ function furnishHouse(ig,D,owner,ownerName,w,d,two,zEnd){
   packItem(ig,up,uo,X.includes('gamer')?'bunkbed':big?'canopybed':'bed','BLR');packItem(ig,up,uo,'nightstand','BLR');packItem(ig,up,uo,'wardrobe','LBR');packItem(ig,up,uo,'dresser','BLR');
   packItem(ig,up,uo,X.includes('gamer')?'computer':'desk','BRL');packItem(ig,up,uo,'gamingchair','BRL');packItem(ig,up,uo,'mirror','LRB');packItem(ig,up,uo,'toychest','LRB');packItem(ig,up,uo,'bookshelf','LRB');packItem(ig,up,uo,'floorlamp','LRB');packItem(ig,up,uo,'plant','LRB');packItem(ig,up,uo,'beanbag','LRB');if(big){packItem(ig,up,uo,'vanity','LRB');packItem(ig,up,uo,'bed','BLR')}}
  return res}
-function yardProps(g,D,w,d){const r=Math.random();const opts=['bbq','swingset','trampoline','picnictable','hammock','firepit','bballhoop','patioumbrella'];if(D.x.includes('pool')){addFurn(g,'loungechair',-w*.3,-d/2-4.5,0);addFurn(g,'loungechair',w*.3,-d/2-4.5,0);addFurn(g,'poolring',0,-d/2-4.5,0);return}const k=opts[Math.floor(r*opts.length)];addFurn(g,k,w/4,-d/2-4,0);addFurn(g,'flowerbed',-w/4,-d/2-1.6,0)}
+function yardProps(g,D,w,d,plot){const r=(hashStr((D.n||'')+'|'+(plot?plot.x+','+plot.z:''))%997)/997;const opts=['bbq','swingset','trampoline','picnictable','hammock','firepit','bballhoop','patioumbrella'];if(D.x.includes('pool')){addFurn(g,'loungechair',-w*.3,-d/2-4.5,0);addFurn(g,'loungechair',w*.3,-d/2-4.5,0);addFurn(g,'poolring',0,-d/2-4.5,0);return}const k=opts[Math.floor(r*opts.length)];addFurn(g,k,w/4,-d/2-4,0);addFurn(g,'flowerbed',-w/4,-d/2-1.6,0)}
 
 function buildHouse(di,plot,owner){
 const D=HOUSES[di],g=new THREE.Group();g.position.set(plot.x,0,plot.z);g.rotation.y=plot.rot*Math.PI/2;scene.add(g);g.updateMatrixWorld(true);
@@ -1105,7 +1140,7 @@ let zEnd=0;if(two){const n=9,step=.33,zs=d/2-1.6;for(let i=0;i<n;i++)BC(ig,w/2-1
 const fr=furnishHouse(ig,D,owner,ownerName,w,d,two,zEnd);
 if(fr.cab){if(owner==='me')fr.cab.storeKey='house';else if(owner&&owner.name&&Math.random()<.35)fr.cab.store=[mpick(['bat','bandage','soda','pistol','bomb'])]}
 if(fr.fridge){if(owner==='me')fr.fridge.storeKey='fridge';else if(Math.random()<.3)fr.fridge.store=['soda']}
-yardProps(g,D,w,d);
+yardProps(g,D,w,d,plot);
 const h={g,ig,di,plot,owner,cols:cols.slice(c0),inter:inter.slice(i0),safes:safes.slice(s0),furn:furnState.slice(f0),doors:doors.slice(d0),H};
 plot.house=h;return h}
 function removeHouse(h){scene.remove(h.g);const cs=new Set(h.cols),is=new Set(h.inter),ss=new Set(h.safes),fs=new Set(h.furn),ds=new Set(h.doors);
@@ -1130,8 +1165,8 @@ function physTick(dt){for(const st of phys){const g=st.g;if(!g.parent||!g.visibl
  if(p.y<=gy+.001&&Math.hypot(st.v.x,st.v.z)<.15&&Math.abs(st.v.y)<.1){st.moving=false;if(st.rec){st.rec.x=Math.round(p.x*4)/4;st.rec.y=p.y;st.rec.z=Math.round(p.z*4)/4;save()}}}}
 // boards, bikes, scooters, surfboards
 const BOARD_SP={skate:12.5,bike:15,scooter:11,surf:9.5},BOARD_Y={skate:.14,bike:.45,scooter:.2,surf:.12};
-function mountBoard(st,type){if(P.board||P.inCar||P.ride||P.dead||P.script||P.attach)return;if(build.on)toggleBuild();P.sit=null;P.emote=null;const m=st.g.clone();m.rotation.set(0,0,0);scene.add(m);st.g.visible=false;P.board={type,st,m,sp:BOARD_SP[type]||11};sfx.pop();toast(`${{bike:'🚲',scooter:'🛴',surf:'🏄'}[type]||'🛹'} Riding! Tap USE (or press E) to hop off.`,2500)}
-function dismountBoard(){const b=P.board;if(!b)return;scene.remove(b.m);const st=b.st,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let x=P.pos.x+fx*.9,z=P.pos.z+fz*.9;if(!freeAt(x,z)){x=P.pos.x;z=P.pos.z}const par=st.g.parent;const wp=new THREE.Vector3(x,0,z);const[gy]=groundAt(x,z,P.pos.y+.6);wp.y=gy;if(par&&par!==scene)par.worldToLocal(wp);st.g.position.copy(wp);st.g.rotation.y=P.yaw+Math.PI;st.g.visible=true;if(st.rec){st.rec.x=Math.round(x*4)/4;st.rec.y=gy;st.rec.z=Math.round(z*4)/4;st.rec.r=0;save()}P.board=null;sfx.pop()}
+function mountBoard(st,type){if(P.board||P.inCar||P.ride||P.dead||P.script||P.attach)return;if(st.takenBy){toast(`${st.takenBy} is riding that one!`,1500);return}if(build.on)toggleBuild();P.sit=null;P.emote=null;if(!st.rec&&!st.home)st.home={p:st.g.position.clone(),r:st.g.rotation.y};const hw=st.rec?null:st.g.getWorldPosition(new THREE.Vector3());const m=st.g.clone();m.rotation.set(0,0,0);scene.add(m);st.g.visible=false;P.board={type,st,m,sp:BOARD_SP[type]||11,hw:hw?[Math.round(hw.x*10)/10,Math.round(hw.z*10)/10]:null};sfx.pop();toast(`${{bike:'🚲',scooter:'🛴',surf:'🏄'}[type]||'🛹'} Riding! Tap USE (or press E) to hop off.`,2500)}
+function dismountBoard(){const b=P.board;if(!b)return;scene.remove(b.m);const st=b.st,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let x=P.pos.x+fx*.9,z=P.pos.z+fz*.9;if(!freeAt(x,z)){x=P.pos.x;z=P.pos.z}const par=st.g.parent;const wp=new THREE.Vector3(x,0,z);const[gy]=groundAt(x,z,P.pos.y+.6);wp.y=gy;if(par&&par!==scene)par.worldToLocal(wp);st.g.position.copy(wp);st.g.rotation.y=P.yaw+Math.PI;if(!st.rec&&st.home){st.g.position.copy(st.home.p);st.g.rotation.y=st.home.r}st.g.visible=true;if(st.rec){st.rec.x=Math.round(x*4)/4;st.rec.y=gy;st.rec.z=Math.round(z*4)/4;st.rec.r=0;save()}P.board=null;sfx.pop()}
 // scripted rides (slides, ziplines)
 function startScript(pts,dur,msg){if(!pts||pts.length<2||P.inCar||P.ride||P.dead)return;if(P.board)dismountBoard();if(build.on)toggleBuild();P.sit=null;P.attach=null;P.emote='sit';P.script={pts,dur,t:0};if(msg)toast(msg,1300);sfx.jump()}
 function scriptTick(dt){const s=P.script;s.t+=dt;const f=Math.min(1,s.t/s.dur),n=s.pts.length-1,fi=f*n,i=Math.min(n-1,Math.floor(fi)),u=fi-i,a=s.pts[i],b=s.pts[i+1];P.pos.set(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,a.z+(b.z-a.z)*u);
@@ -1152,7 +1187,7 @@ function pad(g,x,z,w,d,c,y=.015){const m=new THREE.Mesh(new THREE.PlaneGeometry(
 function seg(g,a,b,w,h,c){const m=new THREE.Mesh(BOX,M(c));m.scale.set(w,h,a.distanceTo(b));m.position.copy(a).add(b).multiplyScalar(.5);m.lookAt(b);g.add(m);return m}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function addP(g,k,x,z,r=0,o){return addFurn(g,k,x,z,r,o||{})}
-function areaSign(g,text,x,z,ry=0,bg='#ffffff',fg='#14213d'){B(g,x-2.5,0,z,.15,2.6,.15,M(0x555555));B(g,x+2.5,0,z,.15,2.6,.15,M(0x555555));const s=sign(g,text,x,2.4,z,6,1.2,bg,fg);const s2=sign(g,text,x,2.4,z,6,1.2,bg,fg);s2.rotation.y=Math.PI;const p=new THREE.Group();p.add(s,s2);s.position.set(0,2.4,.01);s2.position.set(0,2.4,-.01);p.position.set(x,0,z);p.rotation.y=ry;g.add(p);g.remove(s);g.remove(s2)}
+function areaSign(g,text,x,z,ry=0,bg='#ffffff',fg='#14213d'){const p=new THREE.Group();p.position.set(x,0,z);p.rotation.y=ry;g.add(p);const pm=M(0x555555);B(p,-2.5,0,0,.15,2.6,.15,pm);B(p,2.5,0,0,.15,2.6,.15,pm);const s=sign(p,text,0,2.4,.01,6,1.2,bg,fg);const s2=sign(p,text,0,2.4,-.01,6,1.2,bg,fg);s2.rotation.y=Math.PI}
 function button(g,x,y,z,label,act,color=0xe63946){const m=B(g,x,y,z,.8,.8,.8,M(color));setIt(m,{label:()=>label,act});return m}
 function rideSlide(g,pts,color,label){for(let i=0;i<pts.length-1;i++){const s=seg(g,pts[i].clone().add(V(0,-.15,0)),pts[i+1].clone().add(V(0,-.15,0)),1.1,.12,color);const r1=seg(g,pts[i].clone().add(V(.5,0,0)),pts[i+1].clone().add(V(.5,0,0)),.1,.35,color);const r2=seg(g,pts[i].clone().add(V(-.5,0,0)),pts[i+1].clone().add(V(-.5,0,0)),.1,.35,color)}
  button(g,pts[0].x,pts[0].y-.1,pts[0].z,label,()=>startScript(pts.map(p=>p.clone()),Math.max(1.4,pts.length*.32),'Wheeee!'),color)}
@@ -1309,7 +1344,7 @@ flushInst('crop',BOX,M(0x55a630));
  addP(g,'telescope',-265,2,0,{y:12});addP(g,'bench',-265,-.5,0,{y:12});areaSign(g,'LOOKOUT TOWER',-255,-28,Math.PI/2,'#2d6a4f','#ffffff');
  EXTRA_HANG.push({road:{x:-230,z:-10},pts:[{x:-250,z:-15}]})}
 flushInst('win',BOX,winMat);
-function plantTrees(){const pts=[];const busy=(x,z)=>{if(Math.abs(x)>WORLD-4||Math.abs(z)>WORLD-4||z<-230)return true;for(const r of RX)if(Math.abs(x-r)<9&&Math.abs(z)<=rext(r)+9)return true;for(const r of RZ)if(Math.abs(z-r)<9&&Math.abs(x)<=rext(r)+9)return true;if(Math.abs(x)<97&&Math.abs(z)<97)return true;for(const p of PLOTS)if(Math.abs(x-p.x)<20&&Math.abs(z-p.z)<20)return true;for(const f of footprints)if(Math.abs(x-f.x)<f.w/2+4&&Math.abs(z-f.z)<f.d/2+4)return true;for(const a of AREAS)if(x>a.x0-2&&x<a.x1+2&&z>a.z0-2&&z<a.z1+2&&a.n!=='Lookout Tower')return true;if(x>-275&&x<-255&&z>-30&&z<10)return true;return false};
+function plantTrees(){const pts=[];const busy=(x,z)=>{if(Math.abs(x)>WORLD-4||Math.abs(z)>WORLD-4||z<-230)return true;for(const r of RX)if(Math.abs(x-r)<9&&inSpan(0,r,z,9))return true;for(const r of RZ)if(Math.abs(z-r)<9&&inSpan(1,r,x,9))return true;if(Math.abs(x)<97&&Math.abs(z)<97)return true;for(const p of PLOTS)if(Math.abs(x-p.x)<20&&Math.abs(z-p.z)<20)return true;for(const f of footprints)if(Math.abs(x-f.x)<f.w/2+4&&Math.abs(z-f.z)<f.d/2+4)return true;for(const a of AREAS)if(x>a.x0-2&&x<a.x1+2&&z>a.z0-2&&z<a.z1+2&&a.n!=='Lookout Tower')return true;if(x>-275&&x<-255&&z>-30&&z<10)return true;return false};
  for(let i=0;i<2200&&pts.length<520;i++){const forest=i%3===0;const x=forest?-296+Math.random()*58:(Math.random()*2-1)*WORLD,z=(Math.random()*2-1)*WORLD;if(!busy(x,z))pts.push([x,z])}
  for(const[x,z]of[[-20,-20],[20,-20],[-20,0],[20,0],[-20,22],[20,22],[-4,22],[4,-20]])pts.push([x,z]);
  const trunkG=new THREE.CylinderGeometry(.25,.35,1,6),leafG=new THREE.ConeGeometry(1,1,7);
@@ -1336,22 +1371,22 @@ setIt(av.g,{label:()=>cop?`Talk to Officer ${name}`:`Say hi to ${name}`,act:()=>
 bots.push(b);return b}
 function say(b,text){if(b.bub)b.g.remove(b.bub);b.bub=bubble(text);b.bub.position.y=3.4;b.g.add(b.bub);b.bubT=5;log(b.name,text,b.cop?'#9bd2ff':'#8ee6ff')}
 // road pathing
-function onRoad(p){for(const x of RX)if(Math.abs(p.x-x)<1&&Math.abs(p.z)<=rext(x)+1)return{t:'v',v:x};for(const z of RZ)if(Math.abs(p.z-z)<1&&Math.abs(p.x)<=rext(z)+1)return{t:'h',v:z};return null}
-function nearestRoadPt(p){let best=null,bd=1e9;for(const x of RX){const e=rext(x),q={x,z:clamp(p.z,-e,e)},d=Math.hypot(p.x-q.x,p.z-q.z);if(d<bd){bd=d;best=q}}for(const z of RZ){const e=rext(z),q={x:clamp(p.x,-e,e),z},d=Math.hypot(p.x-q.x,p.z-q.z);if(d<bd){bd=d;best=q}}return best}
-const XN=[];for(const x of RX)for(const z of RZ)if(Math.abs(z)<=rext(x)&&Math.abs(x)<=rext(z))XN.push({x,z});
+function onRoad(p){for(const x of RX)if(Math.abs(p.x-x)<1&&inSpan(0,x,p.z,1))return{t:'v',v:x};for(const z of RZ)if(Math.abs(p.z-z)<1&&inSpan(1,z,p.x,1))return{t:'h',v:z};return null}
+function nearestRoadPt(p){let best=null,bd=1e9;for(const x of RX){const q={x,z:clamp(p.z,rlo(0,x),rhi(0,x))},d=Math.hypot(p.x-q.x,p.z-q.z);if(d<bd){bd=d;best=q}}for(const z of RZ){const q={x:clamp(p.x,rlo(1,z),rhi(1,z)),z},d=Math.hypot(p.x-q.x,p.z-q.z);if(d<bd){bd=d;best=q}}return best}
+const XN=[];for(const x of RX)for(const z of RZ)if(inSpan(0,x,z)&&inSpan(1,z,x))XN.push({x,z});
 function roadPath(a,b){const ra=onRoad(a),rb=onRoad(b);if(!ra||!rb)return[b];if(ra.t===rb.t&&ra.v===rb.v)return[b];
  const onR=(n,r)=>r.t==='v'?n.x===r.v:n.z===r.v;const start=XN.filter(n=>onR(n,ra)).sort((m,n)=>Math.hypot(m.x-a.x,m.z-a.z)-Math.hypot(n.x-a.x,n.z-a.z));const goal=new Set(XN.filter(n=>onR(n,rb)));
  const prev=new Map(),q=[];for(const n of start){prev.set(n,null);q.push(n)}
  while(q.length){const n=q.shift();if(goal.has(n)){const path=[];let c=n;while(c){path.unshift({x:c.x,z:c.z});c=prev.get(c)}return[...path,b]}for(const m of XN){if(prev.has(m))continue;if(m.x===n.x||m.z===n.z){prev.set(m,n);q.push(m)}}}
  return[b]}
-function destRoad(bd){const n=bd.normal,dx=bd.door.x,dz=bd.door.z;if(n[1]){const rz=RZ.filter(z=>(z-dz)*n[1]>0).sort((a,b)=>Math.abs(a-dz)-Math.abs(b-dz))[0];return{x:dx,z:rz}}const rx=RX.filter(x=>(x-dx)*n[0]>0).sort((a,b)=>Math.abs(a-dx)-Math.abs(b-dx))[0];return{x:rx,z:dz}}
+function destRoad(bd){const n=bd.normal,dx=bd.door.x,dz=bd.door.z;if(n[1]){const rz=RZ.filter(z=>(z-dz)*n[1]>0&&inSpan(1,z,dx)).sort((a,b)=>Math.abs(a-dz)-Math.abs(b-dz))[0];return rz===undefined?nearestRoadPt(bd.door):{x:dx,z:rz}}const rx=RX.filter(x=>(x-dx)*n[0]>0&&inSpan(0,x,dz)).sort((a,b)=>Math.abs(a-dx)-Math.abs(b-dx))[0];return rx===undefined?nearestRoadPt(bd.door):{x:rx,z:dz}}
 const HANG_BASE=[{road:{x:0,z:-30},pts:[{x:0,z:-22},{x:-3,z:-15},{x:5,z:-3}]},{road:{x:30,z:13},pts:[{x:22,z:13},{x:12,z:12}]},{road:{x:-30,z:13},pts:[{x:-22,z:4},{x:-9,z:4.5}]}];
 const HANG=[...HANG_BASE,...EXTRA_HANG];
 function planTrip(b){const here=nearestRoadPt(b.g.position);const r=Math.random();let road,tail=[];
 if(b.home&&r<.15){road=b.home.road;const h=b.home.house;const p=b.home;tail=[{x:p.x+p.n[0]*(HOUSES[h.di].d/2+3),z:p.z+p.n[1]*(HOUSES[h.di].d/2+3)},{x:p.x+p.n[0]*(HOUSES[h.di].d/2-2.5),z:p.z+p.n[1]*(HOUSES[h.di].d/2-2.5)}];b.goingHome=true}
 else if(r<.55){const bd=mpick(buildings);road=destRoad(bd);tail=[bd.out,bd.inside];if(!road){road=here;tail=[]}}
 else if(r<.75){const h=mpick(HANG);road=h.road;tail=h.pts.slice()}
-else{const x=mpick(RX),z=mpick(RZ);road=Math.random()<.5?{x,z:(Math.random()*2-1)*rext(x)}:{x:(Math.random()*2-1)*rext(z),z};}
+else{const x=mpick(RX),z=mpick(RZ);road=Math.random()<.5?{x,z:rlo(0,x)+Math.random()*(rhi(0,x)-rlo(0,x))}:{x:rlo(1,z)+Math.random()*(rhi(1,z)-rlo(1,z)),z};}
 const path=[here,...roadPath(here,road)];const back=tail.slice().reverse();b.path=[...path,...tail];b.returnPath=[...back,road];}
 function updateBot(b,dt){b.t+=dt;const g=b.g;let moving=0;
 if(b.dead){b.deadT-=dt;b.av.dead=true;animAvatar(b.av,b.t,0,null);g.position.y=0;if(b.deadT<=0){b.av.dead=false;g.rotation.z=0;if(b.cop){scene.remove(g);dropInter(g);bots.splice(bots.indexOf(b),1);cops.splice(cops.indexOf(b),1);return}b.dead=false;b.hp=100;b.path=[];const x=mpick(RX),z=-80+Math.random()*160;g.position.set(x,0,z)}else{g.position.y=.25}return}
@@ -1381,8 +1416,8 @@ function nearestPlace(x,z){let best='open road',bd=1e9;const dr=(fx,fz,w,d)=>Mat
  return best}
 function updatePolice(){let near=null,nd=1e9,mine=false;for(const c of cops){if(c.dead)continue;const d=c.g.position.distanceTo(P.pos);if(d<nd){nd=d;near=c.g.position;mine=true}}
  for(const r of MP.remotes.values())for(const o of r.cops||[]){if(o.av.dead)continue;const d=o.av.g.position.distanceTo(P.pos);if(d<nd){nd=d;near=o.av.g.position;mine=false}}
- const pt=$('polT');if(!near){pt.innerHTML='<div>👮 Distance to police: <b>none chasing</b></div><div>🏢 Nearest building police at: <b>Police Station</b></div>';return}
- pt.innerHTML=`<div>👮 Distance to police: <b>${Math.round(nd)} m</b>${mine?'':' 👥'}</div><div>🏢 Nearest building police at: <b>${esc(nearestPlace(near.x,near.z))}</b></div>`}
+ const pt=$('polT');if(!near){if(!pt.classList.contains('hide')){pt.classList.add('hide');pt.innerHTML=''}return}
+ pt.classList.remove('hide');pt.innerHTML=`<div>👮 Distance to police: <b>${Math.round(nd)} m</b>${mine?'':' 👥'}</div><div>🏢 Nearest building police at: <b>${esc(nearestPlace(near.x,near.z))}</b></div>`}
 function hudLayout(){const r=$('hud').getBoundingClientRect();if(!r.height)return;const hb=Math.round(r.bottom+8),hr=Math.round(r.right+8);if(hb!==window.__hb){window.__hb=hb;document.documentElement.style.setProperty('--hudB',hb+'px')}if(hr!==window.__hr){window.__hr=hr;document.documentElement.style.setProperty('--hudR',hr+'px')}}
 try{new ResizeObserver(hudLayout).observe($('hud'))}catch(e){}addEventListener('resize',()=>setTimeout(hudLayout,50));
 function busted(){if(P.dead)return;leaveVehicles();const fine=Math.floor(P.cash*.5);P.cash-=fine;P.wanted=0;P.crack=null;$('bar').classList.add('hide');fadeDo('🚓 BUSTED!',()=>{P.pos.set(-62,0,-86);P.yaw=0;toast(`👮 You were caught and paid a $${fine} fine.`,3500)});sfx.bad()}
@@ -1450,23 +1485,38 @@ function help(){openPanel('How to play',`<div style="font-size:15px;line-height:
 <p>🔑 <b>Room codes & multiplayer</b> — share this page with friends (Share menu on claude.ai) and have them join with your room code. You'll see each other, your cars and houses, and can chat. Real players can crack each other's safes too — keep your money in the bank to be safe! Your money, house and props save on your own device.</p></div>`)}
 
 /* ---------- houses panel ---------- */
-function openHouses(){leaveVehicles();const mine=P.house;openPanel('Houses',`${mine?`<div class="grid" style="margin-bottom:10px"><button class="it" id="hHome">🏠 Go home<small>${esc(HOUSES[mine.di].n)}</small></button><button class="it" id="hDel">🗑️ Remove my house</button></div>`:''}<div class="lab">Pick a house — it spawns on the nearest free plot.</div><div class="grid">${HOUSES.map((h,i)=>`<button class="it" data-i="${i}"><span class="sw" style="background:#${h.wall.toString(16).padStart(6,'0')}"></span><span class="sw" style="background:#${h.roof.toString(16).padStart(6,'0')}"></span>${esc(h.n)}<small>${h.f} floor${h.f>1?'s':''} · ${h.w}×${h.d}${h.x.length?' · '+h.x.filter(x=>x!=='gamer').join(', '):''}</small></button>`).join('')}</div>`,b=>{
-b.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{closePanel();spawnHouse(+el.dataset.i,true)});if(mine){$('hHome').onclick=()=>{closePanel();goHome()};$('hDel').onclick=()=>{closePanel();removeHouse(P.house);P.house=null;save();toast('House removed.')}}})}
+function openHouses(){leaveVehicles();const mine=P.house;openPanel('Houses',`${mine?`<div class="grid" style="margin-bottom:10px"><button class="it" id="hHome">🏠 Go home<small>${esc(HOUSES[mine.di].n)}</small></button><button class="it" id="hDel">🗑️ Remove my house</button></div>`:''}<div class="lab">Pick a house — it spawns on the nearest free plot.</div>${sortUI('houses')}<div class="grid">${sortList('houses',HOUSES.map((h,i)=>[h,i]),{name:e=>e[0].n,size:e=>e[0].w*e[0].d*e[0].f,floors:e=>e[0].f}).map(([h,i])=>`<button class="it" data-i="${i}"><span class="sw" style="background:#${h.wall.toString(16).padStart(6,'0')}"></span><span class="sw" style="background:#${h.roof.toString(16).padStart(6,'0')}"></span>${esc(h.n)}<small>${h.f} floor${h.f>1?'s':''} · ${h.w}×${h.d}${h.x.length?' · '+h.x.filter(x=>x!=='gamer').join(', '):''}</small></button>`).join('')}</div>`,b=>{
+bindSort(b,openHouses);b.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{closePanel();spawnHouse(+el.dataset.i,true)});if(mine){$('hHome').onclick=()=>{closePanel();goHome()};$('hDel').onclick=()=>{closePanel();removeHouse(P.house);P.house=null;save();toast('House removed.')}}})}
 function spawnHouse(di,tp){let plot=P.house?P.house.plot:null;if(P.house){removeHouse(P.house);P.house=null}
 if(!plot){const free=PLOTS.filter(p=>!p.house);if(!free.length){toast('No free plots!');return}free.sort((a,b)=>Math.hypot(a.x-P.pos.x,a.z-P.pos.z)-Math.hypot(b.x-P.pos.x,b.z-P.pos.z));plot=free[0]}
 P.house=buildHouse(di,plot,'me');const hs=P.house.safes[0];if(hs)hs.owner='me';if(tp)goHome();toast(`🏠 Your ${HOUSES[di].n} is ready!`);sfx.pop();save()}
 function goHome(){leaveVehicles();if(!P.house){toast('You don\'t have a house yet — tap 🏠');return}if(P.wanted){toast('Can\'t fast travel while wanted!');return}const p=P.house.plot,d=HOUSES[P.house.di].d;fadeDo('',()=>{P.pos.set(p.x+p.n[0]*(d/2+4),0,p.z+p.n[1]*(d/2+4));P.yaw=Math.atan2(p.n[0],p.n[1]);P.pitch=0})}
 
 /* ---------- map panel ---------- */
-function openMap(){const places=AREAS.map(a=>{const c={x:(a.x0+a.x1)/2,z:(a.z0+a.z1)/2},r=nearestRoadPt(c),d=Math.hypot(c.x-r.x,c.z-r.z)||1;return{n:'🌳 '+a.n,p:{x:r.x+(c.x-r.x)/d*Math.min(9,d),z:r.z+(c.z-r.z)/d*Math.min(9,d)}}}).concat(buildings.map(b=>({n:b.o.name,p:b.out})),[{n:'Town Fountain',p:{x:0,z:-18}},{n:'Pool & Playground',p:{x:0,z:24}}]);
-openPanel('Map & travel',`<canvas id="bigmap" width="900" height="900"></canvas><div class="lab">Fast travel</div><div class="grid">${places.map((pl,i)=>`<button class="it" data-i="${i}">${esc(pl.n)}</button>`).join('')}</div>`,b=>{drawMap($('bigmap'),true);b.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{if(P.wanted){toast('Can\'t fast travel while wanted!');return}const pl=places[+el.dataset.i];closePanel();leaveVehicles();fadeDo('',()=>{P.pos.set(pl.p.x,0,pl.p.z);P.pitch=0})})})}
+function openMap(){const places=AREAS.map(a=>{const c={x:(a.x0+a.x1)/2,z:(a.z0+a.z1)/2},r=nearestRoadPt(c),d=Math.hypot(c.x-r.x,c.z-r.z)||1;return{park:1,n:'🌳 '+a.n,p:{x:r.x+(c.x-r.x)/d*Math.min(9,d),z:r.z+(c.z-r.z)/d*Math.min(9,d)}}}).concat(buildings.map(b=>({n:b.o.name,p:b.out})),[{n:'Town Fountain',p:{x:0,z:-18}},{n:'Pool & Playground',p:{x:0,z:24}}]);
+openPanel('Map & travel',`<canvas id="bigmap" width="900" height="900"></canvas><div class="lab">Fast travel</div>${sortUI('travel')}<div class="grid">${sortList('travel',places.map((pl,i)=>[pl,i]),{name:e=>e[0].n,dist:e=>Math.hypot(e[0].p.x-P.pos.x,e[0].p.z-P.pos.z),park:e=>e[0].park?1:0}).map(([pl,i])=>`<button class="it" data-i="${i}">${esc(pl.n)}<small>${Math.round(Math.hypot(pl.p.x-P.pos.x,pl.p.z-P.pos.z))} m away</small></button>`).join('')}</div>`,b=>{drawMap($('bigmap'),true);bindSort(b,()=>{const sc=$('pbody').scrollTop;openMap();$('pbody').scrollTop=sc});b.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{if(P.wanted){toast('Can\'t fast travel while wanted!');return}const pl=places[+el.dataset.i];closePanel();leaveVehicles();fadeDo('',()=>{P.pos.set(pl.p.x,0,pl.p.z);P.pitch=0})})})}
 let mapBg=null;
 const MAPR=WORLD+20;
 function drawMapBg(){mapBg=document.createElement('canvas');mapBg.width=mapBg.height=900;const c=mapBg.getContext('2d'),s=900/(MAPR*2),T=v=>(v+MAPR)*s;c.fillStyle='#5fae4f';c.fillRect(0,0,900,900);
 c.fillStyle='#1e96d6';c.fillRect(0,0,900,T(-262));c.fillStyle='#f2dca0';c.fillRect(0,T(-262),900,(T(-236)-T(-262)));
 for(const a of AREAS){c.fillStyle='#'+a.c.toString(16).padStart(6,'0');c.fillRect(T(a.x0),T(a.z0),(a.x1-a.x0)*s,(a.z1-a.z0)*s)}
-c.fillStyle='#3b3f45';for(const x of RX){const L=rext(x);c.fillRect(T(x-5),T(-L),10*s,2*L*s)}for(const z of RZ){const L=rext(z);c.fillRect(T(-L),T(z-5),2*L*s,10*s)}
+c.fillStyle='#3b3f45';for(const x of RX){const a=rlo(0,x),b=rhi(0,x);c.fillRect(T(x-5),T(a),10*s,(b-a)*s)}for(const z of RZ){const a=rlo(1,z),b=rhi(1,z);c.fillRect(T(a),T(z-5),(b-a)*s,10*s)}
 for(const f of footprints){c.fillStyle='#'+f.c.toString(16).padStart(6,'0');c.fillRect(T(f.x-f.w/2),T(f.z-f.d/2),f.w*s,f.d*s);c.strokeStyle='rgba(0,0,0,.4)';c.strokeRect(T(f.x-f.w/2),T(f.z-f.d/2),f.w*s,f.d*s)}}
+
+// map labels: wrap each name to fit, try spots around its building, never overlap another label
+let mapLabelCache=null;
+function layoutMapLabels(c,W,T,s){const placed=[],out=[];
+ const hit=b=>b.x<2||b.y<2||b.x+b.w>W-2||b.y+b.h>W-2||placed.some(o=>b.x<o.x+o.w+2&&b.x+b.w+2>o.x&&b.y<o.y+o.h+2&&b.y+b.h+2>o.y);
+ const wrap=(text,maxW)=>{const words=String(text).split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(cur&&c.measureText(t).width>maxW){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines};
+ const place=(text,cx,cy,rw,rh,font,lh,color,bg)=>{for(const f of[font,font-2,font-3]){c.font=`bold ${f}px Fredoka, sans-serif`;const lines=wrap(text,Math.max(rw-4,64)),w=Math.max(...lines.map(l=>c.measureText(l).width))+8,h=lines.length*(f+2)+4;
+   const gx=rw/2+w/2+1,gy=rh/2+h/2+1;
+   const spots=[[0,0],[0,-gy],[0,gy],[gx,0],[-gx,0],[gx,-gy],[-gx,-gy],[gx,gy],[-gx,gy]];for(const k of[1.5,2.1,2.8])for(let i=0;i<16;i++){const an=i/16*TAU;spots.push([Math.cos(an)*gx*k,Math.sin(an)*gy*k])}
+   for(const[dx,dy]of spots){const b={x:cx+dx-w/2,y:cy+dy-h/2,w,h};if(hit(b))continue;placed.push(b);out.push({b,lines,f,color,bg,cx:cx+dx});return}}};
+ for(const a of AREAS.slice().sort((p,q)=>(q.x1-q.x0)*(q.z1-q.z0)-(p.x1-p.x0)*(p.z1-p.z0)))place(a.n,T((a.x0+a.x1)/2),T((a.z0+a.z1)/2),(a.x1-a.x0)*s,(a.z1-a.z0)*s,14,16,'#ffe066','rgba(20,33,61,.72)');
+ for(const f of footprints.slice().sort((p,q)=>q.w*q.d-p.w*p.d))if(f.n)place(f.n,T(f.x),T(f.z),f.w*s,f.d*s,12,14,'#ffffff','rgba(0,0,0,.55)');
+ return out}
+function drawMapLabels(c,W,T,s){if(!mapLabelCache||mapLabelCache.W!==W){mapLabelCache={W,items:layoutMapLabels(c,W,T,s)}}
+ c.save();c.textAlign='center';c.textBaseline='top';for(const L of mapLabelCache.items){const{b}=L;c.fillStyle=L.bg;c.beginPath();c.roundRect?c.roundRect(b.x,b.y,b.w,b.h,4):c.rect(b.x,b.y,b.w,b.h);c.fill();c.fillStyle=L.color;c.font=`bold ${L.f}px Fredoka, sans-serif`;L.lines.forEach((l,i)=>c.fillText(l,L.cx,b.y+3+i*(L.f+2)))}c.restore()}
 function drawMap(canvas,big){if(!mapBg)drawMapBg();const c=canvas.getContext('2d'),W=canvas.width,s=W/(MAPR*2),T=v=>(v+MAPR)*s;
 const vy=P.inCar?P.inCar.yaw+Math.PI+P.yaw:P.yaw;c.save();c.clearRect(0,0,W,W);
 if(!big){const z=2.4*MAPR/160;c.translate(W/2,W/2);c.rotate(vy);c.scale(z,z);c.translate(-T(P.pos.x),-T(P.pos.z))}
@@ -1477,7 +1527,7 @@ for(const r of MP.remotes.values())for(const o of r.cops||[]){const q=o.av.g.pos
 for(const r of MP.remotes.values()){if(!r.av)continue;const q=r.av.g.position;c.fillStyle='#7cf3a0';c.strokeStyle='#073b4c';c.lineWidth=1.5;c.beginPath();c.arc(T(q.x),T(q.z),big?6:3.4,0,TAU);c.fill();c.stroke();if(big){c.fillStyle='#fff';c.font='bold 13px sans-serif';c.textAlign='center';c.fillText(r.name||'',T(q.x),T(q.z)-9)}}
 for(const b of bots){if(!b.g)continue;c.fillStyle=b.cop?(Math.floor(performance.now()/250)%2?'#2b8cff':'#e63946'):'#fff';c.beginPath();c.arc(T(b.g.position.x),T(b.g.position.z),(big?4:2.2),0,TAU);c.fill()}
 if(myCar&&!P.inCar){c.save();c.translate(T(myCar.g.position.x),T(myCar.g.position.z));c.rotate(-myCar.yaw);c.fillStyle='#4cc9f0';c.strokeStyle='#fff';c.lineWidth=1;c.fillRect(-myCar.W/2*s,-myCar.L/2*s,myCar.W*s,myCar.L*s);c.strokeRect(-myCar.W/2*s,-myCar.L/2*s,myCar.W*s,myCar.L*s);c.restore()}
-if(big){c.fillStyle='#fff';c.font='bold 9px Fredoka, sans-serif';c.textAlign='center';c.shadowColor='#000';c.shadowBlur=3;for(const f of footprints)c.fillText(f.n,T(f.x),T(f.z)+3);c.font='bold 11px Fredoka, sans-serif';c.fillStyle='#ffe066';for(const a of AREAS)c.fillText(a.n,T((a.x0+a.x1)/2),T((a.z0+a.z1)/2));c.shadowBlur=0}
+if(big)drawMapLabels(c,W,T,s);
 c.save();c.translate(T(P.pos.x),T(P.pos.z));c.rotate(-vy);c.fillStyle='#ff4f79';c.strokeStyle='#fff';c.lineWidth=big?2:1;c.beginPath();const a=big?10:5;c.moveTo(0,-a);c.lineTo(a*.7,a*.8);c.lineTo(-a*.7,a*.8);c.closePath();c.fill();c.stroke();c.restore();
 c.restore()}
 
@@ -1487,10 +1537,11 @@ const ghostMat=new THREE.MeshLambertMaterial({color:0x7cf3a0,transparent:true,op
 function toggleBuild(){if(P.inCar&&!build.on){toast('Get out of the car to build.');return}build.on=!build.on;$('buildBar').classList.toggle('hide',!build.on);if(build.on){if(!build.ghost)setGhost(build.type);toast(isTouch?'🪑 Aim the dot where you want it, then tap PLACE (or tap the screen).':'🪑 Aim the dot where you want it, then click or press F.',3000)}else{if(build.ghost){scene.remove(build.ghost);build.ghost=null}build.del=false;build.paint=false;syncBuildBtns()}}
 function setGhost(type){build.type=type;if(build.ghost)scene.remove(build.ghost);const g=new THREE.Group();FB[type](g,{color:0x7cf3a0});g.traverse(o=>{if(o.isMesh)o.material=ghostMat});scene.add(g);build.ghost=g;updBuildInfo()}
 let catSel='All',catQ='';
-function openBuildCatalog(){if(!build.on)toggleBuild();const list=BUYABLE.filter(k=>(catSel==='All'||PCAT[k]===catSel)&&(!catQ||FURN[k].n.toLowerCase().includes(catQ)));
- openPanel(`Build catalog · ${BUYABLE.length} props`,`<input id="catSearch" placeholder="Search props…" value="${esc(catQ)}" style="width:100%;font:inherit;font-size:16px;padding:9px 11px;border-radius:10px;border:0;margin-bottom:8px"><div class="opts" style="flex-wrap:nowrap;overflow-x:auto">${PCATS.map(c=>`<button class="opt ${c===catSel?'on':''}" data-c="${c}" style="flex:none">${c}</button>`).join('')}</div><div class="grid">${list.map(k=>{const D=FURN[k].def;return`<button class="it" data-k="${k}">${esc(FURN[k].n)}<small>$${FURN[k].p}${D&&D.k?' · ✨ interactive':''}</small></button>`}).join('')||'<div class="lab">Nothing found.</div>'}</div>`,b=>{
+const isInter=k=>!!(ITS[k]||(FURN[k].def&&FURN[k].def.k));
+function openBuildCatalog(){if(!build.on)toggleBuild();const list=sortList('props',BUYABLE.filter(k=>(catSel==='All'||PCAT[k]===catSel)&&(!catQ||FURN[k].n.toLowerCase().includes(catQ))),{name:k=>FURN[k].n,price:k=>FURN[k].p,inter:k=>isInter(k)?1:0});
+ openPanel(`Build catalog · ${BUYABLE.length} props`,`<input id="catSearch" placeholder="Search props…" value="${esc(catQ)}" style="width:100%;font:inherit;font-size:16px;padding:9px 11px;border-radius:10px;border:0;margin-bottom:8px"><div class="opts" style="flex-wrap:nowrap;overflow-x:auto">${PCATS.map(c=>`<button class="opt ${c===catSel?'on':''}" data-c="${c}" style="flex:none">${c}</button>`).join('')}</div>${sortUI('props')}<div class="grid">${list.map(k=>{const D=FURN[k].def;return`<button class="it" data-k="${k}">${esc(FURN[k].n)}<small>$${FURN[k].p}${isInter(k)?' · ✨ interactive':''}</small></button>`}).join('')||'<div class="lab">Nothing found.</div>'}</div>`,b=>{
  b.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{closePanel();build.del=false;build.paint=false;syncBuildBtns();setGhost(el.dataset.k)});
- b.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{catSel=el.dataset.c;openBuildCatalog()});const si=$('catSearch');si.oninput=()=>{catQ=si.value.trim().toLowerCase();const pos=si.selectionStart;openBuildCatalog();const n=$('catSearch');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}})}
+ bindSort(b,openBuildCatalog);b.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{catSel=el.dataset.c;openBuildCatalog()});const si=$('catSearch');si.oninput=()=>{catQ=si.value.trim().toLowerCase();const pos=si.selectionStart;openBuildCatalog();const n=$('catSearch');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}})}
 function rotBuild(){build.rot=(build.rot+1)%4;sfx.click()}
 function toggleDel(){build.del=!build.del;if(build.del)build.paint=false;syncBuildBtns()}
 function togglePaint(){build.paint=!build.paint;if(build.paint)build.del=false;syncBuildBtns();if(build.paint&&!build.color)openPropColor()}
@@ -1572,7 +1623,7 @@ rng=mulberry32(hashStr(code));
 // seeded neighbors
 const names=NAMES.slice().sort(()=>rng()-.5);const sv0=store.get(SAVEKEY);const myPlot=sv0&&sv0.house?sv0.house.plot:-1;const plots=PLOTS.filter(p=>p.i!==myPlot).sort(()=>rng()-.5);
 for(let i=0;i<30;i++){const p=mpickSeed(i);const b=makeBot(names[i],randAv(),p.x,p.z,false);if(i<22){const plot=plots[i];const h=buildHouse(RI(0,19),plot,b);b.home=plot;b.home.house=h}}
-function mpickSeed(i){const x=RX[i%RX.length],e=rext(x)-5,z=(rng()*2-1)*e;return{x,z}}
+function mpickSeed(i){const x=RX[i%RX.length],a=rlo(0,x)+5,b=rhi(0,x)-5,z=a+rng()*(b-a);return{x,z}}
 
 const s=store.get(SAVEKEY);
 P.av=Object.assign({},DEF_AV,{skin:RI(0,5),shirtC:pick(COLORS)});
@@ -1845,8 +1896,8 @@ if(P.third){const a=c.yaw+P.yaw,fx=Math.sin(a),fz=Math.cos(a),d=c.L/2+5.5;camera
 else{const hd=c.head.clone();if(c.feat.recline){hd.z-=.32;hd.y-=.18}const w=c.g.localToWorld(hd);camera.position.set(w.x+sh,w.y+sh,w.z);camera.rotation.set(P.pitch+(c.feat.recline?.18:0)+c.body.rotation.x,c.yaw+Math.PI+P.yaw,-c.body.rotation.z*.5)}
 $('spd').textContent=Math.round(Math.abs(c.v)*2.237);$('kph').textContent=Math.round(Math.abs(c.v)*3.6)+' km/h';$('gear').textContent=gearOf(c);$('ctemp').textContent=`🌡️ ${Math.round(c.cabin)}°F in · ${Math.round(outTemp())}° out${c.feat.ac?' ❄️':''}${c.feat.heater?' 🔥':''}${c.feat.radio?' 📻':''}${c.feat.cruise?' 🎯':''}`;
 $('wheelW').style.transform=`rotate(${-c.steer*90}deg)`}
-function openCars(){const c=myCar;openPanel('Cars',`${c?`<div class="grid" style="margin-bottom:10px"><button class="it" id="cDrive">🚗 Drive my ${esc(c.D.n)}<small>Hop in the driver's seat</small></button><button class="it" id="cPaint">🎨 Customize colors</button><button class="it" id="cAway">🗑️ Put car away</button></div>`:''}<div class="lab">Spawn a car — it appears right next to you (free). All cars start white; customize them any way you like.</div><div class="grid">${CARS.map((d,i)=>`<button class="it" data-i="${i}">${esc(d.n)}<small>${seatsOf(d)} seat${seatsOf(d)>1?'s':''} · ${Math.round(d.sp*2.237)} mph top</small></button>`).join('')}</div>`,b=>{
-b.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{closePanel();spawnCar(+el.dataset.i)});
+function openCars(){const c=myCar;openPanel('Cars',`${c?`<div class="grid" style="margin-bottom:10px"><button class="it" id="cDrive">🚗 Drive my ${esc(c.D.n)}<small>Hop in the driver's seat</small></button><button class="it" id="cPaint">🎨 Customize colors</button><button class="it" id="cAway">🗑️ Put car away</button></div>`:''}<div class="lab">Spawn a car — it appears right next to you (free). All cars start white; customize them any way you like.</div>${sortUI('cars')}<div class="grid">${sortList('cars',CARS.map((d,i)=>[d,i]),{name:e=>e[0].n,speed:e=>e[0].sp,seats:e=>seatsOf(e[0])}).map(([d,i])=>`<button class="it" data-i="${i}">${esc(d.n)}<small>${seatsOf(d)} seat${seatsOf(d)>1?'s':''} · ${Math.round(d.sp*2.237)} mph top</small></button>`).join('')}</div>`,b=>{
+bindSort(b,openCars);b.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{closePanel();spawnCar(+el.dataset.i)});
 if(c){$('cDrive').onclick=()=>{closePanel();const d=Math.hypot(c.g.position.x-P.pos.x,c.g.position.z-P.pos.z);if(d>20&&P.wanted){toast('Can\'t fast travel while wanted — walk to your car!');return}if(d>20)fadeDo('',enterCar);else enterCar()};$('cPaint').onclick=openCarPaint;$('cAway').onclick=()=>{closePanel();removeCar(c)}}})}
 function openCarPaint(){const cc=P.carC;const sw=(k,list)=>`<div class="cols">${list.map(v=>`<button class="col ${cc[k]===v?'on':''}" style="background:${v==='none'?'linear-gradient(135deg,#fff 45%,#e63946 45%,#e63946 55%,#fff 55%)':v}" data-k="${k}" data-v="${v}" aria-label="${v}"></button>`).join('')}</div>`;
 const extra=['#c0c0c0','#8d99ae','#ffd700','#b87333','#0b3d2e','#7a0019'];const all=[...COLORS,...extra];
@@ -1886,7 +1937,7 @@ function stealCar(c){if(P.dead||P.inCar||P.ride)return;if(!c.stolen){c.stolen=tr
 sfx.crash=()=>{noise(.35,.45,900);tone(120,.25,'square',.06,-60)};
 
 /* ---------- multiplayer (live room) ---------- */
-const MP={ch:{},named:null,remotes:new Map(),sendT:0,myMsg:null,rob:null,myPeer:null,count:1,on:false,hits:{},bm:[],sh:0,propCap:80};
+const MP={ch:{},named:null,remotes:new Map(),sendT:0,myMsg:null,rob:null,myPeer:null,count:1,on:false,hits:{},bm:[],sh:0,propCap:150,budget:3900};
 const HEX=/^#[0-9a-fA-F]{6}$/;
 function cleanStr(s,n){return String(s==null?'':s).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g,'').slice(0,n)}
 function sanitizeAv(a){const o=Object.assign({},DEF_AV);if(!a||typeof a!=='object')return o;
@@ -1907,19 +1958,30 @@ function mpPeers(peers){const seen=new Set();let n=0;for(const p of peers)if(p.s
   r.pres=pr}
  for(const[k,r]of MP.remotes)if(!seen.has(k)){toast(`${r.name||'A player'} left the room.`);mpRemove(r);MP.remotes.delete(k)}
  MP.count=Math.max(1,n)}
-function mpRemove(r){if(r.bdM){scene.remove(r.bdM);r.bdM=null}if(r.cops){for(const o of r.cops)scene.remove(o.av.g);r.cops=[]}if(r.propG){scene.remove(r.propG);for(const c of r.propCols){const i=cols.indexOf(c);if(i>=0)cols.splice(i,1)}}if(r.av)scene.remove(r.av.g);if(r.av)dropInter(r.av.g);if(r.car)mpDropCar(r);if(r.house){removeHouse(r.house);r.house=null}}
+function mpFreeBoard(r){const st=r.hidBoard;if(st){st.takenBy=null;if(!(P.board&&P.board.st===st))st.g.visible=true;r.hidBoard=null}}
+function mpRemove(r){mpFreeBoard(r);if(r.bdM){scene.remove(r.bdM);r.bdM=null}if(r.cops){for(const o of r.cops)scene.remove(o.av.g);r.cops=[]}if(r.propG){scene.remove(r.propG);for(const c of r.propCols){const i=cols.indexOf(c);if(i>=0)cols.splice(i,1)}}if(r.av)scene.remove(r.av.g);if(r.av)dropInter(r.av.g);if(r.car)mpDropCar(r);if(r.house){removeHouse(r.house);r.house=null}}
 function dropInter(g){const s=new Set();g.traverse(o=>s.add(o));inter=inter.filter(m=>!s.has(m))}
 function mpDropCar(r){scene.remove(r.car.g);const i=cols.indexOf(r.carCol);if(i>=0)cols.splice(i,1);r.car=null;r.carCol=null;r.carKey=''}
-function mpSend(){if(!MP.named)return;const c=P.inCar||myCar;const r2=v=>Math.round(v*100)/100;
+const ENC=new TextEncoder();
+function mpPrune(){const live=new Set([...MP.remotes.keys()].map(k=>{const r=MP.remotes.get(k);return r&&r.peer||k}));
+ for(const k of Object.keys(MP.hits))if(!live.has(k.slice(2)))delete MP.hits[k];
+ const ck=Object.keys(MP.ch);for(const k of ck){const peer=k.slice(2,k.lastIndexOf('_'));if(!live.has(peer))delete MP.ch[k]}
+ const ck2=Object.keys(MP.ch);if(ck2.length>12)for(const k of ck2.slice(0,ck2.length-12))delete MP.ch[k]}
+function mpSend(){if(!MP.named)return;mpPrune();const c=P.inCar||myCar;const r2=v=>Math.round(v*100)/100;
  const pr={n:P.name,av:P.av,x:r2(P.pos.x),y:r2(P.pos.y),z:r2(P.pos.z),yaw:r2(P.inCar?P.inCar.yaw+Math.PI:P.ride&&P.ride.r.car?P.ride.r.car.yaw+Math.PI+P.yaw:P.yaw),rd:P.ride?{p:P.ride.r.peer,s:P.ride.s}:null,em:P.emote||null,sf:P.safe,
   car:c?{m:c.mi,c:c.cc,x:r2(c.g.position.x),z:r2(c.g.position.z),y:r2(c.yaw),s:r2(c.steer),v:r2(c.v),l:c.feat.lights?1:0,d:P.inCar?1:0}:null,
-  h:P.house?[P.house.di,P.house.plot.i]:null,msg:MP.myMsg,rob:MP.rob,to:Math.round(timeOff),hp:Math.round(P.hp),wp:P.eq,bd:P.board?P.board.st.type:null,pi:r2(P.pitch),cp:cops.slice(0,3).map(c=>[Math.round(c.g.position.x*10)/10,Math.round(c.g.position.z*10)/10,r2(c.g.rotation.y),c.dead?1:0,c.cid]),ch:MP.ch,sh:MP.sh,hits:MP.hits,bm:MP.bm,pr:encodeProps()};
- MP.named.presence(pr).catch(e=>{if(e&&e.code==='invalid_argument'&&MP.propCap>0){MP.propCap=Math.max(0,MP.propCap-20);if(!MP.capWarn){MP.capWarn=1;toast('You have lots of props — only some are visible to other players.',3500)}}})}
+  h:P.house?[P.house.di,P.house.plot.i]:null,msg:MP.myMsg,rob:MP.rob,to:Math.round(timeOff),hp:Math.round(P.hp),wp:P.eq,bd:P.board?P.board.st.type:null,bh:P.board&&P.board.hw?P.board.hw:null,pi:r2(P.pitch),cp:cops.slice(0,3).map(c=>[Math.round(c.g.position.x*10)/10,Math.round(c.g.position.z*10)/10,r2(c.g.rotation.y),c.dead?1:0,c.cid]),ch:MP.ch,sh:MP.sh,hits:MP.hits,bm:MP.bm,pr:encodeProps()};
+ // the room keeps each player's shared state under 4 KB: drop the oldest props until it fits
+ const total=pr.pr.length;let size=ENC.encode(JSON.stringify(pr)).length;
+ while(size>MP.budget&&pr.pr.length){pr.pr=pr.pr.slice(Math.min(pr.pr.length,Math.max(5,Math.ceil((size-MP.budget)/18))));size=ENC.encode(JSON.stringify(pr)).length}
+ if(pr.pr.length<total&&!MP.capWarn){MP.capWarn=1;toast(`You have lots of props — your newest ${pr.pr.length} are visible to other players.`,3500)}
+ if(size>MP.budget){pr.msg=null;pr.bm=[]}
+ MP.named.presence(pr).then(()=>{MP.fails=0},e=>{if(e&&e.code==='invalid_argument'){MP.fails=(MP.fails||0)+1;MP.budget=Math.max(1500,MP.budget-300)}})}
 function encodeProps(){return P.placed.slice(-MP.propCap).map(r=>{const t=r.t==='drop'?'d:'+r.k:r.t;const ti=PROP_KEYS.indexOf(t);if(ti<0)return null;return[ti,Math.round(r.x*4),Math.round(r.y*20),Math.round(r.z*4),r.r||0,r.c?PCOL.indexOf(r.c):-1]}).filter(Boolean)}
 function mpBuildProps(r,list){if(r.propG){scene.remove(r.propG);for(const c of r.propCols){const i=cols.indexOf(c);if(i>=0)cols.splice(i,1)}}r.propG=new THREE.Group();scene.add(r.propG);r.propCols=[];if(!Array.isArray(list))return;
  for(const e of list.slice(0,150)){if(!Array.isArray(e))continue;const key=PROP_KEYS[e[0]];if(!key)continue;const x=num(e[1])/4,y=clamp(num(e[2])/20,0,30),z=num(e[3])/4,rot=(num(e[4])|0)&3;if(Math.abs(x)>WORLD||Math.abs(z)>WORLD)continue;
   const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot*Math.PI/2;r.propG.add(g);
-  if(key.startsWith('d:')){const k=key.slice(2);if(IB[k])g.add(itemModel(k,true));continue}
+  if(key.startsWith('d:')){const k=key.slice(2);if(IB[k]&&ITEMS[k]){g.add(itemModel(k,true));g.add(dropTag(k))}continue}
   FB[key](g,{});const ci=num(e[5],-1);if(ci>=0&&PCOL[ci]){const st={orig:[]};g.traverse(o=>{if(o.isMesh)st.orig.push([o,o.material])});applyTint(st,PCOL[ci])}
   if(FURN[key]&&FURN[key].col!==0)r.propCols.push(colFrom(g,{bounce:key==='trampoline'}))}}
 function angLerp(a,b,t){let d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*t}
@@ -1935,6 +1997,8 @@ function mpTick(dt){if(!MP.named)return;MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=.1
   if(p.rob&&p.rob.id!==r.lastRob){r.lastRob=p.rob.id;if(p.rob.to===MP.myPeer){const a=Math.min(P.safe,Math.max(0,Math.floor(num(p.rob.amt))));if(a>0){P.safe-=a;save();toast(`🚨 ${name} cracked your safe and stole $${a}!`,4500);sfx.alarm()}}}
   // board under their feet
   {const bk=typeof p.bd==='string'&&FB[p.bd]?p.bd:null;if(bk!==r.bdKey){if(r.bdM){scene.remove(r.bdM);r.bdM=null}r.bdKey=bk;if(bk){r.bdM=new THREE.Group();FB[bk](r.bdM,{});scene.add(r.bdM)}}if(r.bdM){r.bdM.position.copy(r.av.g.position);r.bdM.rotation.y=r.av.g.rotation.y}}
+  // hide the town board they are riding
+  {const bh=Array.isArray(p.bh)?[num(p.bh[0]),num(p.bh[1])]:null,bk=bh?bh.join(','):'';if(bk!==r.bhKey){r.bhKey=bk;mpFreeBoard(r);if(bh){const v=new THREE.Vector3();let best=null,bd2=.8;for(const st of RIDEABLES){if(st.rec)continue;st.g.getWorldPosition(v);const d=Math.hypot(v.x-bh[0],v.z-bh[1]);if(d<bd2){bd2=d;best=st}}if(best&&!(P.board&&P.board.st===best)){best.g.visible=false;best.takenBy=name;r.hidBoard=best}}}}
   // held weapon
   {const wp=typeof p.wp==='string'&&ITEMS[p.wp]?p.wp:null;if(r.av.heldKey!==wp)updateHeld(r.av,wp)}
   // damage I took from them
@@ -2045,14 +2109,14 @@ cullT-=dt;if(cullT<=0){cullT=.4;const fogFar=Math.max(120,scene.fog.far+40);for(
 hudT-=dt;if(hudT<=0){hudT=.2;$('cash').textContent='$'+P.cash.toLocaleString();$('bankT').textContent='$'+P.bank.toLocaleString();$('tix').textContent=P.tix;const h=Math.floor(gameMin/60),m=Math.floor(gameMin%60);const h12=(h%12)||12;$('clock').textContent=`${WEATHER[weather].e} ${weather} · Day ${day} · ${h12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;try{updatePolice()}catch(e){}hudLayout();$('pcount').textContent=MP.on?`· 👥 ${MP.count} online`:'';$('wanted').textContent=P.wanted?'★'.repeat(P.wanted)+'☆'.repeat(5-P.wanted)+' WANTED':'';if(build.on&&!build.del&&!build.paint)updBuildInfo()}
 miniT-=dt;if(miniT<=0){miniT=.12;drawMap($('mini'),false)}
 saveT-=dt;if(saveT<=0){saveT=10;save()}}
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(started)update(dt);else{camera.position.set(Math.cos(now/9000)*60,30,Math.sin(now/9000)*60);camera.lookAt(0,0,0)}renderer.render(scene,camera)}
+let sizeT=0;function loop(now){requestAnimationFrame(loop);sizeT++;if(sizeT%20===0)resize();const dt=Math.min(.05,(now-last)/1000);last=now;if(started)update(dt);else{camera.position.set(Math.cos(now/9000)*60,30,Math.sin(now/9000)*60);camera.lookAt(0,0,0)}renderer.render(scene,camera)}
 requestAnimationFrame(loop);
 addEventListener('beforeunload',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 {const pd=(id,key)=>{const el=$(id);const on=e=>{e.preventDefault();e.stopPropagation();audio();carIn[key]=true;el.classList.add('dn')},off=e=>{carIn[key]=false;el.classList.remove('dn')};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off))};pd('gasB','gas');pd('brakeB','brake');
 const wh=$('wheelW');let wx0=null,wid=null;wh.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();wid=e.pointerId;wx0=e.clientX;try{wh.setPointerCapture(wid)}catch(er){}carIn.wheel=0});wh.addEventListener('pointermove',e=>{if(e.pointerId!==wid)return;carIn.wheel=clamp(-(e.clientX-wx0)/60,-1,1)});const wend=e=>{if(e.pointerId!==wid)return;wid=null;carIn.wheel=null};wh.addEventListener('pointerup',wend);wh.addEventListener('pointercancel',wend)}
 $('rideExit').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();exitRide()});$('rideCam').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();toggleCam()});
-window.__bh={gm:()=>gameMin,adv:advance,plots:PLOTS,startScript,mountBoard,dismountBoard,phys:()=>phys,houses:HOUSES,FURN,BUYABLE,addWanted,cops:()=>cops,townCars:()=>townCars,stealCar,rideIn,exitRide,remotes:()=>MP.remotes,addInv,equip,dropItem,damageMe,sleepNow:()=>sleep(),safesList:()=>safes,spawnCar,enterCar,exitCar,carFeat,getCar:()=>myCar,P,startGame,bots,cols,buildings,toggleBuild,openHouses,spawnHouse,update,renderer,scene,camera,openEditor,closeEditor};
+window.__bh={mapLabels:()=>mapLabelCache,PCAT,isInter:k=>isInter(k),openCars,openMap,openBuildCatalog,openItems,rideables:()=>RIDEABLES,mountBoard,dismountBoard,RX,RZ,rlo,rhi,WATERS,AREAS,gm:()=>gameMin,adv:advance,plots:PLOTS,startScript,mountBoard,dismountBoard,phys:()=>phys,houses:HOUSES,FURN,BUYABLE,addWanted,cops:()=>cops,townCars:()=>townCars,stealCar,rideIn,exitRide,remotes:()=>MP.remotes,addInv,equip,dropItem,damageMe,sleepNow:()=>sleep(),safesList:()=>safes,spawnCar,enterCar,exitCar,carFeat,getCar:()=>myCar,P,startGame,bots,cols,buildings,toggleBuild,openHouses,spawnHouse,update,renderer,scene,camera,openEditor,closeEditor};
 }
 </script>
 </body>
