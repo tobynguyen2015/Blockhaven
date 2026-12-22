@@ -3890,15 +3890,15 @@ const zGround=(x,z)=>Math.max(0,terrainH(x,z));
 function zb(zone,name,kind,x,z,w,d,h,rot,color,roof,o={}){const bd=shell(Object.assign({name,x,z,y:o.y||0,w,d,h,rot,color,roof,door:true,accent:o.accent||0xff8c42,signBg:o.bg||'#ffffff',signFg:o.fg||'#14213d',floor:o.floor},o.sh||{}));
  bd.zone=zone;bd.kind=kind;bd.beds=[];ZB[zone].push(bd);const fw=rot%2?d:w,fd=rot%2?w:d;mapR(o.map||'#'+(color>>>0).toString(16).padStart(6,'0'),x-fw/2,z-fd/2,fw,fd);
  try{furnish(bd,kind,o)}catch(e){console.warn('furnish',name,e)}return bd}
-function deskAt(ig,x,z,col,lab,fn){const k=new THREE.Group();k.position.set(x,0,z);ig.add(k);BC(k,0,0,0,3,1.05,.8,M(col));const t=B(k,0,1.05,0,3.1,.08,.9,M(0x7a5a3a));setIt(k,{label:()=>lab,act:fn});return k}
+function deskAt(ig,x,z,col,lab,fn,y=0){const k=new THREE.Group();k.position.set(x,y,z);ig.add(k);BC(k,0,0,0,3,1.05,.8,M(col));const t=B(k,0,1.05,0,3.1,.08,.9,M(0x7a5a3a));setIt(k,{label:()=>lab,act:fn});return k}
 function bedsIn(bd,n,ox=0){const{w,d}=bd.o,ig=bd.ig;const cols=[0xe63946,0x3a86ff,0x06d6a0,0xffd23f,0x8338ec,0xff8c42];let placed=0;
- for(let i=0;placed<n&&i<20;i++){const side=i%2?1:-1,row=Math.floor(i/2),x=side*(w/2-1.1),z=-d/2+1.6+row*2.1;if(z>d/2-3)break;addFurn(ig,'bed',x,z,side>0?3:1,{color:cols[i%6]});bd.beds.push({x:x-side*.05,z,ry:side>0?-Math.PI/2:Math.PI/2});placed++}
+ for(let i=0;placed<n&&i<20;i++){const side=i%2?1:-1,row=Math.floor(i/2),x=side*(w/2-1.1),z=-d/2+1.6+row*2.1;if(z>d/2-3)break;if(bd.zone==='city'&&side>0&&row===0)continue;addFurn(ig,'bed',x,z,side>0?3:1,{color:cols[i%6]});bd.beds.push({x:x-side*.05,z,ry:side>0?-Math.PI/2:Math.PI/2});placed++}
  return placed}
 function furnish(bd,kind,o){const ig=bd.ig,{w,d}=bd.o,back=-d/2+1.4,nm=bd.o.name;
  const plant=(x,z)=>addFurn(ig,'plant',x,z);
  if(kind==='food'||kind==='cafe'||kind==='shop'){deskAt(ig,0,back,o.col||0xf1e3c8,`${o.icon||'🍽️'} Order at ${nm}`,()=>choices(`${o.icon||'🍽️'} ${nm}`,[...food(o.menu||[['Snack',3,'🍪']]),shiftOpt(o.pay||40,nm)]));
   for(let i=0;i<Math.min(3,Math.floor((w-2)/3.2));i++){const x=-w/2+2.6+i*3.2;addFurn(ig,'table',x,d/2-3.2);addFurn(ig,'chair',x-.7,d/2-3.2,1);addFurn(ig,'chair',x+.7,d/2-3.2,3)}plant(w/2-.8,back)}
- else if(kind==='office'){deskAt(ig,0,back,0xdee2e6,`💼 ${nm} reception`,()=>choices(`💼 ${nm}`,[shiftOpt(o.pay||70,nm),{t:'🛗 Take the elevator up',s:'Look out over the city',f:()=>toast('🛗 Sorry — upstairs is for employees only! 😄')}]));addFurn(ig,'sofa',-w/2+1.6,d/2-2.6,1);plant(w/2-.8,d/2-1.4);plant(-w/2+.8,back);if(w>12)addFurn(ig,'computer',w/2-2,back+1,0)}
+ else if(kind==='office'){deskAt(ig,0,back,0xdee2e6,`💼 ${nm} reception`,()=>choices(`💼 ${nm}`,[shiftOpt(o.pay||70,nm),...(bd.tw?[{t:'🛗 Take the elevator up',s:'Visit the upper floors',f:()=>elevatorMenu(bd)}]:[])]));addFurn(ig,'sofa',-w/2+1.6,d/2-2.6,1);plant(w/2-.8,d/2-1.4);plant(-w/2+.8,back)}
  else if(kind==='apt'||kind==='house'||kind==='inn'){const n=bedsIn(bd,o.beds||4);addFurn(ig,'rug',0,0);if(w>9)addFurn(ig,'sofa',0,d/2-2.4,2);if(w>11)addFurn(ig,'tv',0,-d/2+.6,0);addFurn(ig,'lamp',w/2-.6,d/2-1.2);
   if(kind==='inn')deskAt(ig,0,d/2-3.6,0xd4a373,`🛎️ ${nm} front desk`,()=>choices(`🛎️ ${nm}`,[{t:'🛏️ Rent a bed for the night',s:'$30 · sleep till morning',f:()=>{if(buy(30,null))sleep()}}]));
   else{deskAt(ig,w/2-1.8,d/2-1.6,0xadb5bd,'🔔 Ring the buzzer',()=>{const who=TOWNBOTS.filter(b=>b.zhome===bd).map(b=>b.name);toast(who.length?`🔔 ${mpick(who)} lives here! “${mpick(['Come on in!','Who is it? 😄','Make yourself at home!','I\'m in my pajamas! 😳'])}”`:'🔔 Nobody\'s home.')}).scale.set(.25,1,.4)}}
@@ -3936,7 +3936,7 @@ function cityTowers(g,R){const list=CITY_PLACES.slice();const head=list.splice(0
   const two=R()<.55,cells=two?[[-11,18],[11,18]]:[[0,30]],rot=j%2?0:2;
   for(const[dx,s]of cells){const w=s-R()*2,d=two?30-R()*4:s-R()*4,hmax=(Math.abs(i-2.5)<1.6&&Math.abs(j-2)<1.6)?115:65,H=Math.round(22+R()*hmax),x=cx+dx,z=cz;
    const[nm,kind,o]=queue[qi++%queue.length];const bd=zb('city',nm,kind,x,z,w,d,7,rot,podC[Math.floor(R()*podC.length)],0x495057,Object.assign({map:H>70?'#5c6670':'#7b858f',accent:[0xff4f79,0x3a86ff,0x06d6a0,0xffd23f][Math.floor(R()*4)]},o));
-   const m=towerMat(w,H,tints[Math.floor(R()*tints.length)],Math.floor(R()*100));BC(g,x,7.35,z,w-.6,H-7.35,d-.6,m);B(g,x,H,z,w,.8,d,M(0x495057));
+   const m=towerMat(w,H,tints[Math.floor(R()*tints.length)],Math.floor(R()*100)),tm=B(g,x,7.35,z,w-.6,H-7.35,d-.6,m),cap=B(g,x,H,z,w,.8,d,M(0x495057));colFrom(cap);bd.tw={x,z,w:w-.6,d:d-.6,H,col:colFrom(tm)};twLobbyElevator(bd);
    if(R()<.35)B(g,x+w/4,H+.8,z-d/4,3,2.2,3,M(0x868e96));if(H>85){B(g,x,H+.8,z,.3,10,.3,M(0xadb5bd));const bl=mesh(gS(.45),new THREE.MeshBasicMaterial({color:0xff3b3b}),x,H+11,z,g);B10.blink=(B10.blink||[]).concat(bl)}tallest=Math.max(tallest,H)}}
  return tallest}
 const CITY_XS=[1010,1070,1130,1190,1250,1310,1370],CITY_ZS=[-170,-110,-50,10,70,130];
@@ -4014,6 +4014,46 @@ function b11Init(){spawnResidents();flushInst('win',BOX,winMat);window.ZLSET=new
  if(b.zone){if(tz_!==b.zone){say(b,mpick(['That\'s way too far — I\'d need a plane! ✈️','I\'m staying here, it\'s too far 😅']));return}const here={x:b.g.position.x,z:b.g.position.z};b.path=bd?[...zonePath(b.zone,here,bd.out),bd.out,bd.inside]:[...zonePath(b.zone,here,{x,z}),{x,z}];b.returnPath=null;b.idle=0;b.order={k:'go',run:!!run,until:b.t+150};b.emote=null;b.emoteT=0;return}
  if(tz_){say(b,mpick(['That\'s across the ocean! Take a plane ✈️','Too far for me to walk 😅']));return}return _go(b,x,z,bd,run)}}
 
+/* ======================= 🏢 BATCH 12: REAL UPPER FLOORS IN SKYLINE CITY ======================= */
+const TWR={active:null};
+const twFloors=t=>Math.max(1,Math.floor((t.H-7.85)/4));
+const twY=(t,f)=>7.35+(f-1)*4;
+function twKind(bd,f){const N=twFloors(bd.tw);if(f===N)return{k:'lounge',label:'Sky Lounge 🍹'};if(bd.kind==='apt')return{k:'home',label:'Apartments 🏠'};if(bd.kind==='hotel')return{k:'hotel',label:'Hotel rooms 🛏️'};if(bd.kind==='office')return{k:'office',label:'Offices 💼'};return f%3===0?{k:'home',label:'Apartments 🏠'}:{k:'office',label:'Offices 💼'}}
+function fur(g,type,x,y,z,rot=0,opt={}){if(!FB[type])return null;const q=new THREE.Group();q.position.set(x,y,z);q.rotation.y=rot*Math.PI/2;g.add(q);FB[type](q,Object.assign({type,g:q},opt));if((FURN[type]||{col:1}).col!==0)colFrom(q);return q}
+function elevatorMenu(bd){const t=bd.tw,N=twFloors(t),A=TWR.active,here=A&&A.bd===bd?A.f:0;let fl=[];if(N<=11){for(let f=1;f<=N;f++)fl.push(f)}else{for(let k=0;k<10;k++)fl.push(1+Math.round(k*(N-1)/9))}fl=[...new Set(fl)];
+ choices(`🛗 ${bd.o.name} · ${N+1} floors`,[{t:'🏢 Lobby · Floor 1',s:here===0?'You are here':'Back to the street',f:()=>goFloor(bd,0)},...fl.map(f=>({t:`${f===N?'🌇':'🛗'} Floor ${f+1}`,s:twKind(bd,f).label+(here===f?' · you are here':''),f:()=>goFloor(bd,f)})),{t:'🏙️ Roof',s:`${Math.round(t.H)} m up`+(here==='roof'?' · you are here':''),f:()=>goFloor(bd,'roof')}])}
+function twTeardown(){const A=TWR.active;if(!A)return;scene.remove(A.g);dropInter(A.g);const s=new Set(A.cols);for(let i=cols.length-1;i>=0;i--)if(s.has(cols[i]))cols.splice(i,1);A.bd.tw.col.on=true;TWR.active=null}
+function goFloor(bd,f){const A=TWR.active,up=f==='roof'||(typeof f==='number'&&f>(A&&A.bd===bd&&typeof A.f==='number'?A.f:0));leaveVehicles();
+ fadeDo(f===0?'🛗 Going down to the lobby…':up?'🛗 Going up…':'🛗 Going down…',()=>{twTeardown();P.vy=0;
+  if(f===0){bd.ig.updateMatrixWorld(true);const v=bd.ig.localToWorld(V3(bd.o.w/2-2.2,0,-bd.o.d/2+1.8));P.pos.set(v.x,bd.g.position.y,v.z);toast(`🏢 ${bd.o.name} lobby`,1800);return}
+  const sp=f==='roof'?twRoof(bd):twFloor(bd,f);P.pos.set(sp.x,sp.y+.05,sp.z);P.yaw=sp.yaw;P.pitch=0;toast(f==='roof'?`🏙️ Roof of ${bd.o.name} · ${Math.round(bd.tw.H)} m up!`:`🛗 Floor ${f+1} · ${twKind(bd,f).label}`,2200)})}
+function twShell(bd,y,glassH){const t=bd.tw,g=new THREE.Group();scene.add(g);const c0=cols.length,hw=t.w/2-.35,hd=t.d/2-.35;
+ for(const[x,z,w,d]of[[0,-hd,t.w-.7,.12],[0,hd,t.w-.7,.12],[-hw,0,.12,t.d-.7],[hw,0,.12,t.d-.7]])BC(g,t.x+x,y,t.z+z,w,glassH,d,glassMat);return{g,c0}}
+function twElevator(g,bd,x,y,z){BC(g,x,y,z,2.4,3.7,2.4,M(0xadb5bd));const dr=B(g,x,y,z+1.23,1.6,2.6,.06,M(0xd4af37));setIt(dr,{label:()=>'🛗 Elevator',act:()=>elevatorMenu(bd)});const L=label('🛗','#ffffff',.7);L.position.set(x,y+3.2,z+1.3);g.add(L);return{x,z:z+2.6,yaw:Math.PI}}
+function twFloor(bd,f){const t=bd.tw,y=twY(t,f),K=twKind(bd,f).k,{g,c0}=twShell(bd,y,3.7);
+ BC(g,t.x,y-.3,t.z,t.w-.7,.3,t.d-.7,M(K==='home'?0x6b4f3a:K==='hotel'?0x5a1020:K==='lounge'?0x2b2560:0x4a5058));B(g,t.x,y+3.7,t.z,t.w-.7,.08,t.d-.7,window.TWCEIL||(window.TWCEIL=new THREE.MeshBasicMaterial({color:0xd8dadc})));
+ const sp=twElevator(g,bd,t.x,y,t.z),L=label(`Floor ${f+1}`,'#ffd23f',.9);L.position.set(t.x,y+3.2,t.z-1.3);g.add(L);
+ const hw=t.w/2-1.6,hd=t.d/2-1.6,free=(x,z)=>Math.abs(x-t.x)>2.8||Math.abs(z-t.z)>4.4;
+ if(K==='office'){let n=0;for(let x=t.x-hw+1;x<=t.x+hw-1&&n<18;x+=3.6)for(const z of[t.z-hd+1.2,t.z+hd-1.6,t.z-hd+4.6]){if(!free(x,z)||n>=18)continue;fur(g,'computer',x,y,z,z<t.z?0:2);fur(g,'chair',x,y,z+(z<t.z?1:-1),z<t.z?2:0);n++}
+  fur(g,'plant',t.x-hw,y,t.z);fur(g,'plant',t.x+hw,y,t.z);fur(g,'table',t.x+(hw>6?4.5:0),y,t.z+(hw>6?0:hd-4));
+  deskAt(g,t.x-3.6,t.z+2,0xdee2e6,'💼 Work a shift here',()=>choices(`💼 ${bd.o.name}`,[shiftOpt(70,bd.o.name)]),y);
+  {const wc=B(g,t.x+3.4,y,t.z-2,.5,1.2,.5,M(0x4cc9f0));setIt(wc,{label:()=>'💧 Water cooler',act:()=>{tone(700,.15,'sine',.05,-300);toast('💧 Refreshing! *glug glug*',1500)}})}}
+ else if(K==='home'){fur(g,'rug',t.x-hw/2,y,t.z+hd/2);fur(g,'sofa',t.x-hw/2,y,t.z+hd-1,2);fur(g,'tv',t.x-hw/2,y,t.z+hd/2-2.6,0);fur(g,'bed',t.x+hw-1,y,t.z-hd+1.5,0,{color:[0xe63946,0x3a86ff,0x06d6a0,0x8338ec][f%4]});fur(g,'lamp',t.x+hw-2.6,y,t.z-hd+.6);
+  fur(g,'fridge',t.x-hw+.6,y,t.z-hd+.6);fur(g,'counter',t.x-hw+2.4,y,t.z-hd+.6);fur(g,'table',t.x-hw+2,y,t.z-hd+3.4);fur(g,'chair',t.x-hw+1.2,y,t.z-hd+3.4,1);fur(g,'chair',t.x-hw+2.8,y,t.z-hd+3.4,3);fur(g,'plant',t.x+hw,y,t.z+hd);
+  {const k=B(g,t.x+hw-.6,y,t.z+hd-1.2,.7,1.1,.7,M(0xffd23f));setIt(k,{label:()=>'🔑 Apartment for rent — stay the night ($60)',act:()=>{if(buy(60,null))sleep()}})}}
+ else if(K==='hotel'){for(let i=0;i<4;i++){const x=t.x-hw+2+i*((2*hw-4)/3);if(!free(x,t.z-hd+1.6))continue;fur(g,'bed',x,y,t.z-hd+1.3,0,{color:0xffffff});fur(g,'lamp',x+1.1,y,t.z-hd+.5)}
+  deskAt(g,t.x,t.z+hd-1.2,0xd4af37,'🛎️ Room service',()=>choices('🛎️ Room Service',[...food([['Club sandwich',7,'🥪'],['Fruit platter',6,'🍓'],['Hot chocolate',3,'☕']]),{t:'🛏️ Sleep here',s:'$40 · until morning',f:()=>{if(buy(40,null))sleep()}}]),y)}
+ else{for(const[x,z,r]of[[t.x-hw+1,t.z-hd+2,1],[t.x-hw+1,t.z+hd-2,1],[t.x+hw-1,t.z-hd+2,3],[t.x+hw-1,t.z+hd-2,3]])fur(g,'sofa',x,y,z,r,{color:0x7209b7});fur(g,'piano',t.x,y,t.z-hd+1,0);fur(g,'plant',t.x-hw,y,t.z);fur(g,'plant',t.x+hw,y,t.z);
+  deskAt(g,t.x,t.z+hd-1.4,0x3d348b,'🍹 Sky Lounge bar',()=>choices('🍹 Sky Lounge',food([['Sparkling lemonade',4,'🍋'],['Strawberry mocktail',5,'🍓'],['Mini sliders',7,'🍔'],['Cheesecake bite',4,'🍰']])),y)}
+ bd.tw.col.on=false;TWR.active={bd,f,g,cols:cols.slice(c0),y,roof:false};return{x:sp.x,y,z:sp.z,yaw:sp.yaw}}
+function twRoof(bd){const t=bd.tw,y=t.H+.8,{g,c0}=twShell(bd,y,1.1);
+ const sp=twElevator(g,bd,t.x-t.w/2+2.2,y,t.z-t.d/2+2.2);
+ for(let i=0;i<3;i++)fur(g,'bench',t.x+2+i*0,y,t.z+3+i*2.4,0);fur(g,'plant',t.x+t.w/2-1.4,y,t.z-t.d/2+1.4);fur(g,'plant',t.x-t.w/2+1.4,y,t.z+t.d/2-1.4);
+ if(t.w>16&&t.d>16){const hp=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,.08,24),M(0x343a40));hp.position.set(t.x-2,y+.04,t.z-1);g.add(hp);const H_=label('H','#ffd23f',1.6);H_.position.set(t.x-2,y+.6,t.z-1);g.add(H_)}
+ TWR.active={bd,f:'roof',g,cols:cols.slice(c0),y,roof:true};return{x:sp.x,y,z:sp.z,yaw:sp.yaw}}
+function twLobbyElevator(bd){const{w,d}=bd.o,ig=bd.ig,x=w/2-2.2,z=-d/2+.25;BC(ig,x,0,z-.05,2.2,3,.2,M(0xadb5bd));const dr=B(ig,x,0,z+.08,1.6,2.6,.06,M(0xd4af37));setIt(dr,{label:()=>'🛗 Elevator',act:()=>elevatorMenu(bd)});const L=label('🛗 Elevator','#ffffff',.7);L.position.set(x,3.3,z+.3);ig.add(L)}
+function b12Tick(){const A=TWR.active;if(!A)return;const t=A.bd.tw,out=Math.abs(P.pos.x-t.x)>t.w/2+1.5||Math.abs(P.pos.z-t.z)>t.d/2+1.5;if(out||P.pos.y<A.y-2.5||P.pos.y>A.y+(A.roof?12:4.5))twTeardown()}
+
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
@@ -4026,7 +4066,7 @@ function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIsl
  if(typeof PLACES!=='undefined'&&PLACES){for(const a of AREAS.slice(-5))if(!PLACES.some(p=>p.n===a.n))PLACES.push({n:a.n,x:a.tp.x,z:a.tp.z})}mapLabelCache=null}
 function b10Tick(dt){{const alt=P.pos.y-Math.max(0,terrainH(P.pos.x,P.pos.z));if(alt>30&&scene.fog){const f=Math.min(650,scene.fog.far+alt*2.2);scene.fog.far=f;scene.fog.near=Math.max(scene.fog.near,f*.45)}}const nt=isNight();if(nt!==B10.nt){B10.nt=nt;for(const m of B10.winMats)m.emissive.setHex(nt?0xc9b27a:0x000000)}
  const t=performance.now();if(B10.blink)for(const b of B10.blink)b.visible=Math.floor(t/700)%2===0;
- carTick(dt);b11Tick(dt);
+ carTick(dt);b11Tick(dt);b12Tick();
  for(const o of B10.cows){if(!o.g.parent.visible)continue;walkLoop([o],o.pts,.7,dt)}for(const o of B10.camels){if(!o.g.parent.visible)continue;walkLoop([o],o.pts,1.6,dt)}}
 
 const HEX=/^#[0-9a-fA-F]{6}$/;
@@ -4219,7 +4259,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 {const pd=(id,key)=>{const el=$(id);const on=e=>{e.preventDefault();e.stopPropagation();audio();carIn[key]=true;el.classList.add('dn')},off=e=>{carIn[key]=false;el.classList.remove('dn')};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off))};pd('gasB','gas');pd('brakeB','brake');
 const wh=$('wheelW');let wx0=null,wid=null;wh.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();wid=e.pointerId;wx0=e.clientX;try{wh.setPointerCapture(wid)}catch(er){}carIn.wheel=0});wh.addEventListener('pointermove',e=>{if(e.pointerId!==wid)return;carIn.wheel=clamp(-(e.clientX-wx0)/60,-1,1)});const wend=e=>{if(e.pointerId!==wid)return;wid=null;carIn.wheel=null};wh.addEventListener('pointerup',wend);wh.addEventListener('pointercancel',wend)}
 $('rideExit').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();exitRide()});$('rideCam').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();toggleCam()});
-window.__bh={food,foodKey,eatFood,save,DESTS,B10,flyMenu,airClamp,P,ITEMS,PLOTS,inter,endAttach,leaveVehicles,openPanel,B89,STATIONS:()=>STATIONS,trainState,goPlatform,boardTrain,getOff,startFlight,startSki,startRings,throwSnowball,terrainH,clampW,ISL,updateBot,tripText,tripNow,TOWNBOTS:()=>TOWNBOTS,B45,B67,BUSES,busAt,rentVeh,enterVeh,vehExit,myVeh:()=>myVeh,openEvents,buildHoliday,applySeason,SEASON,firework,b67Bolt,openMyHouse,openPlayers:()=>openPlayers(),FR,setLock,toggleKey,boardBus,HOLS,holKey,setRole,openPhone,openRoles,openMessages,call911,openGames,runMini,MG:()=>MG,openRaces,raceStart,TRACKS,openHS,hsStart,soloStart,openPetApp,petTrick,setPet,schedNow,damageMe,die,koGo,bots:()=>bots,petObj:()=>petObj,hourNow,gameMin:()=>gameMin,advance,JOB:()=>JOB,closePanel,HOUSES,workShift,jobDone,openJobs,openBiz,BIZ,bizReady,HUPG,buyHouseUpg,housePrice,openHouses,WATERS,tut,tutStart,tutOffer,OUTFITS,openOutfits,openVisitors,VLOG:()=>VLOG,vlog,hitT,equip,renderer,scene,SET,openSettings,applySettings,setVal,CLK,BLOBS,TAGS,PHRASES,understand,sendChat,openPhrases,places,say,botDamage,storeOf,phys:()=>phys,confs:()=>confs,exitCar,TOWNBOTS,KEYMAP,SNAP,MP,openPlayers,openEditor,BADDIE,optName,buildAvatar,animAvatar,label,renderer,EMO,emote:e=>emote(e),pAv:()=>pAv,myCar:()=>myCar,mapLabels:()=>mapLabelCache,PCAT,isInter:k=>isInter(k),openCars,openMap,openBuildCatalog,openItems,rideables:()=>RIDEABLES,mountBoard,dismountBoard,RX,RZ,rlo,rhi,WATERS,AREAS,gm:()=>gameMin,adv:advance,plots:PLOTS,startScript,mountBoard,dismountBoard,phys:()=>phys,houses:HOUSES,FURN,BUYABLE,addWanted,cops:()=>cops,townCars:()=>townCars,stealCar,rideIn,exitRide,remotes:()=>MP.remotes,addInv,equip,dropItem,damageMe,sleepNow:()=>sleep(),safesList:()=>safes,spawnCar,enterCar,exitCar,carFeat,getCar:()=>myCar,P,startGame,bots,cols,buildings,toggleBuild,openHouses,spawnHouse,update,renderer,scene,camera,openEditor,closeEditor};
+window.__bh={TWR,elevatorMenu,goFloor,ZB,food,foodKey,eatFood,save,DESTS,B10,flyMenu,airClamp,P,ITEMS,PLOTS,inter,endAttach,leaveVehicles,openPanel,B89,STATIONS:()=>STATIONS,trainState,goPlatform,boardTrain,getOff,startFlight,startSki,startRings,throwSnowball,terrainH,clampW,ISL,updateBot,tripText,tripNow,TOWNBOTS:()=>TOWNBOTS,B45,B67,BUSES,busAt,rentVeh,enterVeh,vehExit,myVeh:()=>myVeh,openEvents,buildHoliday,applySeason,SEASON,firework,b67Bolt,openMyHouse,openPlayers:()=>openPlayers(),FR,setLock,toggleKey,boardBus,HOLS,holKey,setRole,openPhone,openRoles,openMessages,call911,openGames,runMini,MG:()=>MG,openRaces,raceStart,TRACKS,openHS,hsStart,soloStart,openPetApp,petTrick,setPet,schedNow,damageMe,die,koGo,bots:()=>bots,petObj:()=>petObj,hourNow,gameMin:()=>gameMin,advance,JOB:()=>JOB,closePanel,HOUSES,workShift,jobDone,openJobs,openBiz,BIZ,bizReady,HUPG,buyHouseUpg,housePrice,openHouses,WATERS,tut,tutStart,tutOffer,OUTFITS,openOutfits,openVisitors,VLOG:()=>VLOG,vlog,hitT,equip,renderer,scene,SET,openSettings,applySettings,setVal,CLK,BLOBS,TAGS,PHRASES,understand,sendChat,openPhrases,places,say,botDamage,storeOf,phys:()=>phys,confs:()=>confs,exitCar,TOWNBOTS,KEYMAP,SNAP,MP,openPlayers,openEditor,BADDIE,optName,buildAvatar,animAvatar,label,renderer,EMO,emote:e=>emote(e),pAv:()=>pAv,myCar:()=>myCar,mapLabels:()=>mapLabelCache,PCAT,isInter:k=>isInter(k),openCars,openMap,openBuildCatalog,openItems,rideables:()=>RIDEABLES,mountBoard,dismountBoard,RX,RZ,rlo,rhi,WATERS,AREAS,gm:()=>gameMin,adv:advance,plots:PLOTS,startScript,mountBoard,dismountBoard,phys:()=>phys,houses:HOUSES,FURN,BUYABLE,addWanted,cops:()=>cops,townCars:()=>townCars,stealCar,rideIn,exitRide,remotes:()=>MP.remotes,addInv,equip,dropItem,damageMe,sleepNow:()=>sleep(),safesList:()=>safes,spawnCar,enterCar,exitCar,carFeat,getCar:()=>myCar,P,startGame,bots,cols,buildings,toggleBuild,openHouses,spawnHouse,update,renderer,scene,camera,openEditor,closeEditor};
 }
 </script>
 </body>
