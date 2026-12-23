@@ -4428,6 +4428,85 @@ function b18Init(){const g=new THREE.Group();scene.add(g);const{x,z}=DEAL;
  {const pod=new THREE.Group();pod.position.set(x+18,0,z+52);g.add(pod);[[0,1.2,'🥇'],[-2.2,.8,'🥈'],[2.2,.5,'🥉']].forEach(([px,h,e])=>{BC(pod,px,0,0,2,h,2,M(0xffd23f));const l=label(e,'#ffffff',.9);l.position.set(px,h+.8,0);pod.add(l)});setIt(pod.children[0],{label:()=>'🏆 Enter the Car Show',act:enterCarShow})}
  anims.push(dt=>{if(Math.hypot(P.pos.x-x,P.pos.z-z)>90)return;for(const t of DEAL.turn)t.rotation.y+=dt*.4});flushInst('win',BOX,winMat);if(window.__bh)Object.assign(window.__bh,{DEAL,CARS,enterCarShow,openCarPaint:()=>openCarPaint(),rebuildMyCar,carScore,MP,CAR_SKINS,STICKERS})}
 
+/* ======================= 🍽️ BATCH 19: RESTAURANT TYCOON ======================= */
+const RDISH=[
+ {k:'burger',n:'Burger',e:'🍔',p:14,cost:0,r:['🍞','🥩','🧀','🥬','🍞']},
+ {k:'salad',n:'Garden Salad',e:'🥗',p:10,cost:0,r:['🥬','🍅','🥒','🫒']},
+ {k:'pizza',n:'Pizza',e:'🍕',p:18,cost:600,r:['🫓','🍅','🧀','🍄','🔥']},
+ {k:'pasta',n:'Spaghetti',e:'🍝',p:16,cost:800,r:['🍝','🍅','🧄','🧀']},
+ {k:'taco',n:'Tacos',e:'🌮',p:15,cost:1000,r:['🫓','🥩','🥬','🧀','🌶️']},
+ {k:'pancake',n:'Pancakes',e:'🥞',p:13,cost:1200,r:['🥚','🥛','🔥','🍓','🍯']},
+ {k:'sushi',n:'Sushi',e:'🍣',p:24,cost:2000,r:['🍚','🐟','🥒','🌿']},
+ {k:'steak',n:'Steak Dinner',e:'🥩',p:30,cost:3000,r:['🥩','🧂','🔥','🥔','🌿']},
+ {k:'sundae',n:'Ice Cream Sundae',e:'🍨',p:12,cost:900,r:['🍨','🍫','🍓','🍒']}];
+const RINGS=['🍞','🥩','🧀','🥬','🍅','🥒','🫒','🫓','🍄','🔥','🍝','🧄','🌶️','🥚','🥛','🍓','🍯','🍚','🐟','🌿','🧂','🥔','🍨','🍫','🍒'];
+const RSTAFF={chef:{n:'👨‍🍳 Chef',d:'Cooks while you\'re away — earns money even offline',c:1500},waiter:{n:'🧑‍🍼 Waiter',d:'+25% tips on every order',c:1200},cleaner:{n:'🧹 Cleaner',d:'Keeps tables clean so your stars never drop',c:800},host:{n:'🎩 Host',d:'+1 extra customer per rush',c:1000}};
+const RDECOR=[['Plain',0,0xb08968],['Cozy Diner',500,0x9d0208],['Fancy Gold',1500,0xb8860b],['Ocean Blue',900,0x1d3557],['Jungle Green',900,0x2d6a4f]];
+const RS_PRICE=4000,RS_CAP=8;
+let RS=store.get('bh_rest');
+function rsSave(){store.set('bh_rest',RS)}
+function rsStars(){if(!RS)return 0;const h=RS.hist||[];if(!h.length)return 3;const a=h.reduce((x,y)=>x+y,0)/h.length;return Math.max(1,Math.min(5,Math.round(a*10)/10))}
+function rsRate(){if(!RS||!RS.staff.chef)return 0;const best=RS.dishes.map(k=>RDISH.find(d=>d.k===k).p).reduce((a,b)=>a+b,0)/RS.dishes.length;return Math.round(best*RS.tables*1.5*(.6+rsStars()*.12))}
+function rsReady(){if(!RS||!RS.staff.chef)return 0;return Math.floor(Math.min(RS_CAP,(Date.now()-RS.t)/3.6e6)*rsRate())}
+const RSB={};
+function rsSign(){if(!RSB.g)return;if(RSB.lab){RSB.g.remove(RSB.lab)}const t=RS?`🍽️ ${RS.name} ${'⭐'.repeat(Math.round(rsStars()))}`:'🍽️ RESTAURANT FOR SALE — $'+RS_PRICE;RSB.lab=label(t,RS?'#ffd23f':'#ffffff',1.4);RSB.lab.position.set(RSB.x,9.5,RSB.z+9);RSB.g.add(RSB.lab);
+ if(RSB.tbl)for(let i=0;i<RSB.tbl.length;i++)RSB.tbl[i].visible=!!RS&&i<RS.tables;if(RSB.cust)RSB.cust.forEach((c,i)=>c.g.visible=!!RS&&i<RS.tables*2);if(RSB.floor&&RS){RSB.floor.material.color.set(RDECOR[RS.decor||0][2])}
+ if(RSB.staff)for(const k in RSB.staff)RSB.staff[k].visible=!!(RS&&RS.staff[k])}
+function rsAskName(title,def,cb){openPanel(title,`<div class="lab">Restaurant name</div><input id="rsIn" maxlength="24" value="${esc(def)}" style="width:100%;font-size:18px;padding:10px;border-radius:10px;border:0;box-sizing:border-box"><div class="grid" style="margin-top:10px"><button class="it" id="rsOk">✅ Save name</button></div>`,()=>{const go=()=>{const v=cleanStr($('rsIn').value,24).trim()||def;cb(v)};$('rsOk').onclick=go;$('rsIn').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go()};$('rsIn').onkeyup=e=>e.stopPropagation()})}
+function rsOpen(){if(!RS){choices('🍽️ Restaurant for sale',[{t:`Buy it and name it — $${RS_PRICE}`,f:()=>{if(P.cash<RS_PRICE){toast(`Not enough cash (need $${RS_PRICE})`);sfx.bad();return}rsAskName('🍽️ Name your restaurant',`${P.name}'s Diner`,nm=>{buy(RS_PRICE,`🍽️ ${nm} is yours! Head to the kitchen to start a dinner rush.`,()=>{RS={name:nm,tables:2,dishes:['burger','salad'],staff:{},decor:0,hist:[],served:0,earned:0,t:Date.now()};rsSave();rsSign();save();rsOpen()})})}},{t:'Not now',f:()=>{}}]);return}
+ const ready=rsReady(),st=rsStars();
+ openPanel(`🍽️ ${esc(RS.name)}`,`<div class="lab">${'⭐'.repeat(Math.round(st))} ${st.toFixed(1)} stars · ${RS.tables} tables · served ${RS.served} · earned $${RS.earned}</div>
+ <div class="grid"><button class="it" id="rsRush">🔥 Start a dinner rush<small>Cook orders in the kitchen for cash + tips</small></button>
+ ${RS.staff.chef?`<button class="it" id="rsCol">💰 Collect $${ready}<small>Your chef earns $${rsRate()}/hr (up to ${RS_CAP}h)</small></button>`:''}
+ <button class="it" id="rsName">✏️ Rename</button></div>
+ <div class="lab"><b>📖 Menu</b> (unlock dishes — customers order from your menu)</div><div class="grid">${RDISH.map(d=>RS.dishes.includes(d.k)?`<div class="it" style="cursor:default">${d.e} ${d.n}<small>$${d.p} · on the menu ✅</small></div>`:`<button class="it" data-dish="${d.k}">${d.e} ${d.n}<small>Unlock $${d.cost} · sells for $${d.p}</small></button>`).join('')}</div>
+ <div class="lab"><b>🪑 Tables</b> — more tables, more customers</div><div class="grid">${RS.tables<6?`<button class="it" id="rsTab">➕ Add a table<small>$${RS.tables*400} · ${RS.tables}/6</small></button>`:'<div class="it">Max tables 🎉</div>'}</div>
+ <div class="lab"><b>👥 Staff</b></div><div class="grid">${Object.entries(RSTAFF).map(([k,v])=>RS.staff[k]?`<div class="it" style="cursor:default">${v.n} ✅<small>${v.d}</small></div>`:`<button class="it" data-st="${k}">${v.n}<small>Hire $${v.c} · ${v.d}</small></button>`).join('')}</div>
+ <div class="lab"><b>🎨 Decor</b></div><div class="opts">${RDECOR.map((d,i)=>`<button class="opt ${(RS.decor||0)===i?'on':''}" data-dec="${i}">${d[0]}${d[1]&&!(RS.own||[]).includes(i)?' $'+d[1]:''}</button>`).join('')}</div>
+ ${rsBoard()}`,b=>{
+  $('rsRush').onclick=()=>{closePanel();rsRush()};if($('rsCol'))$('rsCol').onclick=()=>{const m=rsReady();RS.t=Date.now();P.cash+=m;RS.earned+=m;rsSave();save();sfx.coin();toast(`💰 Collected $${m}!`);rsOpen()};
+  $('rsName').onclick=()=>rsAskName('✏️ Rename restaurant',RS.name,nm=>{RS.name=nm;rsSave();rsSign();rsOpen()});
+  if($('rsTab'))$('rsTab').onclick=()=>buy(RS.tables*400,'🪑 New table added!',()=>{RS.tables++;rsSave();rsSign();rsOpen()});
+  b.querySelectorAll('[data-dish]').forEach(el=>el.onclick=()=>{const d=RDISH.find(x=>x.k===el.dataset.dish);buy(d.cost,`${d.e} ${d.n} added to the menu!`,()=>{RS.dishes.push(d.k);rsSave();rsOpen()})});
+  b.querySelectorAll('[data-st]').forEach(el=>el.onclick=()=>{const k=el.dataset.st;buy(RSTAFF[k].c,`${RSTAFF[k].n} hired!`,()=>{RS.staff[k]=1;if(k==='chef')RS.t=Date.now();rsSave();rsSign();rsOpen()})});
+  b.querySelectorAll('[data-dec]').forEach(el=>el.onclick=()=>{const i=+el.dataset.dec;RS.own=RS.own||[0];const set=()=>{RS.decor=i;rsSave();rsSign();rsOpen()};if(RS.own.includes(i)||!RDECOR[i][1])set();else buy(RDECOR[i][1],'🎨 New decor!',()=>{RS.own.push(i);set()})})})}
+function rsBoard(){const L=[];if(RS)L.push([P.name,RS.name,rsStars(),1]);for(const r of MP.remotes.values())if(r.pres&&Array.isArray(r.pres.rs))L.push([r.name,cleanStr(r.pres.rs[0],24),Math.max(0,Math.min(5,num(r.pres.rs[1])))]);if(L.length<2)return'';L.sort((a,b)=>b[2]-a[2]);return`<div class="lab"><b>🏆 Restaurants in this room</b></div>${L.map((x,i)=>`<div class="it" style="cursor:default;text-align:left;${x[3]?'background:rgba(255,210,63,.3)':''}">#${i+1} ${esc(x[1])} <small>${esc(x[0])} · ${x[2].toFixed(1)} ⭐</small></div>`).join('')}`}
+// ---------- the kitchen rush minigame ----------
+const RR={on:false};
+function rsRush(){if(!RS){rsOpen();return}if(RR.on)return;const n=3+Math.min(3,Math.floor(RS.tables/2))+(RS.staff.host?1:0);RR.on=true;RR.q=[];for(let i=0;i<n;i++){const d=RDISH.find(x=>x.k===RS.dishes[Math.floor(Math.random()*RS.dishes.length)]);RR.q.push(d)}RR.i=0;RR.cash=0;RR.tips=0;RR.scores=[];rsNext()}
+function rsNext(){if(RR.i>=RR.q.length){rsDone();return}const d=RR.q[RR.i];RR.d=d;RR.step=0;RR.mis=0;RR.t0=performance.now();RR.lim=4000+d.r.length*1800;
+ const pool=[...new Set([...d.r,...RINGS.filter(x=>!d.r.includes(x)).sort(()=>Math.random()-.5).slice(0,8-new Set(d.r).size)])].sort(()=>Math.random()-.5);RR.pool=pool;rsDraw()}
+function rsDraw(){const d=RR.d,left=Math.max(0,RR.lim-(performance.now()-RR.t0));
+ openPanel(`🔥 Dinner rush · order ${RR.i+1}/${RR.q.length}`,`<div class="lab" style="font-size:18px">Table ${1+RR.i%Math.max(1,RS.tables)} wants: <b>${d.e} ${d.n}</b></div>
+ <div class="lab">Recipe — tap in order: ${d.r.map((x,i)=>`<span style="font-size:22px;opacity:${i<RR.step?.3:1};${i===RR.step?'outline:2px solid #ffd23f;border-radius:6px':''}">${x}</span>`).join(' ')}</div>
+ <div style="height:10px;background:#0003;border-radius:6px;overflow:hidden;margin:6px 0"><div id="rrBar" style="height:100%;width:${left/RR.lim*100}%;background:${left/RR.lim>.4?'#06d6a0':'#e63946'}"></div></div>
+ <div class="opts" style="justify-content:center">${RR.pool.map(x=>`<button class="opt" data-ing="${x}" style="font-size:30px;min-width:60px;min-height:60px">${x}</button>`).join('')}</div>
+ <div class="lab">So far: $${RR.cash} + $${RR.tips} tips ${RR.mis?` · ❌ ${RR.mis} mistake${RR.mis>1?'s':''}`:''}</div>`,b=>b.querySelectorAll('[data-ing]').forEach(el=>el.onclick=()=>rsTap(el.dataset.ing)));
+ clearInterval(RR.tm);RR.tm=setInterval(()=>{if(!RR.on){clearInterval(RR.tm);return}const bar=$('rrBar');if(!bar||$('panel').classList.contains('hide')){clearInterval(RR.tm);RR.on=false;toast('🍽️ Rush stopped — come back to the kitchen any time.',2200);return}const l=Math.max(0,RR.lim-(performance.now()-RR.t0));bar.style.width=(l/RR.lim*100)+'%';bar.style.background=l/RR.lim>.4?'#06d6a0':'#e63946'},100)}
+function rsTap(x){const d=RR.d;if(x===d.r[RR.step]){RR.step++;tone&&tone(520+RR.step*60,.06);if(RR.step>=d.r.length)rsServe();else rsDraw()}else{RR.mis++;sfx.bad();rsDraw()}}
+function rsServe(){const d=RR.d,used=(performance.now()-RR.t0)/RR.lim;let stars=used<=.5?5:used<=.75?4:used<=1?3:2;stars=Math.max(1,stars-RR.mis);const tip=Math.round(d.p*[0,0,.05,.12,.2,.3][stars]*(RS.staff.waiter?1.25:1)*(1+(RS.decor||0)*.05));RR.cash+=d.p;RR.tips+=tip;RR.scores.push(stars);sfx.coin();toast(`${d.e} Served! ${'⭐'.repeat(stars)} +$${d.p}${tip?` +$${tip} tip`:''}`,1400);RR.i++;rsNext()}
+function rsDone(){clearInterval(RR.tm);RR.on=false;const tot=RR.cash+RR.tips,avg=RR.scores.reduce((a,b)=>a+b,0)/RR.scores.length;P.cash+=tot;RS.earned+=tot;RS.served+=RR.scores.length;RS.hist=[...(RS.hist||[]),...RR.scores].slice(-20);if(RS.staff.cleaner)RS.hist=RS.hist.map(s=>Math.max(s,3));rsSave();rsSign();save();confettiAt&&confettiAt(P.pos,true);
+ if(typeof qDone==='function')qDone('rush');
+ openPanel('🎉 Rush complete!',`<div class="lab">You served ${RR.scores.length} customers · average ${avg.toFixed(1)} ⭐</div><div class="lab" style="font-size:18px">Earned <b>$${RR.cash}</b> + <b>$${RR.tips}</b> tips = <b>$${tot}</b></div><div class="lab">Restaurant rating: ${rsStars().toFixed(1)} ⭐</div><div class="grid"><button class="it" id="rsAgain">🔥 Another rush</button><button class="it" id="rsMgr">📋 Manage restaurant</button></div>`,()=>{$('rsAgain').onclick=()=>{closePanel();rsRush()};$('rsMgr').onclick=rsOpen})}
+// ---------- building ----------
+function b19Init(){const g=new THREE.Group();scene.add(g);const x=435,z=78;RSB.g=g;RSB.x=x;RSB.z=z;
+ pad(g,x,z+14,6,12,0x3b3f45,.034);
+ const bd=zb('city','Your Restaurant','rest',x,z,24,18,7,0,0xfff3e0,0x8d5524,{bg:'#8d5524',fg:'#ffffff',map:'#fff3e0'});ZB.city.pop();const ig=bd.ig,{w,d}=bd.o;
+ RSB.floor=mesh(new THREE.PlaneGeometry(w-1,d-6),M(0xb08968),0,.03,1.5,ig);RSB.floor.rotation.x=-Math.PI/2;RSB.floor.userData.noSolid=1;
+ // kitchen at the back
+ BC(ig,0,0,-d/2+1.2,w-3,1.05,1.4,M(0xadb5bd));B(ig,0,1.05,-d/2+1.2,w-2.8,.08,1.5,M(0x6c757d));
+ for(let i=-3;i<=3;i++){B(ig,i*2.6,1.13,-d/2+1.1,1,.08,.8,M(0x222222));}
+ const k=deskAt(ig,0,-d/2+3.2,0xe63946,'🔥 Kitchen: start a dinner rush',()=>{if(!RS)rsOpen();else rsRush()});
+ deskAt(ig,-w/2+3,d/2-3.5,0x8d5524,'📋 Manage restaurant',rsOpen);
+ RSB.tbl=[];RSB.cust=[];for(let i=0;i<6;i++){const tx=-6+(i%3)*6,tz=-1+Math.floor(i/2.99)*5;const t=new THREE.Group();t.position.set(tx,0,tz);ig.add(t);BC(t,0,0,0,1.8,.8,1.8,M(0xffffff));mesh(gC(.06,.06,.3,6),M(0xe63946),0,.95,0,t);for(const s of[-1,1]){BC(t,s*1.35,0,0,.6,.5,.6,M(0x8d5524))}RSB.tbl.push(t);
+  for(const s of[-1,1]){const cfg=randAv();const a=buildAvatar(cfg);a.g.scale.setScalar(.95);a.g.position.set(tx+s*1.35,.05,tz);a.g.rotation.y=s>0?Math.PI/2*-1:Math.PI/2;ig.add(a.g);a.g.traverse(o=>{if(o.isMesh)o.userData.noSolid=1});if(a.legs)for(const l of a.legs)l.rotation.x=-1.4;a.g.position.y=-.2;RSB.cust.push(a)}}
+ RSB.staff={};{const mk=(k,px,pz,shirt)=>{const cfg=randAv();cfg.shirtC=shirt;cfg.hat=k==='chef'?'none':cfg.hat;const a=buildAvatar(cfg);a.g.position.set(px,0,pz);ig.add(a.g);a.g.traverse(o=>{if(o.isMesh)o.userData.noSolid=1});if(k==='chef'){const h=mesh(gC(.22,.2,.35,10),M(0xffffff),0,2.05,0,a.g)}RSB.staff[k]=a.g;return a};
+  mk('chef',4,-d/2+.3,'#ffffff');mk('waiter',3,2,'#14213d');mk('cleaner',-8,5,'#06d6a0');mk('host',w/2-3,d/2-2.5,'#7a0019')}
+ anims.push(dt=>{if(!RS||Math.hypot(P.pos.x-x,P.pos.z-z)>60)return;const t=performance.now()/1000;const wt=RSB.staff.waiter;if(wt&&wt.visible){wt.position.x=Math.sin(t*.4)*7;wt.position.z=1.5+Math.cos(t*.4)*2;wt.rotation.y=Math.atan2(Math.cos(t*.4),-Math.sin(t*.4)*2)}});
+ rsSign();flushInst('win',BOX,winMat);
+ if(window.__bh)Object.assign(window.__bh,{RS:()=>RS,setRS:v=>{RS=v;rsSave();rsSign()},rsOpen,rsRush,rsTap,RR,RDISH,rsStars,rsReady,rsRate})}
+{const _o=b10Out;b10Out=function(pr){_o(pr);pr.rs=RS?[RS.name,rsStars()]:undefined}}
+
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
@@ -4435,7 +4514,7 @@ function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<56
 function b10Badges(c,W){c.font='bold 13px sans-serif';const t='✈️ 5 more places: fly from the airport!',w=c.measureText(t).width+14;c.fillStyle='rgba(20,33,61,.85)';c.fillRect(10,W-60,w,22);c.fillStyle='#ffd23f';c.textAlign='left';c.fillText(t,17,W-44)}
 function b10Out(pr){pr.hd=P.house&&HOUSES[P.house.di]&&HOUSES[P.house.di].custom?HB.code:undefined;pr.eat=MP.eat&&Date.now()-MP.eat.id<2500?MP.eat:null}
 function b10In(r,p){const e=p.eat;if(!e||typeof e!=='object'){if(r.eatSeen===undefined)r.eatSeen=0;return}if(e.id===r.eatSeen)return;const first=r.eatSeen===undefined;r.eatSeen=e.id;if(first&&Date.now()-num(e.id)>4000)return;(()=>{if(!r.av||!ITEMS[e.k])return;p={eat:e};const L=label(`😋 ${ITEMS[p.eat.k].e}`,'#ffffff',.9);L.position.y=3.1;r.av.g.add(L);setTimeout(()=>r.av&&r.av.g.remove(L),1800);if(Math.hypot(r.av.g.position.x-P.pos.x,r.av.g.position.z-P.pos.z)<14)noise(.08,.15,1800)})()}
-function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}
+function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}
  for(const a of AREAS){if(a.n==='Paradise Island'){a.tp={x:-40,z:-528};a.icon='🏝️'}else if(a.n==='Blockhaven Airport'){a.tp={x:390,z:-82};a.icon='✈️'}else if(a.n==='Blockhaven Peaks'){a.tp={x:24,z:324};a.icon='⛷️'}}
  if(typeof PLACES!=='undefined'&&PLACES){for(const a of AREAS.slice(-5))if(!PLACES.some(p=>p.n===a.n))PLACES.push({n:a.n,x:a.tp.x,z:a.tp.z})}mapLabelCache=null}
 function b10Tick(dt){{const alt=P.pos.y-Math.max(0,terrainH(P.pos.x,P.pos.z));if(alt>30&&scene.fog){const f=Math.min(650,scene.fog.far+alt*2.2);scene.fog.far=f;scene.fog.near=Math.max(scene.fog.near,f*.45)}}const nt=isNight();if(nt!==B10.nt){B10.nt=nt;for(const m of B10.winMats)m.emissive.setHex(nt?0xc9b27a:0x000000)}
