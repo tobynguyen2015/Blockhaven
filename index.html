@@ -4385,6 +4385,49 @@ function hbTap(x,y){const N=HB.N,s=360/(N+.6),o=s*.3,d=HB.d,L=HB.lv,gx=(x-o)/s,g
 
 hbLoad();
 
+/* ======================= 🚘 BATCH 18: CAR DEALERSHIP, SKINS, STICKERS, CAR SHOW ======================= */
+CARS.push({n:'Lowrider',L:5.1,W:2.05,h:.55,r:.34,cab:[2.2,.6,-.35],sp:26,ac:10,rows:2,x:['spoiler']},{n:'Rally Car',L:4.2,W:2,h:.7,r:.42,cab:[2.1,.7,-.3],sp:38,ac:16,rows:1,x:['scoop','spoiler','turbo']},{n:'Retro Van',L:4.8,W:2.05,h:1.1,r:.42,cab:[3.8,1.1,-.3],sp:20,ac:7,rows:3},{n:'Stretch SUV',L:7.2,W:2.2,h:.95,r:.48,cab:[5.4,.85,-.5],sp:22,ac:8,rows:4},{n:'Dune Buggy',L:3.6,W:1.9,h:.6,r:.5,cab:[1.8,.9,-.2],sp:28,ac:13,rows:1,open:1,x:['canopy']});
+const NEW_CARS=CARS.slice(-5).map(c=>c.n);
+const CAR_SKINS={none:{n:'No skin'},police:{n:'🚓 Police',x:['siren'],body:'#f8f9fa',sign:['POLICE','#14213d','#ffffff']},taxi:{n:'🚕 Taxi',x:['taxi'],body:'#ffd23f',sign:['TAXI · CALL 555','#ffd23f','#14213d']},race:{n:'🏁 Racing',sign:['RACING 7','#14213d','#ffd23f']},ambulance:{n:'🚑 Ambulance',x:['siren'],body:'#ffffff',sign:['AMBULANCE','#ffffff','#e63946']},fire:{n:'🚒 Fire Dept',x:['siren'],body:'#d00000',sign:['FIRE DEPT','#d00000','#ffd23f']},delivery:{n:'📦 Delivery',body:'#8d5524',sign:['BLOCK EXPRESS','#8d5524','#ffffff']},pizza:{n:'🍕 Pizza delivery',body:'#e63946',sign:['🍕 PIZZA','#e63946','#ffffff']}};
+const STICKERS={none:'',flames:'🔥🔥🔥',bolt:'⚡⚡⚡',stars:'⭐⭐⭐',hearts:'💖💖💖',cool:'😎',num7:'7',bh:'BLOCKHAVEN',skull:'💀',rainbow:'🌈🌈',paw:'🐾🐾',crown:'👑',ghost:'👻'};
+CAR_DEF_C.skin='none';CAR_DEF_C.stk='none';
+{const _sc=sanitizeCarC;sanitizeCarC=function(c,name){const o=_sc(c,name);o.skin=c&&CAR_SKINS[c.skin]?c.skin:'none';o.stk=c&&STICKERS[c.stk]!==undefined?c.stk:'none';return o}}
+{const _bc=buildCar;buildCar=function(mi,cc){const sk=cc&&CAR_SKINS[cc.skin]&&cc.skin!=='none'?CAR_SKINS[cc.skin]:null,D0=CARS[mi];let cc2=cc;
+ if(sk&&sk.x&&D0.cab)CARS[mi]=Object.assign({},D0,{x:[...(D0.x||[]).filter(k=>k!=='taxi'&&k!=='siren'),...sk.x]});if(sk&&sk.body)cc2=Object.assign({},cc,{body:sk.body});
+ let c;try{c=_bc(mi,cc2)}finally{CARS[mi]=D0}c.cc=cc;
+ try{const D=c.D,W=D.W||2,L=D.L||4.4,y=Math.max(.45,(c.top||1)*.55),body=c.body||c.g;const st=cc&&STICKERS[cc.stk];
+  if(sk&&sk.sign)for(const s of[-1,1]){const t=sign(body,sk.sign[0],s*(W/2+.012),y,0,Math.min(2.4,L*.5),.34,sk.sign[1],sk.sign[2]);t.rotation.y=s*Math.PI/2}
+  if(st)for(const s of[-1,1]){const t=sign(body,st,s*(W/2+.014),y+(sk?-.3:0),-L*.22,Math.min(1.4,L*.3),.36,cc2.body||'#ffffff','#14213d');t.rotation.y=s*Math.PI/2}}catch(e){}
+ return c}}
+function rebuildMyCar(){const c=myCar;if(!c)return;const p=c.g.position.clone(),yaw=c.yaw,mi=c.mi,was=P.inCar===c;if(was)exitCar(true);removeCar(c);const n=spawnCar(mi);if(n){n.g.position.copy(p);n.yaw=yaw;n.g.rotation.y=yaw;carCol(n)}}
+{const _op=openCarPaint;openCarPaint=function(){_op();const b=$('pbody');if(!b)return;const cc=P.carC;const div=document.createElement('div');
+ div.innerHTML=`<div class="lab" style="margin-top:10px"><b>🎭 Skins</b> — police, taxi, racing & more</div><div class="opts">${Object.entries(CAR_SKINS).map(([k,v])=>`<button class="opt ${cc.skin===k?'on':''}" data-sk="${k}">${v.n}</button>`).join('')}</div>
+ <div class="lab"><b>🏷️ Stickers</b></div><div class="opts">${Object.entries(STICKERS).map(([k,v])=>`<button class="opt ${cc.stk===k?'on':''}" data-st="${k}">${k==='none'?'None':v}</button>`).join('')}</div>
+ <div class="lab">Skins and stickers rebuild your car in a second.</div>`;b.appendChild(div);
+ div.querySelectorAll('[data-sk]').forEach(el=>el.onclick=()=>{P.carC.skin=el.dataset.sk;sfx.click();rebuildMyCar();save();openCarPaint();toast(`${CAR_SKINS[P.carC.skin].n} skin applied!`,1500)});
+ div.querySelectorAll('[data-st]').forEach(el=>el.onclick=()=>{P.carC.stk=el.dataset.st;sfx.click();rebuildMyCar();save();openCarPaint()})}}
+// ---------- Blockhaven Motors (airport side of town, south of the runway) ----------
+const DEAL={x:385,z:78};
+function carScore(mi,cc){const D=CARS[mi]||CARS[0];let s=Math.min(40,D.sp)+(D.x||[]).length*3;if(cc){if(cc.skin&&cc.skin!=='none')s+=15;if(cc.stk&&cc.stk!=='none')s+=10;if(cc.stripe&&cc.stripe!=='none')s+=8;if(cc.body&&cc.body.toLowerCase()!=='#ffffff')s+=8;if(cc.rim&&cc.rim!=='#c0c0c0')s+=5;if(cc.tint==='Dark'||cc.tint==='Limo')s+=5}return s}
+function enterCarShow(){const c=myCar;if(!c||Math.hypot(c.g.position.x-DEAL.x,c.g.position.z-(DEAL.z+38))>28){toast('🚗 Drive your car onto the Car Show lot first (the striped area outside Blockhaven Motors).',3500);return}
+ if(P.flags.carshowDay===day){toast('🏆 You already entered today\'s car show — come back tomorrow!',2500);return}P.flags.carshowDay=day;
+ const me=carScore(c.mi,P.carC)+Math.random()*20,field=[{n:`${P.name} (${c.D.n})`,s:me,me:1}];
+ for(const r of MP.remotes.values())if(r.car&&Math.hypot(r.car.g.position.x-DEAL.x,r.car.g.position.z-(DEAL.z+38))<28)field.push({n:`${r.name} (${r.car.D.n})`,s:carScore(r.car.mi||0,r.car.cc)+Math.random()*20});
+ for(const s of DEAL.show)field.push({n:`${s.who} (${CARS[s.mi].n})`,s:carScore(s.mi,s.cc)+Math.random()*20});field.sort((a,b)=>b.s-a.s);const place=field.findIndex(f=>f.me)+1,prize=[0,500,250,100][place]||0;if(prize){P.cash+=prize;sfx.coin();confettiAt(P.pos,true)}save();
+ openPanel('🏆 Car Show Results',`<div class="lab">The judges looked at paint, skins, stickers, stripes, rims, tint and the car itself.</div>${field.slice(0,8).map((f,i)=>`<div class="it" style="text-align:left;${f.me?'background:rgba(255,210,63,.35)':''}">${['🥇','🥈','🥉'][i]||'#'+(i+1)} ${esc(f.n)} <small>${Math.round(f.s)} pts</small></div>`).join('')}<div class="lab" style="margin-top:8px">${prize?`You placed #${place} and won <b>$${prize}</b>! 🎉`:`You placed #${place}. Try adding a skin, stickers or stripes next time!`}</div>`,()=>{})}
+function b18Init(){const g=new THREE.Group();scene.add(g);const{x,z}=DEAL;
+ pad(g,x,z+38,46,32,0x343a40,.035);for(let i=-5;i<=5;i++)pad(g,x+i*4,z+38,.25,30,0xffffff,.04);const L=label('🏆 CAR SHOW LOT','#ffd23f',1.6);L.position.set(x,6,z+56);g.add(L);
+ pad(g,x,z+10,6,30,0x3b3f45,.034);
+ const bd=zb('city','Blockhaven Motors','dealer',x,z,30,16,7,0,0xf8f9fa,0xe63946,{bg:'#e63946',fg:'#ffffff',map:'#f8f9fa'});ZB.city.pop();const ig=bd.ig,{w,d}=bd.o;
+ deskAt(ig,-8,-d/2+1.6,0xe63946,'🔑 Showroom: pick a car to drive',()=>{closePanel();openCars()});
+ deskAt(ig,8,-d/2+1.6,0x3a86ff,'🎨 Paint & Mod Shop (skins, stickers, colors)',()=>{if(!myCar){toast('🚗 Spawn a car first (Showroom desk or Menu → Cars), then come back to mod it!',3200);return}openCarPaint()});
+ deskAt(ig,0,-d/2+1.6,0xffd23f,'🏆 Enter today\'s Car Show (drive onto the lot first)',enterCarShow);
+ DEAL.turn=[];const feat=[CARS.length-5,CARS.length-4,CARS.length-1];feat.forEach((mi,i)=>{const t=new THREE.Group();t.position.set(-9+i*9,0,1.5);ig.add(t);const disc=mesh(gC(3,3,.25,24),M(0xced4da),0,.12,0,t);disc.userData.noSolid=1;const car=buildCar(mi,Object.assign({},CAR_DEF_C,{body:['#e63946','#3a86ff','#ffd23f'][i],stripe:'#ffffff',skin:'none',stk:['flames','bolt','stars'][i]}));car.g.position.y=.25;t.add(car.g);car.g.traverse(o=>{if(o.isMesh)o.userData.noSolid=1});r2Box(x-9+i*9-3,x-9+i*9+3,0,1.6,z+1.5-3,z+1.5+3,false);const lb=label(`✨ NEW: ${CARS[mi].n}`,'#14213d',.8);lb.position.set(0,3.2,0);t.add(lb);DEAL.turn.push(t)});
+ const R=mulberry32(hashStr(String(ROOM||'x'))+55),who=['Remy','Tara','Jojo','Ace','Nina','Kai'];DEAL.show=[];for(let i=0;i<4;i++){const mi=Math.floor(R()*CARS.length),skins=Object.keys(CAR_SKINS),cc=Object.assign({},CAR_DEF_C,{body:mpick(['#e63946','#3a86ff','#06d6a0','#8338ec','#ff8c42','#14213d']),stripe:R()<.5?'#ffffff':'none',skin:R()<.4?skins[1+Math.floor(R()*(skins.length-1))]:'none',stk:R()<.6?mpick(Object.keys(STICKERS).slice(1)):'none'});
+  const car=buildCar(mi,cc);car.g.position.set(x-15+i*10,0,z+40+(i%2)*6);car.g.rotation.y=Math.PI+(i-1.5)*.3;g.add(car.g);car.g.traverse(o=>{if(o.isMesh)o.userData.noSolid=1});const c0=car.g.position;r2Box(c0.x-1.4,c0.x+1.4,0,1.5,c0.z-2.6,c0.z+2.6,false);DEAL.show.push({mi,cc,who:who[i]})}
+ {const pod=new THREE.Group();pod.position.set(x+18,0,z+52);g.add(pod);[[0,1.2,'🥇'],[-2.2,.8,'🥈'],[2.2,.5,'🥉']].forEach(([px,h,e])=>{BC(pod,px,0,0,2,h,2,M(0xffd23f));const l=label(e,'#ffffff',.9);l.position.set(px,h+.8,0);pod.add(l)});setIt(pod.children[0],{label:()=>'🏆 Enter the Car Show',act:enterCarShow})}
+ anims.push(dt=>{if(Math.hypot(P.pos.x-x,P.pos.z-z)>90)return;for(const t of DEAL.turn)t.rotation.y+=dt*.4});flushInst('win',BOX,winMat);if(window.__bh)Object.assign(window.__bh,{DEAL,CARS,enterCarShow,openCarPaint:()=>openCarPaint(),rebuildMyCar,carScore,MP,CAR_SKINS,STICKERS})}
+
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
@@ -4392,7 +4435,7 @@ function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<56
 function b10Badges(c,W){c.font='bold 13px sans-serif';const t='✈️ 5 more places: fly from the airport!',w=c.measureText(t).width+14;c.fillStyle='rgba(20,33,61,.85)';c.fillRect(10,W-60,w,22);c.fillStyle='#ffd23f';c.textAlign='left';c.fillText(t,17,W-44)}
 function b10Out(pr){pr.hd=P.house&&HOUSES[P.house.di]&&HOUSES[P.house.di].custom?HB.code:undefined;pr.eat=MP.eat&&Date.now()-MP.eat.id<2500?MP.eat:null}
 function b10In(r,p){const e=p.eat;if(!e||typeof e!=='object'){if(r.eatSeen===undefined)r.eatSeen=0;return}if(e.id===r.eatSeen)return;const first=r.eatSeen===undefined;r.eatSeen=e.id;if(first&&Date.now()-num(e.id)>4000)return;(()=>{if(!r.av||!ITEMS[e.k])return;p={eat:e};const L=label(`😋 ${ITEMS[p.eat.k].e}`,'#ffffff',.9);L.position.y=3.1;r.av.g.add(L);setTimeout(()=>r.av&&r.av.g.remove(L),1800);if(Math.hypot(r.av.g.position.x-P.pos.x,r.av.g.position.z-P.pos.z)<14)noise(.08,.15,1800)})()}
-function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}
+function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}
  for(const a of AREAS){if(a.n==='Paradise Island'){a.tp={x:-40,z:-528};a.icon='🏝️'}else if(a.n==='Blockhaven Airport'){a.tp={x:390,z:-82};a.icon='✈️'}else if(a.n==='Blockhaven Peaks'){a.tp={x:24,z:324};a.icon='⛷️'}}
  if(typeof PLACES!=='undefined'&&PLACES){for(const a of AREAS.slice(-5))if(!PLACES.some(p=>p.n===a.n))PLACES.push({n:a.n,x:a.tp.x,z:a.tp.z})}mapLabelCache=null}
 function b10Tick(dt){{const alt=P.pos.y-Math.max(0,terrainH(P.pos.x,P.pos.z));if(alt>30&&scene.fog){const f=Math.min(650,scene.fog.far+alt*2.2);scene.fog.far=f;scene.fog.near=Math.max(scene.fog.near,f*.45)}}const nt=isNight();if(nt!==B10.nt){B10.nt=nt;for(const m of B10.winMats)m.emissive.setHex(nt?0xc9b27a:0x000000)}
