@@ -5228,6 +5228,61 @@ function snTick(dt){const now=performance.now()/1000;SN.t+=dt;
  SN.lastHp=SN.lastHp||{};for(const s of SN.byR.values())for(const o of s.fires.values()){const k=o.r.peer+':'+o.id,prev=SN.lastHp[k];if(FD.spray&&prev!=null&&o.hp<prev&&prev-o.hp<5){const sp=SN.spray[k]||(SN.spray[k]={o:o.r.peer,id:o.id,a:0});sp.a+=prev-o.hp;sp.t=Date.now()}SN.lastHp[k]=o.hp}}
 function b34Init(){if(window.__bh)Object.assign(window.__bh,{SN,avSeed,snIn,snArrest,snHelp})}
 
+/* ======================= 🔥 BATCH 35: FIREBASE MULTIPLAYER (GitHub Pages version) ======================= */
+// Paste your Firebase web config here. It is safe to be public: the database rules decide what anyone can do.
+const FB_CONFIG=null;
+const FB_SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+window.__FBM=null;const FBM={peer:null,db:null,api:null,sent:{},sendT:0,peers:new Map(),cb:null,emitT:0};
+setTimeout(()=>{window.__FBM=FBM},0);
+function fbId(){const a='abcdefghijkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<12;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+async function fbInit(){const cfg=window.FB_CONFIG_OVERRIDE||FB_CONFIG;if(!cfg||!cfg.databaseURL)return false;
+ try{const appM=await import(FB_SDK+'firebase-app.js'),dbM=await import(FB_SDK+'firebase-database.js');
+  const app=appM.initializeApp(cfg,'blockhaven');const db=dbM.getDatabase(app);FBM.api=dbM;FBM.db=db;FBM.peer=fbId();
+  const room='bh-'+ROOM.toLowerCase().replace(/[^a-z0-9-]/g,'');const base=dbM.ref(db,`rooms/${room}/peers`);const me=dbM.ref(db,`rooms/${room}/peers/${FBM.peer}`);FBM.base=base;FBM.me=me;
+  await dbM.onDisconnect(me).remove();
+  const parse=(id,snap)=>{const v=snap.val()||{};const pres={};for(const k in v){if(k==='_t')continue;try{pres[k]=JSON.parse(v[k])}catch(e){}}return{id,t:num(v._t,0),pres}};
+  const emit=()=>{if(!FBM.cb)return;const now=Date.now(),list=[{peer:FBM.peer,sameTab:true,kind:'viewer',presence:{}}];for(const[id,p]of FBM.peers){if(id===FBM.peer)continue;if(p.t&&now-p.t>45000)continue;list.push({peer:id,kind:'viewer',presence:p.pres})}try{FBM.cb({peers:list})}catch(e){console.warn(e)}};
+  FBM.emit=emit;
+  dbM.onChildAdded(base,s=>{FBM.peers.set(s.key,parse(s.key,s));emit()});
+  dbM.onChildChanged(base,s=>{FBM.peers.set(s.key,parse(s.key,s));FBM.dirty=1});
+  dbM.onChildRemoved(base,s=>{FBM.peers.delete(s.key);emit()});
+  FBM.timer=setInterval(()=>{if(FBM.dirty){FBM.dirty=0;emit()}},100);
+  const adapter={
+   onPeers(cb,onClose){FBM.cb=cb;FBM.onClose=onClose;emit()},
+   presence(pr){const now=Date.now();if(now-FBM.sendT<200)return Promise.resolve();FBM.sendT=now;const up={};let n=0;
+    for(const k in pr){const v=pr[k];if(v===undefined)continue;const j=JSON.stringify(v);if(j.length>6000)continue;if(FBM.sent[k]!==j){up[k]=j;FBM.sent[k]=j;n++}}
+    for(const k in FBM.sent)if(!(k in pr)||pr[k]===undefined){up[k]=null;delete FBM.sent[k];n++}
+    if(!FBM.lastT||now-FBM.lastT>5000){up._t=now;FBM.lastT=now;n++}
+    if(!n)return Promise.resolve();return FBM.api.update(me,up).catch(e=>{console.warn('fb',e)})}};
+  MP.named=adapter;MP.on=true;MP.fb=true;adapter.onPeers(ch=>mpPeers(ch.peers),()=>{MP.on=false});dbM.onValue(dbM.ref(db,'.info/connected'),s=>{const c=!!s.val();if(c&&FBM.was===false){FBM.sent={};toast('👥 Reconnected to multiplayer.',2000)}if(!c&&FBM.was)toast('📡 Lost connection — trying to reconnect…',2500);FBM.was=c});
+  toast(`👥 Online! Friends who join room ${ROOM} will show up here.`,3500);return true}
+ catch(e){console.warn('firebase',e);toast('📡 Couldn\'t reach the multiplayer server — playing solo.',3500);return false}}
+window.addEventListener('pagehide',()=>{try{if(FBM.me)FBM.api.remove(FBM.me)}catch(e){}});
+
+/* ======================= 🌐 BATCH 36: RENDER SERVER MULTIPLAYER (GitHub Pages version) ======================= */
+// Your Render server address, e.g. 'https://blockhaven-xyz.onrender.com'
+const RENDER_URL='';
+const RD={peer:null,ws:null,peers:new Map(),sent:{},sendT:0,lastT:0,cb:null,tries:0,closed:false};
+function rdEmit(){if(!RD.cb)return;const list=[{peer:RD.peer,sameTab:true,kind:'viewer',presence:{}}];for(const[id,st]of RD.peers){const pres={};for(const k in st){if(k==='_t')continue;try{pres[k]=JSON.parse(st[k])}catch(e){}}list.push({peer:id,kind:'viewer',presence:pres})}try{RD.cb({peers:list})}catch(e){console.warn(e)}}
+async function rdWake(base){let shown=false;const t0=Date.now();while(Date.now()-t0<150000){try{const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);const r=await fetch(base+'/',{signal:c.signal,cache:'no-store'});clearTimeout(to);if(r.ok){const tx=await r.text();if(/Blockhaven server/.test(tx))return true}}catch(e){}if(!shown){shown=true;toast('☕ Waking up the multiplayer server… (up to a minute)',6000)}await new Promise(r=>setTimeout(r,4000))}return false}
+function rdConnect(base){const url=base.replace(/^http/,'ws');const ws=new WebSocket(url);RD.ws=ws;
+ ws.onopen=()=>{RD.tries=0;RD.sent={};RD.lastT=0;ws.send(JSON.stringify({t:'join',room:'bh-'+ROOM.toLowerCase(),peer:RD.peer}));if(RD.was)toast('👥 Reconnected to multiplayer.',2000);RD.was=true};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.t==='s'){RD.peers=new Map(Object.entries(m.peers||{}));rdEmit()}else if(m.t==='p'){const st=RD.peers.get(m.peer)||{};const isNew=!RD.peers.has(m.peer);for(const k in m.up){if(m.up[k]===null)delete st[k];else st[k]=m.up[k]}RD.peers.set(m.peer,st);if(isNew)rdEmit();else RD.dirty=1}else if(m.t==='x'){RD.peers.delete(m.peer);rdEmit()}else if(m.t==='full'){toast('🚪 That room is full (30 players).',3000)}};
+ ws.onclose=()=>{RD.ws=null;if(RD.closed)return;if(RD.was&&RD.tries===0)toast('📡 Lost connection — reconnecting…',2500);RD.tries++;setTimeout(async()=>{if(RD.tries>2)await rdWake(base);rdConnect(base)},Math.min(15000,1000*RD.tries))};
+ ws.onerror=()=>{}}
+async function rdInit(){const base=(window.RENDER_URL_OVERRIDE||RENDER_URL||'').replace(/\/+$/,'');if(!base)return false;
+ const ok=await rdWake(base);if(!ok){toast('📡 Couldn\'t reach the multiplayer server — playing solo.',3500);return false}
+ RD.peer=Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');
+ const adapter={onPeers(cb,onClose){RD.cb=cb;rdEmit()},presence(pr){const now=Date.now();if(!RD.ws||RD.ws.readyState!==1||now-RD.sendT<200)return Promise.resolve();RD.sendT=now;const up={};let n=0;
+   for(const k in pr){const v=pr[k];if(v===undefined)continue;const j=JSON.stringify(v);if(j.length>6000)continue;if(RD.sent[k]!==j){up[k]=j;RD.sent[k]=j;n++}}
+   for(const k in RD.sent)if(!(k in pr)||pr[k]===undefined){up[k]=null;delete RD.sent[k];n++}
+   if(!RD.lastT||now-RD.lastT>20000){up._t=now;RD.lastT=now;n++}
+   if(n)RD.ws.send(JSON.stringify({t:'p',up}));return Promise.resolve()}};
+ rdConnect(base);MP.named=adapter;MP.on=true;MP.rd=true;adapter.onPeers(ch=>mpPeers(ch.peers),()=>{MP.on=false});
+ setInterval(()=>{if(RD.dirty){RD.dirty=0;rdEmit()}},100);
+ toast(`👥 Online! Friends who join room ${ROOM} will show up here.`,3500);return true}
+window.addEventListener('pagehide',()=>{RD.closed=true;try{RD.ws&&RD.ws.close()}catch(e){}});
+
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
@@ -5252,7 +5307,7 @@ function sanitizeAv(a){const o=Object.assign({},DEF_AV);if(!a||typeof a!=='objec
 function sanitizeCarC(c,name){const o=Object.assign({},CAR_DEF_C);if(c&&typeof c==='object'){for(const k of['body','seat','rim','dash'])if(HEX.test(c[k]))o[k]=c[k];if(c.stripe==='none'||HEX.test(c.stripe))o.stripe=c.stripe;if(TINTS[c.tint])o.tint=c.tint}o.plate=name;return o}
 const num=(v,d=0)=>typeof v==='number'&&isFinite(v)?v:d;
 async function mpInit(){
- try{if(!window.claude||typeof window.claude.use!=='function')return;const room=await window.claude.use('room');if(!room)return;
+ try{if(!window.claude||typeof window.claude.use!=='function'){if(!(await rdInit()))await fbInit();return}const room=await window.claude.use('room');if(!room){if(!(await rdInit()))await fbInit();return}
   const nr=await room.join('bh-'+ROOM.toLowerCase());MP.named=nr;MP.on=true;
   nr.onPeers(ch=>mpPeers(ch.peers),()=>{MP.on=false});
   toast(`👥 Online! Friends who join room ${ROOM} will show up here.`,3500)}
