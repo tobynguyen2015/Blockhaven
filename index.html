@@ -5261,7 +5261,7 @@ window.addEventListener('pagehide',()=>{try{if(FBM.me)FBM.api.remove(FBM.me)}cat
 
 /* ======================= 🌐 BATCH 36: RENDER SERVER MULTIPLAYER (GitHub Pages version) ======================= */
 // Your Render server address, e.g. 'https://blockhaven-xyz.onrender.com'
-const RENDER_URL='';
+const RENDER_URL='https://blockhaven-dpmp.onrender.com';
 const RD={peer:null,ws:null,peers:new Map(),sent:{},sendT:0,lastT:0,cb:null,tries:0,closed:false};
 function rdEmit(){if(!RD.cb)return;const list=[{peer:RD.peer,sameTab:true,kind:'viewer',presence:{}}];for(const[id,st]of RD.peers){const pres={};for(const k in st){if(k==='_t')continue;try{pres[k]=JSON.parse(st[k])}catch(e){}}list.push({peer:id,kind:'viewer',presence:pres})}try{RD.cb({peers:list})}catch(e){console.warn(e)}}
 async function rdWake(base){let shown=false;const t0=Date.now();while(Date.now()-t0<150000){try{const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);const r=await fetch(base+'/',{signal:c.signal,cache:'no-store'});clearTimeout(to);if(r.ok){const tx=await r.text();if(/Blockhaven server/.test(tx))return true}}catch(e){}if(!shown){shown=true;toast('☕ Waking up the multiplayer server… (up to a minute)',6000)}await new Promise(r=>setTimeout(r,4000))}return false}
