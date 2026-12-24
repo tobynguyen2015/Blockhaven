@@ -4097,14 +4097,15 @@ function r2Ribbon(F,off0,off1,dy0,dy1,mat,g){const pos=[],idx=[];F.forEach((f,i)
 function r2Box(minX,maxX,minY,maxY,minZ,maxZ,deck){const c={minX,maxX,minY,maxY,minZ,maxZ,on:true,bounce:false,deck:!!deck};cols.push(c);return c}
 function r2Rot(cx,cz,tx,tz,hl,hw,minY,maxY,deck){const ex=Math.abs(tx)*hl+Math.abs(tz)*hw,ez=Math.abs(tz)*hl+Math.abs(tx)*hw;return r2Box(cx-ex,cx+ex,minY,maxY,cz-ez,cz+ez,deck)}
 // a full road: smooth surface, curbs/barriers, lane lines, and colliders that cars + people stand on
+function r2Bank(F,hw,yf,mat,g){const N=6,pos=[],idx=[];F.forEach((f,i)=>{for(let k=0;k<=N;k++){const off=hw-2*hw*k/N,x=f.p.x+f.nx*off,z=f.p.z+f.nz*off;pos.push(x,yf(x,z),z)}if(i){const b=(i-1)*(N+1),c=i*(N+1);for(let k=0;k<N;k++)idx.push(b+k,b+k+1,c+k,b+k+1,c+k+1,c+k)}});const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.userData.noSolid=1;g.add(m);return m}
 function r2Road(name,ctrl,o){const g=new THREE.Group();scene.add(g);const pts=r2Sample(ctrl,2);if(o.yfn)for(const p of pts)p.y=o.yfn(p);const F=r2Frames(pts),W=o.w||12,hw=W/2;R2.roads.push({name,pts,w:W,elev:!!o.elev});
- r2Ribbon(F,hw,-hw,o.lift||.06,o.lift||.06,R2M.road,g);
- if(o.elev){r2Ribbon(F,hw+.3,-hw-.3,-.9,-.9,R2M.under,g);for(const s of[1,-1]){r2Ribbon(F,s*(hw+.3),s*(hw+.3),-.9,1.05,R2M.wall,g)}}
+ if(o.bank)r2Bank(F,hw,o.bank,R2M.road,g);else r2Ribbon(F,hw,-hw,o.lift||.06,o.lift||.06,R2M.road,g);
+ if(o.elev){r2Ribbon(F,hw+.3,-hw-.3,-.9,-.9,R2M.under,g);const Fw=F.filter(f=>f.p.y>.6);if(Fw.length>1)for(const s of[1,-1]){r2Ribbon(Fw,s*(hw+.3),s*(hw+.3),-.9,1.05,R2M.wall,g)}}
  else if(o.curb!==false){for(const s of[1,-1])r2Ribbon(F,s*(hw+.25),s*(hw+.25),0,.5,R2M.wall,g)}
  const skip=(p)=>(o.open||[]).some(q=>Math.hypot(p.x-q[0],p.z-q[1])<q[2]);
  F.forEach((f,i)=>{const p=f.p;if(i%3===0&&i<F.length-1){const d=new THREE.Mesh(BOX,R2M.line);d.scale.set(.25,.05,2.6);d.position.set(p.x,p.y+(o.lift||.06)+.02,p.z);d.rotation.y=Math.atan2(f.tx,f.tz);d.userData.noSolid=1;g.add(d)}
   if(o.elev||o.deck){for(const k of[-1,0,1]){const cx=p.x+f.nx*k*W/3,cz=p.z+f.nz*k*W/3;r2Rot(cx,cz,f.tx,f.tz,1.15,W/6,p.y-(o.elev?.9:Math.max(.3,p.y+.5)),p.y+(o.lift||.06),true);R2.decks++}}
-  if((o.elev||o.rail)&&!skip(p)&&i%1===0)for(const s of[1,-1])r2Rot(p.x+f.nx*s*(hw+.3),p.z+f.nz*s*(hw+.3),f.tx,f.tz,1.1,.18,p.y-.2,p.y+1.1,false);
+  if((o.elev||o.rail)&&!skip(p)&&(!o.elev||p.y>.6))for(const s of[1,-1])r2Rot(p.x+f.nx*s*(hw+.3),p.z+f.nz*s*(hw+.3),f.tx,f.tz,1.1,.18,p.y-.2,p.y+1.1,false);
   if(o.elev&&i%12===6&&p.y>3.2&&!(o.noPillar&&o.noPillar(p))){const pl=new THREE.Mesh(BOX,R2M.under);pl.scale.set(2.2,p.y+1.2,2.2);pl.position.set(p.x,(p.y-.9-1.5)/2,p.z);pl.userData.noSolid=1;g.add(pl);r2Box(p.x-1.1,p.x+1.1,-1.5,p.y-.9,p.z-1.1,p.z+1.1,false)}
   if(o.lamps&&i%15===8){for(const s of[1,-1]){const lx=p.x+f.nx*s*(hw+1),lz=p.z+f.nz*s*(hw+1),pole=B(g,lx,p.y-(o.elev?.9:0),lz,.18,o.elev?5.9:5,.18,M(0x495057));pole.userData.noSolid=1;const hd=mesh(gS(.35),R2.lampM||(R2.lampM=new THREE.MeshBasicMaterial({color:0xfff3b0})),lx-f.nx*s*1.3,p.y+5,lz-f.nz*s*1.3,g);hd.userData.noSolid=1;r2Box(lx-.12,lx+.12,p.y,p.y+5,lz-.12,lz+.12,false)}}});
  if(o.sign){const s=o.sign,L=label(s[0],'#ffffff',1.5);L.position.set(s[1],s[2],s[3]);g.add(L)}
@@ -4130,10 +4131,9 @@ function r2Init(){
  const sk=r2Road('Ocean Skyway',[[-270,0,-234],[-270,.15,-241],[-268,3,-257],[-258,6.4,-276],[-236,7,-288],[-180,7,-294],[-120,7,-286],[-60,7,-292],[0,7,-285],[60,7,-292],[120,7,-286],[180,7,-294],[236,7,-288],[258,6.4,-276],[268,3,-257],[270,.15,-241],[270,0,-234]],{w:12,elev:true,lamps:true,open:[[0,-285,10]],noPillar:p=>p.z>-258||(p.x>pierX[0]-4&&p.x<pierX[1]+4),sign:['🛣️ Ocean Skyway',-262,12,-262]});
  {const L=label('🛣️ Ocean Skyway','#ffffff',1.5);L.position.set(262,12,-262);sk.g.add(L)}
  // ⛰️ Peaks Mountain Road with a rock tunnel
- const mt=r2Road('Peaks Mountain Road',mtCtrl,{w:10,lift:.0,curb:false,lamps:true,yfn:p=>Math.max(0,terrainH(p.x,p.z))+.22,sign:['⛰️ Peaks Mountain Road → Summit Lodge',96,6,300]});
+ const mt=r2Road('Peaks Mountain Road',mtCtrl,{w:10,lift:.0,curb:false,lamps:true,bank:(x,z)=>Math.max(0,terrainH(x,z))+.3,yfn:p=>Math.max(0,terrainH(p.x,p.z))+.22,sign:['⛰️ Peaks Mountain Road → Summit Lodge',96,6,300]});
  {const g=mt.g,z0=399,z1=426,tm=M(0x495057),lm=new THREE.MeshBasicMaterial({color:0xffe08a});for(let z=z0;z<z1;z+=3){const y=Math.max(0,terrainH(90,z+1.5)),w1=B(g,84.2,y,z+1.5,.8,6.2,3.1,tm),w2=B(g,95.8,y,z+1.5,.8,6.2,3.1,tm),c=B(g,90,y+6.2,z+1.5,12.4,.6,3.1,tm),lp=B(g,90,y+6.05,z+1.5,.4,.12,1.8,lm);for(const m of[w1,w2,c,lp])m.userData.noSolid=1;r2Box(83.8,84.6,y,y+6.2,z,z+3,false);r2Box(95.4,96.2,y,y+6.2,z,z+3,false)}
-  const yc=terrainH(90,412.5),rk=mesh(new THREE.DodecahedronGeometry(20,1),M(0x6c584c),90,yc+1,412.5,g);rk.scale.set(1,.55,.9);rk.userData.noSolid=1;
-  for(const s of[-1,1])r2Box(90+s*6.2-(s>0?0:12),90+s*6.2+(s>0?12:0),yc-8,yc+10,z0-4,z1+4,false);
+  const rkM=M(0x6c584c),rkD=M(0x5a4a40);for(let z=z0;z<z1;z+=3){const y=Math.max(0,terrainH(90,z+1.5)),zc=z+1.5;for(const[x0,x1]of[[72,83.8],[96.2,108]]){const b=B(g,(x0+x1)/2,y-3,zc,x1-x0,14,3.05,rkM);b.userData.noSolid=1;r2Box(x0,x1,y-3,y+11,z,z+3,false)}const tp=B(g,90,y+6.5,zc,12.4,4.5,3.05,rkM);tp.userData.noSolid=1;r2Box(83.8,96.2,y+6.5,y+11,z,z+3,false);if(((z-z0)/3)%2===0)for(const bx of[79,90,101]){const rk=mesh(new THREE.DodecahedronGeometry(2.6,0),rkD,bx+(Math.sin(z)*2),y+11.2,zc,g);rk.scale.set(1,.6,.55);rk.userData.noSolid=1}}
   for(const z of[z0,z1]){const y=Math.max(0,terrainH(90,z)),a=B(g,90,y+6.2,z,13.2,1.4,.6,M(0x343a40));a.userData.noSolid=1;const L=label('⛰️ Peaks Tunnel','#ffd23f',.9);L.position.set(90,y+8.2,z);g.add(L)}}
  R2.br=br;R2.sk=sk;R2.mt=mt;window.R2_CLEARED=nClr}
 // cars and people: which roads can be driven, and how high the road is right here
