@@ -5354,6 +5354,65 @@ function sunShTick(dt){if(!SUNSH.on)return;SUNSH.t-=dt;if(SUNSH.t<=0){SUNSH.t=2.
  const st=130/sunL.shadow.mapSize.x,tx=Math.round(P.pos.x/st)*st,tz=Math.round(P.pos.z/st)*st,dx=sunL.position.x-P.pos.x,dz=sunL.position.z-P.pos.z;sunL.target.position.set(tx,P.pos.y,tz);sunL.position.set(tx+dx,sunL.position.y,tz+dz);sunL.target.updateMatrixWorld()}
 function b38Init(){sunShadowApply();Object.assign(window.__bh,{SUNSH,sunShadowApply,shMark,setVal:(k,v)=>setVal(k,v),getSet:k=>SET[k],R3:()=>renderer})}
 
+/* ======================= 🌊 BATCH 39: WATER THAT LOOKS LIKE WATER ======================= */
+const WV={mesh:null,mat:null,t:0,wakes:[],wi:0,wakeMat:null,last:new Map(),rays:null,bub:null,bubV:null};
+function b39Init(){
+ // animated wave sheet that follows the player over the ocean
+ const SZ=240,SEG=96,geo=new THREE.PlaneGeometry(SZ,SZ,SEG,SEG);geo.rotateX(-Math.PI/2);
+ WV.mat=new THREE.ShaderMaterial({transparent:true,fog:true,depthWrite:false,
+  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{t:{value:0},deep:{value:new THREE.Color(0x0b5f9e)},shal:{value:new THREE.Color(0x2cb5e0)},sky:{value:new THREE.Color(0x87ceeb)},sunDir:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Color(1,1,1)},shine:{value:1},shoreZ:{value:-261},night:{value:0}}]),
+  vertexShader:`uniform float t;varying vec3 vW;varying vec3 vN;varying float vH;
+#include <fog_pars_vertex>
+float hgt(vec2 p){return sin(p.x*.21+t*1.3)*.05+sin(p.y*.17-t*1.1)*.05+sin((p.x+p.y)*.43+t*2.1)*.025+sin((p.x-p.y)*.9-t*2.7)*.012;}
+void main(){vec4 w=modelMatrix*vec4(position,1.);float h=hgt(w.xz);w.y+=h;vH=h;
+ float e=.5;vN=normalize(vec3(hgt(w.xz-vec2(e,0.))-hgt(w.xz+vec2(e,0.)),2.*e*.35,hgt(w.xz-vec2(0.,e))-hgt(w.xz+vec2(0.,e))));
+ vW=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+  fragmentShader:`uniform vec3 deep,shal,sky,sunCol,sunDir;uniform float shine,shoreZ,t,night;varying vec3 vW;varying vec3 vN;varying float vH;
+#include <fog_pars_fragment>
+void main(){if(vW.z>shoreZ)discard;vec3 V=normalize(cameraPosition-vW);vec3 N=normalize(vN);
+ float fr=pow(1.-max(dot(V,N),0.),3.);float shoreD=shoreZ-vW.z;vec3 c=mix(shal,deep,clamp(shoreD/40.,0.,1.));c=mix(c,sky,fr*.55);
+ vec3 H=normalize(normalize(sunDir)+V);float sp=pow(max(dot(N,H),0.),180.)*shine;c+=sunCol*sp*1.6;
+ c+=vec3(1.)*smoothstep(.06,.11,vH)*.18*(1.-night*.7);
+ float foam=smoothstep(3.5,0.,shoreD+sin(vW.x*.35+t*1.7)*1.1+sin(t*.9)*.6);float lace=step(.55,fract(sin(dot(floor(vW.xz*2.),vec2(12.9,78.2)))*43758.5));c=mix(c,vec3(.95,.98,1.)*(1.-night*.6),foam*(.55+.45*lace));
+ gl_FragColor=vec4(c,mix(.86,.97,clamp(shoreD/20.,0.,1.))+foam*.1);
+#include <fog_fragment>
+}`});
+ WV.mesh=new THREE.Mesh(geo,WV.mat);WV.mesh.position.set(0,.47,-380);WV.mesh.frustumCulled=false;WV.mesh.renderOrder=2;WV.mesh.userData.noSolid=1;WV.mesh.raycast=()=>{};scene.add(WV.mesh);WV.SZ=SZ;WV.cell=SZ/SEG;
+ // boat wakes (a ring of foam patches that spread and fade)
+ const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(255,255,255,.0)');g.addColorStop(.55,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+ WV.wakeMat=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,opacity:.8});
+ const pg=new THREE.PlaneGeometry(1,1);pg.rotateX(-Math.PI/2);
+ for(let i=0;i<70;i++){const m=new THREE.Mesh(pg,WV.wakeMat.clone());m.visible=false;m.renderOrder=3;m.raycast=()=>{};m.userData.noSolid=1;scene.add(m);WV.wakes.push({m,life:0})}
+ // underwater: light rays and bubbles
+ const rg=new THREE.Group();rg.visible=false;scene.add(rg);WV.rays=rg;const rc=document.createElement('canvas');rc.width=16;rc.height=128;const rx=rc.getContext('2d');const lg=rx.createLinearGradient(0,0,0,128);lg.addColorStop(0,'rgba(200,240,255,.55)');lg.addColorStop(1,'rgba(200,240,255,0)');rx.fillStyle=lg;rx.fillRect(0,0,16,128);
+ const rm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(rc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false});
+ const RR=mulberry32(99);for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.5+RR()*3,60),rm.clone());m.position.set(RR()*80-40,0,RR()*80-40);m.rotation.set(.25,RR()*TAU,.15);m.userData.ph=RR()*TAU;m.raycast=()=>{};rg.add(m)}
+ const N=220,bp=new Float32Array(N*3);WV.bubV=new Float32Array(N);for(let i=0;i<N;i++){bp[i*3]=RR()*30-15;bp[i*3+1]=RR()*20;bp[i*3+2]=RR()*30-15;WV.bubV[i]=1+RR()*2}
+ const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(bp,3));
+ WV.bub=new THREE.Points(bg,new THREE.PointsMaterial({color:0xdff6ff,size:.18,transparent:true,opacity:.7,depthWrite:false}));WV.bub.visible=false;WV.bub.frustumCulled=false;scene.add(WV.bub);
+ Object.assign(window.__bh,{WV})}
+function wvWake(x,z,yaw,spd){const w=WV.wakes[WV.wi++%WV.wakes.length];w.life=1;w.x=x;w.z=z;w.s=1.4+Math.min(1.5,spd*.05);w.m.position.set(x,.42,z);w.m.visible=true}
+function wvTick(dt){WV.t+=dt;const u=WV.mat.uniforms;u.t.value=WV.t;
+ const away=(typeof SP!=='undefined'&&SP.inSpace)||P.pos.y>200;
+ // wave sheet: only near the ocean
+ const near=P.pos.z<-150&&!away&&Math.abs(P.pos.x)<1100;WV.mesh.visible=near;
+ if(near){const c=WV.cell;WV.mesh.position.x=Math.round(P.pos.x/c)*c;WV.mesh.position.z=Math.min(-262-WV.SZ/2+40,Math.round((P.pos.z-40)/c)*c);
+  const el=Math.sin((gameMin-360)/1440*TAU),dayF=clamp(el*3+.35,0,1),ang=(gameMin/1440)*TAU-Math.PI/2;u.sunDir.value.set(Math.cos(ang),Math.max(.05,Math.sin(ang)),-.4);
+  const W=WEATHER[weather];u.shine.value=(W.cl>.9?.15:1)*(Math.sin(ang)>0?1:.35);u.night.value=1-dayF;
+  u.sky.value.copy(scene.background);u.deep.value.setRGB(.04,.37,.62).multiplyScalar(.25+.75*dayF);u.shal.value.setRGB(.17,.71,.88).multiplyScalar(.25+.75*dayF);
+  if(SKY&&SKY.sunGlow)u.sunCol.value.copy(SKY.sunGlow.material.color);if(Math.sin(ang)<0)u.sunCol.value.setRGB(.6,.65,.85)}
+ // boat wakes: anything floating on the ocean that's moving
+ const boats=[];if(typeof myVeh!=='undefined'&&myVeh&&BOATK.has(myVeh.k))boats.push(myVeh.g);for(const r of MP.remotes.values())if(r.vhG&&r.vhKey&&BOATK.has(r.vhKey))boats.push(r.vhG);
+ const seen=new Set();for(const g of boats){seen.add(g);const p=g.position,L=WV.last.get(g);if(L){const d=Math.hypot(p.x-L.x,p.z-L.z),spd=d/Math.max(dt,.001);if(spd>2&&p.y<2&&inWater(p.x,p.z,.5)){L.acc+=d;if(L.acc>1.4){L.acc=0;const bx=Math.sin(g.rotation.y),bz=Math.cos(g.rotation.y);wvWake(p.x-(p.x-L.x)/d*2.2,p.z-(p.z-L.z)/d*2.2,g.rotation.y,spd)}}L.x=p.x;L.z=p.z}else WV.last.set(g,{x:p.x,z:p.z,acc:0})}
+ for(const g of WV.last.keys())if(!seen.has(g))WV.last.delete(g);
+ for(const w of WV.wakes){if(!w.m.visible)continue;w.life-=dt*.4;if(w.life<=0){w.m.visible=false;continue}const s=w.s+(1-w.life)*6;w.m.scale.set(s,1,s);w.m.material.opacity=w.life*.8}
+ // underwater rays & bubbles
+ if(typeof SP!=='undefined'&&SP.wx){const k=SP.wx.indexOf(WV.bub);if(k>=0){SP.wx.splice(k,1);if(SP.wxPrev)SP.wxPrev.splice(k,1)}}const uw=typeof inUW==='function'&&inUW()&&!uwAir();WV.rays.visible=WV.bub.visible=uw;
+ if(uw){WV.rays.position.set(P.pos.x,UW.Y+30,P.pos.z);for(const m of WV.rays.children)m.material.opacity=.35+.3*Math.sin(WV.t*.7+m.userData.ph);
+  WV.bub.position.set(P.pos.x,P.pos.y-6,P.pos.z);const a=WV.bub.geometry.attributes.position.array;for(let i=0;i<WV.bubV.length;i++){a[i*3+1]+=WV.bubV[i]*dt;a[i*3]+=Math.sin(WV.t*2+i)*dt*.2;if(a[i*3+1]>20)a[i*3+1]=0}WV.bub.geometry.attributes.position.needsUpdate=true}}
+
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
@@ -5361,12 +5420,12 @@ function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<56
 function b10Badges(c,W){c.font='bold 13px sans-serif';const t='✈️ 5 more places: fly from the airport!',w=c.measureText(t).width+14;c.fillStyle='rgba(20,33,61,.85)';c.fillRect(10,W-60,w,22);c.fillStyle='#ffd23f';c.textAlign='left';c.fillText(t,17,W-44)}
 function b10Out(pr){pr.hd=P.house&&HOUSES[P.house.di]&&HOUSES[P.house.di].custom?HB.code:undefined;pr.eat=MP.eat&&Date.now()-MP.eat.id<2500?MP.eat:null}
 function b10In(r,p){const e=p.eat;if(!e||typeof e!=='object'){if(r.eatSeen===undefined)r.eatSeen=0;return}if(e.id===r.eatSeen)return;const first=r.eatSeen===undefined;r.eatSeen=e.id;if(first&&Date.now()-num(e.id)>4000)return;(()=>{if(!r.av||!ITEMS[e.k])return;p={eat:e};const L=label(`😋 ${ITEMS[p.eat.k].e}`,'#ffffff',.9);L.position.y=3.1;r.av.g.add(L);setTimeout(()=>r.av&&r.av.g.remove(L),1800);if(Math.hypot(r.av.g.position.x-P.pos.x,r.av.g.position.z-P.pos.z)<14)noise(.08,.15,1800)})()}
-function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}try{b38Init()}catch(e){console.warn('b38',e)}
+function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}try{b38Init()}catch(e){console.warn('b38',e)}try{b39Init()}catch(e){console.warn('b39',e)}
  for(const a of AREAS){if(a.n==='Paradise Island'){a.tp={x:-40,z:-528};a.icon='🏝️'}else if(a.n==='Blockhaven Airport'){a.tp={x:390,z:-82};a.icon='✈️'}else if(a.n==='Blockhaven Peaks'){a.tp={x:24,z:324};a.icon='⛷️'}}
  if(typeof PLACES!=='undefined'&&PLACES){for(const a of AREAS.slice(-5))if(!PLACES.some(p=>p.n===a.n))PLACES.push({n:a.n,x:a.tp.x,z:a.tp.z})}mapLabelCache=null}
 function b10Tick(dt){{const alt=P.pos.y-Math.max(0,terrainH(P.pos.x,P.pos.z));if(alt>30&&scene.fog){const f=Math.min(650,scene.fog.far+alt*2.2);scene.fog.far=f;scene.fog.near=Math.max(scene.fog.near,f*.45)}}const nt=isNight();if(nt!==B10.nt){B10.nt=nt;for(const m of B10.winMats)m.emissive.setHex(nt?0xc9b27a:0x000000)}
  const t=performance.now();if(B10.blink)for(const b of B10.blink)b.visible=Math.floor(t/700)%2===0;
- carTick(dt);b11Tick(dt);b12Tick();b13Tick(dt);spaceTick(dt);uwTick(dt);try{b20Tick(dt)}catch(e){}try{famTick(dt)}catch(e){}try{wxTick(dt)}catch(e){if(!window.__wxe){window.__wxe=1;console.warn('wx',e)}}try{snTick(dt)}catch(e){if(!window.__snt){window.__snt=1;console.warn('snt',e)}}try{sunShTick(dt)}catch(e){if(!window.__sse){window.__sse=1;console.warn('ssh',e)}}try{ccTick(dt)}catch(e){if(!window.__cce){window.__cce=1;console.warn('cc',e)}}try{rtTick(dt)}catch(e){if(!window.__rte){window.__rte=1;console.warn('rt',e)}}try{tbTick(dt)}catch(e){if(!window.__tbe){window.__tbe=1;console.warn('tb',e)}}try{agTick(dt)}catch(e){if(!window.__age){window.__age=1;console.warn('ag',e)}}try{skTick(dt)}catch(e){if(!window.__ske){window.__ske=1;console.warn('sk',e)}}try{hoTick(dt)}catch(e){if(!window.__hoe){window.__hoe=1;console.warn('ho',e)}}try{fdTick(dt)}catch(e){if(!window.__fde){window.__fde=1;console.warn('fd',e)}}try{pcTick(dt);hzTick(dt)}catch(e){if(!window.__pce){window.__pce=1;console.warn('pc',e)}}
+ carTick(dt);b11Tick(dt);b12Tick();b13Tick(dt);spaceTick(dt);uwTick(dt);try{b20Tick(dt)}catch(e){}try{famTick(dt)}catch(e){}try{wxTick(dt)}catch(e){if(!window.__wxe){window.__wxe=1;console.warn('wx',e)}}try{snTick(dt)}catch(e){if(!window.__snt){window.__snt=1;console.warn('snt',e)}}try{sunShTick(dt)}catch(e){if(!window.__sse){window.__sse=1;console.warn('ssh',e)}}try{wvTick(dt)}catch(e){if(!window.__wve){window.__wve=1;console.warn('wv',e)}}try{ccTick(dt)}catch(e){if(!window.__cce){window.__cce=1;console.warn('cc',e)}}try{rtTick(dt)}catch(e){if(!window.__rte){window.__rte=1;console.warn('rt',e)}}try{tbTick(dt)}catch(e){if(!window.__tbe){window.__tbe=1;console.warn('tb',e)}}try{agTick(dt)}catch(e){if(!window.__age){window.__age=1;console.warn('ag',e)}}try{skTick(dt)}catch(e){if(!window.__ske){window.__ske=1;console.warn('sk',e)}}try{hoTick(dt)}catch(e){if(!window.__hoe){window.__hoe=1;console.warn('ho',e)}}try{fdTick(dt)}catch(e){if(!window.__fde){window.__fde=1;console.warn('fd',e)}}try{pcTick(dt);hzTick(dt)}catch(e){if(!window.__pce){window.__pce=1;console.warn('pc',e)}}
  for(const o of B10.cows){if(!o.g.parent.visible)continue;walkLoop([o],o.pts,.7,dt)}for(const o of B10.camels){if(!o.g.parent.visible)continue;walkLoop([o],o.pts,1.6,dt)}}
 
 const HEX=/^#[0-9a-fA-F]{6}$/;
