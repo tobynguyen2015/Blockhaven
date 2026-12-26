@@ -262,7 +262,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hashStr(s){let h=1779033703;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
-const SET_DEF={quality:'auto',view:100,shadows:false,res:100,fps:false,sensT:1,sensM:1,invert:false,fov:72,bob:false,joy:'normal',joySide:'left',btn:'normal',alwaysRun:false,vMaster:100,vMusic:100,vFx:100,otherSnd:true,chatter:true,hud:'normal',hideHud:false,chatSize:'normal',chatTime:9,tags:'all',police:true,mini:'normal',miniPos:'right',units:'both',peds:30,dayLen:10,wLock:'random',peaceful:false,autosave:10,cb:false,reduce:false,bigText:false};
+const SET_DEF={quality:'auto',view:100,shadows:false,res:100,fps:false,sensT:1,sensM:1,invert:false,fov:72,bob:false,sun:false,joy:'normal',joySide:'left',btn:'normal',alwaysRun:false,vMaster:100,vMusic:100,vFx:100,otherSnd:true,chatter:true,hud:'normal',hideHud:false,chatSize:'normal',chatTime:9,tags:'all',police:true,mini:'normal',miniPos:'right',units:'both',peds:30,dayLen:10,wLock:'random',peaceful:false,autosave:10,cb:false,reduce:false,bigText:false};
 const SET=Object.assign({},SET_DEF,store.get('bh_set')||{});for(const k in SET)if(!(k in SET_DEF))delete SET[k];
 const BLOBS=[],TAGS=[];let blobTex=null,SHADOW_ON=false;
 const TOWNBOTS=[],SYNCST=[],SYNCL=[],KEYMAP=new Map(),SNAP=new Map(),APPLIED=new Map(),TCT={};let CUR_STORE=null;
@@ -2451,10 +2451,10 @@ function openPhrases(){const list=sortList('phrases',PHRASES.map((p,i)=>[p,i]).f
  b.querySelectorAll('[data-ph]').forEach(el=>el.onclick=()=>{closePanel();sendChat(PHRASES[+el.dataset.ph].t)})})}
 
 /* ---------- ⚙️ settings (saved on this device) ---------- */
-const QPRESET={low:{res:.6,view:65,shadows:false},medium:{res:.85,view:85,shadows:false},high:{res:1,view:100,shadows:true}};
+const QPRESET={low:{res:.6,view:65,shadows:false,sun:false},medium:{res:.85,view:85,shadows:false,sun:false},high:{res:1,view:100,shadows:true,sun:true}};
 let autoPick=null,fpsN=0,fpsT=0,autoT=0,autoN=0;
-const effQ=()=>SET.quality==='custom'?null:SET.quality==='auto'?(autoPick?QPRESET[autoPick]:{res:1,view:100,shadows:false}):QPRESET[SET.quality];
-const effRes=()=>{const q=effQ();return q?q.res:SET.res/100},effView=()=>{const q=effQ();return(q?q.view:SET.view)/100},effShadows=()=>{const q=effQ();return q?q.shadows:SET.shadows};
+const effQ=()=>SET.quality==='custom'?null:SET.quality==='auto'?(autoPick?QPRESET[autoPick]:{res:1,view:100,shadows:false,sun:false}):QPRESET[SET.quality];
+const effRes=()=>{const q=effQ();return q?q.res:SET.res/100},effView=()=>{const q=effQ();return(q?q.view:SET.view)/100},effShadows=()=>{const q=effQ();return q?q.shadows:SET.shadows},effSun=()=>{const q=effQ();return q?q.sun:SET.sun};
 const rateFor=m=>1440/(m*60);
 // soft round shadows under people and cars
 function addBlob(parent,w,d,y=.03){if(!blobTex){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,4,32,32,31);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);blobTex=new THREE.CanvasTexture(c)}
@@ -2471,7 +2471,7 @@ function camBob(dt){if(!SET.bob||SET.reduce||P.third||P.inCar||P.dead||!P.onGrou
 const BTN_IDS=['jumpB','useB','runB','atkB'];
 function applySettings(){const R=document.documentElement,body=document.body;
  renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.25:1.5)*effRes());lastW=0;resize();
- SHADOW_ON=effShadows();for(const m of BLOBS)m.visible=SHADOW_ON;
+ SHADOW_ON=effShadows();for(const m of BLOBS)m.visible=SHADOW_ON;try{if(window.__bh&&window.__bh.SUNSH)sunShadowApply()}catch(e){}
  $('fps').classList.toggle('hide',!SET.fps);
  if(!P.inCar){camera.fov=SET.fov;camera.updateProjectionMatrix()}
  // joystick & buttons
@@ -2499,6 +2499,7 @@ const ST=[
  S_('quality','Quality','sel',{tab:'Graphics',opts:[['auto','Auto (best for this device)'],['low','Low'],['medium','Medium'],['high','High'],['custom','Custom']],note:()=>SET.quality==='auto'?(autoPick?`Auto picked ${autoPick} for this device.`:'Measuring speed for a few seconds…'):''}),
  S_('view','View distance','range',{tab:'Graphics',min:40,max:150,step:5,fmt:v=>v+'%',custom:1}),
  S_('shadows','Shadows under people & cars','tog',{tab:'Graphics',custom:1}),
+ S_('sun','Real sun shadows','tog',{tab:'Graphics',custom:1,note:()=>'Buildings, trees, cars and people cast shadows that move with the sun. Looks great, but slower on phones.'}),
  S_('res','Resolution','range',{tab:'Graphics',min:50,max:100,step:5,fmt:v=>v+'%',custom:1,note:()=>'Lower is smoother on older iPads.'}),
  S_('fps','Show FPS','tog',{tab:'Graphics'}),
  S_('sensT','Touch look sensitivity','range',{tab:'Controls',min:.25,max:3,step:.05,fmt:v=>'×'+(+v).toFixed(2)}),
@@ -2534,8 +2535,8 @@ const ST=[
  S_('bigText','Bigger text','tog',{tab:'Access',note:()=>'Menus, messages and chat.'})];
 function hostLocked(o){return o.host&&MP.named&&!MP.isHost}
 function setVal(k,v){const o=ST.find(x=>x.k===k);if(o&&o.t==='range')v=+v;if(o&&o.t==='sel'&&typeof SET_DEF[k]==='number')v=+v;SET[k]=v;
- if(o&&o.custom&&SET.quality!=='custom'){const q=effQ();SET.quality='custom';SET.res=Math.round(q.res*100);SET.view=q.view;SET.shadows=q.shadows;SET[k]=v}
- if(k==='quality'&&v!=='custom'&&v!=='auto'){const q=QPRESET[v];SET.res=Math.round(q.res*100);SET.view=q.view;SET.shadows=q.shadows}
+ if(o&&o.custom&&SET.quality!=='custom'){const q=effQ();SET.quality='custom';SET.res=Math.round(q.res*100);SET.view=q.view;SET.shadows=q.shadows;SET.sun=q.sun;SET[k]=v}
+ if(k==='quality'&&v!=='custom'&&v!=='auto'){const q=QPRESET[v];SET.res=Math.round(q.res*100);SET.view=q.view;SET.shadows=q.shadows;SET.sun=q.sun}
  if(k==='quality'&&v==='auto'){autoPick=null;autoT=0;autoN=0}
  if(k==='peaceful')MP.pcT=Date.now();
  applySettings();saveSet()}
@@ -5339,6 +5340,20 @@ function skyUpd(dt){SKY.t+=dt;const away=typeof SP!=='undefined'&&SP.inSpace;SKY
  if(W.cl<.9){cloudMat.color.setRGB(1,1,1).lerp(skO,set*.55);if(night>.6)cloudMat.color.multiplyScalar(.35+(1-night)*.6)}cloudMat.opacity*=1-night*.65;
  if(SKY.lampMat){const o=clamp((night-.35)*2,0,1);SKY.lampMat.opacity=o;SKY.poolMat.opacity=o*.55;SKY.lampPts.visible=SKY.pools.visible=o>.01}}
 
+/* ======================= 🌤️ BATCH 38: REAL SUN SHADOWS ======================= */
+const SUNSH={on:false,t:0};
+function shMark(root){root.traverse(o=>{if(!o.isMesh||o.userData.shM)return;o.userData.shM=1;const mt=Array.isArray(o.material)?o.material[0]:o.material;if(!mt)return;
+ const lit=!(mt.isMeshBasicMaterial||mt.isShaderMaterial||mt.isSpriteMaterial||mt.isPointsMaterial);const g=o.geometry,flat=g&&/Plane|Circle|Ring/.test(g.type);
+ o.receiveShadow=lit;o.castShadow=lit&&!mt.transparent&&!flat&&o!==sunMesh&&o!==moonMesh&&!clouds.some(c=>c===o.parent)})}
+function sunShadowApply(){const on=!!effSun();for(const m of BLOBS)m.visible=SHADOW_ON&&!on;if(on===SUNSH.on)return;SUNSH.on=on;
+ renderer.shadowMap.enabled=on;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;sunL.castShadow=on;
+ if(on){const S=sunL.shadow;S.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);const c=S.camera;c.left=-65;c.right=65;c.top=65;c.bottom=-65;c.near=1;c.far=650;c.updateProjectionMatrix();S.bias=-.0006;S.normalBias=.04;if(S.map){S.map.dispose();S.map=null}shMark(scene);SUNSH.t=0}
+ scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)m.needsUpdate=true})}
+function sunShTick(dt){if(!SUNSH.on)return;SUNSH.t-=dt;if(SUNSH.t<=0){SUNSH.t=2.5;shMark(scene)}
+ // keep the shadow area centered on the player and steady (snap to shadow pixels so edges don't shimmer)
+ const st=130/sunL.shadow.mapSize.x,tx=Math.round(P.pos.x/st)*st,tz=Math.round(P.pos.z/st)*st,dx=sunL.position.x-P.pos.x,dz=sunL.position.z-P.pos.z;sunL.target.position.set(tx,P.pos.y,tz);sunL.position.set(tx+dx,sunL.position.y,tz+dz);sunL.target.updateMatrixWorld()}
+function b38Init(){sunShadowApply();Object.assign(window.__bh,{SUNSH,sunShadowApply,shMark,setVal:(k,v)=>setVal(k,v),getSet:k=>SET[k],R3:()=>renderer})}
+
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
@@ -5346,12 +5361,12 @@ function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<56
 function b10Badges(c,W){c.font='bold 13px sans-serif';const t='✈️ 5 more places: fly from the airport!',w=c.measureText(t).width+14;c.fillStyle='rgba(20,33,61,.85)';c.fillRect(10,W-60,w,22);c.fillStyle='#ffd23f';c.textAlign='left';c.fillText(t,17,W-44)}
 function b10Out(pr){pr.hd=P.house&&HOUSES[P.house.di]&&HOUSES[P.house.di].custom?HB.code:undefined;pr.eat=MP.eat&&Date.now()-MP.eat.id<2500?MP.eat:null}
 function b10In(r,p){const e=p.eat;if(!e||typeof e!=='object'){if(r.eatSeen===undefined)r.eatSeen=0;return}if(e.id===r.eatSeen)return;const first=r.eatSeen===undefined;r.eatSeen=e.id;if(first&&Date.now()-num(e.id)>4000)return;(()=>{if(!r.av||!ITEMS[e.k])return;p={eat:e};const L=label(`😋 ${ITEMS[p.eat.k].e}`,'#ffffff',.9);L.position.y=3.1;r.av.g.add(L);setTimeout(()=>r.av&&r.av.g.remove(L),1800);if(Math.hypot(r.av.g.position.x-P.pos.x,r.av.g.position.z-P.pos.z)<14)noise(.08,.15,1800)})()}
-function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}
+function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}try{b38Init()}catch(e){console.warn('b38',e)}
  for(const a of AREAS){if(a.n==='Paradise Island'){a.tp={x:-40,z:-528};a.icon='🏝️'}else if(a.n==='Blockhaven Airport'){a.tp={x:390,z:-82};a.icon='✈️'}else if(a.n==='Blockhaven Peaks'){a.tp={x:24,z:324};a.icon='⛷️'}}
  if(typeof PLACES!=='undefined'&&PLACES){for(const a of AREAS.slice(-5))if(!PLACES.some(p=>p.n===a.n))PLACES.push({n:a.n,x:a.tp.x,z:a.tp.z})}mapLabelCache=null}
 function b10Tick(dt){{const alt=P.pos.y-Math.max(0,terrainH(P.pos.x,P.pos.z));if(alt>30&&scene.fog){const f=Math.min(650,scene.fog.far+alt*2.2);scene.fog.far=f;scene.fog.near=Math.max(scene.fog.near,f*.45)}}const nt=isNight();if(nt!==B10.nt){B10.nt=nt;for(const m of B10.winMats)m.emissive.setHex(nt?0xc9b27a:0x000000)}
  const t=performance.now();if(B10.blink)for(const b of B10.blink)b.visible=Math.floor(t/700)%2===0;
- carTick(dt);b11Tick(dt);b12Tick();b13Tick(dt);spaceTick(dt);uwTick(dt);try{b20Tick(dt)}catch(e){}try{famTick(dt)}catch(e){}try{wxTick(dt)}catch(e){if(!window.__wxe){window.__wxe=1;console.warn('wx',e)}}try{snTick(dt)}catch(e){if(!window.__snt){window.__snt=1;console.warn('snt',e)}}try{ccTick(dt)}catch(e){if(!window.__cce){window.__cce=1;console.warn('cc',e)}}try{rtTick(dt)}catch(e){if(!window.__rte){window.__rte=1;console.warn('rt',e)}}try{tbTick(dt)}catch(e){if(!window.__tbe){window.__tbe=1;console.warn('tb',e)}}try{agTick(dt)}catch(e){if(!window.__age){window.__age=1;console.warn('ag',e)}}try{skTick(dt)}catch(e){if(!window.__ske){window.__ske=1;console.warn('sk',e)}}try{hoTick(dt)}catch(e){if(!window.__hoe){window.__hoe=1;console.warn('ho',e)}}try{fdTick(dt)}catch(e){if(!window.__fde){window.__fde=1;console.warn('fd',e)}}try{pcTick(dt);hzTick(dt)}catch(e){if(!window.__pce){window.__pce=1;console.warn('pc',e)}}
+ carTick(dt);b11Tick(dt);b12Tick();b13Tick(dt);spaceTick(dt);uwTick(dt);try{b20Tick(dt)}catch(e){}try{famTick(dt)}catch(e){}try{wxTick(dt)}catch(e){if(!window.__wxe){window.__wxe=1;console.warn('wx',e)}}try{snTick(dt)}catch(e){if(!window.__snt){window.__snt=1;console.warn('snt',e)}}try{sunShTick(dt)}catch(e){if(!window.__sse){window.__sse=1;console.warn('ssh',e)}}try{ccTick(dt)}catch(e){if(!window.__cce){window.__cce=1;console.warn('cc',e)}}try{rtTick(dt)}catch(e){if(!window.__rte){window.__rte=1;console.warn('rt',e)}}try{tbTick(dt)}catch(e){if(!window.__tbe){window.__tbe=1;console.warn('tb',e)}}try{agTick(dt)}catch(e){if(!window.__age){window.__age=1;console.warn('ag',e)}}try{skTick(dt)}catch(e){if(!window.__ske){window.__ske=1;console.warn('sk',e)}}try{hoTick(dt)}catch(e){if(!window.__hoe){window.__hoe=1;console.warn('ho',e)}}try{fdTick(dt)}catch(e){if(!window.__fde){window.__fde=1;console.warn('fd',e)}}try{pcTick(dt);hzTick(dt)}catch(e){if(!window.__pce){window.__pce=1;console.warn('pc',e)}}
  for(const o of B10.cows){if(!o.g.parent.visible)continue;walkLoop([o],o.pts,.7,dt)}for(const o of B10.camels){if(!o.g.parent.visible)continue;walkLoop([o],o.pts,1.6,dt)}}
 
 const HEX=/^#[0-9a-fA-F]{6}$/;
