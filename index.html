@@ -5583,6 +5583,38 @@ function fxTick(dt){const away=(typeof SP!=='undefined'&&SP.inSpace)||(typeof in
   for(const s of FX.shells){s.t+=dt;s.y+=s.vy*dt;s.vy-=14*dt;FX.c.setRGB(1,.85,.5);FX.glow.emit(s.x,s.y,s.z,0,-1,0,.35,.35,-.5,FX.c,.8,0,0);if(s.vy<3){s.done=1;fxFirework(s.x,s.y,s.z)}}FX.shells=FX.shells.filter(s=>!s.done)}
  FX.smoke.step(dt);FX.glow.step(dt);FX.conf.step(dt)}
 
+/* ======================= 🙂 BATCH 44: SMOOTHER CHARACTERS ======================= */
+const AVX={rbox:null,hand:null,lid:null,tex:new Map()};
+function avxRBox(r,seg){const g=new THREE.BoxGeometry(1,1,1,seg,seg,seg),p=g.attributes.position,v=new THREE.Vector3(),inner=.5-r;
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const c=new THREE.Vector3(clamp(v.x,-inner,inner),clamp(v.y,-inner,inner),clamp(v.z,-inner,inner));const d=v.clone().sub(c);if(d.lengthSq()>1e-8){d.normalize().multiplyScalar(r);v.copy(c).add(d)}p.setXYZ(i,v.x,v.y,v.z)}
+ g.computeVertexNormals();return g}
+function avxFace(kind,skin){const k=kind+skin;if(!AVX.tex.has(k))AVX.tex.set(k,new THREE.CanvasTexture(faceCanvas(kind,skin)));return AVX.tex.get(k)}
+function avxUp(hg){if(!hg||hg.userData.up)return;const U=hg.userData;U.up=1;let headM=null,face=null;
+ for(const o of hg.children){if(o.isMesh&&o.geometry===BOX&&Math.abs(o.scale.x-.6)<.01&&Math.abs(o.scale.y-.6)<.01&&!headM){headM=o}else if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.material&&o.material.map&&!face)face=o}
+ if(!headM||!face)return;headM.geometry=AVX.rbox;face.position.z=.306;U.face=face;U.map0=face.material.map;U.skin='#'+headM.material.color.getHexString();U.next=performance.now()/1000+1+Math.random()*4;U.expr='';
+ // eyelids for blinking
+ U.lids=[-1,1].map(s=>{const l=new THREE.Mesh(AVX.lid,headM.material);l.position.set(s*.1,.366,.309);l.visible=false;hg.add(l);return l});
+ // rounded hands at the end of each arm
+ const body=hg.parent;if(body)for(const p of body.children){if(p.isGroup&&Math.abs(Math.abs(p.position.x)-.57)<.02&&Math.abs(p.position.y-1.58)<.02&&!p.userData.hand){p.userData.hand=1;const h=new THREE.Mesh(AVX.hand,headM.material);h.position.set(0,-.86,0);p.add(h)}}}
+function b44Init(){AVX.rbox=avxRBox(.16,4);AVX.hand=new THREE.SphereGeometry(.15,10,8);AVX.lid=new THREE.PlaneGeometry(.1,.085);
+ {const _b=buildAvatar;buildAvatar=function(cfg){const a=_b(cfg);try{avxUp(a.head)}catch(e){}return a}}
+ // upgrade everyone already in the world
+ scene.traverse(o=>{if(o.isGroup&&o.children.length&&o.children.some(c=>c.isMesh&&c.geometry===BOX&&Math.abs(c.scale.x-.6)<.01&&Math.abs(c.scale.y-.6)<.01)&&o.children.some(c=>c.isMesh&&c.geometry&&c.geometry.type==='PlaneGeometry'&&c.material&&c.material.map))try{avxUp(o)}catch(e){}});
+ {const _a=animAvatar;animAvatar=function(a,t,speed,emote){_a(a,t,speed,emote);try{avxAnim(a,t,speed,emote)}catch(e){}}}
+ Object.assign(window.__bh,{AVX,avxUp,mkAv:c=>{const a=buildAvatar(c||randAv());scene.add(a.g);return a},anim:(a,t,s,e)=>animAvatar(a,t,s,e)})}
+function avxAnim(a,t,speed,emote){const hg=a.head;if(!hg)return;const U=hg.userData;if(!U.up)avxUp(hg);const now=performance.now()/1000;
+ // blink every few seconds
+ if(U.lids){const b=now>U.next;if(b&&now>U.next+.13){U.next=now+2.2+Math.random()*3.8}U.lids[0].visible=U.lids[1].visible=b&&!a.dead&&emote!=='sleep'}
+ // faces react: big grin when cheering or dancing, sad when knocked out, eyes closed asleep
+ if(U.face){const want=a.dead?'sad':(emote==='cheer'||emote==='dance'||emote==='laugh'||emote==='clap')?'grin':emote==='scared'?'surprised':'';if(want!==U.expr){U.expr=want;U.face.material.map=want?avxFace(want,U.skin):U.map0;U.face.material.needsUpdate=true}
+  if(emote==='sleep'&&U.lids){U.lids[0].visible=U.lids[1].visible=true}}
+ if(a.dead||emote)return;
+ // nicer walking & running: bounce, lean, sway, head bob
+ const s=Math.min(1,speed/4),run=speed>6,ph=t*(run?12:8);
+ if(speed>.3){a.body.position.y+=Math.abs(Math.sin(ph))*(run?.09:.05)*s;a.body.rotation.x+=(run?.17:.05)*s;a.body.rotation.z+=Math.sin(ph)*.045*s;hg.rotation.y+=-Math.sin(ph)*.06*s;hg.rotation.x+=-(run?.12:.03)*s;
+  if(run){a.arms[0].rotation.x*=1.35;a.arms[1].rotation.x*=1.35;a.arms[0].rotation.z+=-.12;a.arms[1].rotation.z+=.12}}
+ else{const id=(a.g.id%97)*.37;a.body.position.y+=Math.sin(now*2.1+id)*.008;hg.rotation.y+=Math.sin(now*.45+id)*.12;hg.rotation.x+=Math.sin(now*.31+id)*.04;a.arms[0].rotation.z+=-.04;a.arms[1].rotation.z+=.04}}
+
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
@@ -5590,7 +5622,7 @@ function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<56
 function b10Badges(c,W){c.font='bold 13px sans-serif';const t='✈️ 5 more places: fly from the airport!',w=c.measureText(t).width+14;c.fillStyle='rgba(20,33,61,.85)';c.fillRect(10,W-60,w,22);c.fillStyle='#ffd23f';c.textAlign='left';c.fillText(t,17,W-44)}
 function b10Out(pr){pr.hd=P.house&&HOUSES[P.house.di]&&HOUSES[P.house.di].custom?HB.code:undefined;pr.eat=MP.eat&&Date.now()-MP.eat.id<2500?MP.eat:null}
 function b10In(r,p){const e=p.eat;if(!e||typeof e!=='object'){if(r.eatSeen===undefined)r.eatSeen=0;return}if(e.id===r.eatSeen)return;const first=r.eatSeen===undefined;r.eatSeen=e.id;if(first&&Date.now()-num(e.id)>4000)return;(()=>{if(!r.av||!ITEMS[e.k])return;p={eat:e};const L=label(`😋 ${ITEMS[p.eat.k].e}`,'#ffffff',.9);L.position.y=3.1;r.av.g.add(L);setTimeout(()=>r.av&&r.av.g.remove(L),1800);if(Math.hypot(r.av.g.position.x-P.pos.x,r.av.g.position.z-P.pos.z)<14)noise(.08,.15,1800)})()}
-function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}try{b38Init()}catch(e){console.warn('b38',e)}try{b39Init()}catch(e){console.warn('b39',e)}try{b40Init()}catch(e){console.warn('b40',e)}try{b41Init()}catch(e){console.warn('b41',e)}try{b42Init()}catch(e){console.warn('b42',e)}try{b43Init()}catch(e){console.warn('b43',e)}
+function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}try{b38Init()}catch(e){console.warn('b38',e)}try{b39Init()}catch(e){console.warn('b39',e)}try{b40Init()}catch(e){console.warn('b40',e)}try{b41Init()}catch(e){console.warn('b41',e)}try{b42Init()}catch(e){console.warn('b42',e)}try{b43Init()}catch(e){console.warn('b43',e)}try{b44Init()}catch(e){console.warn('b44',e)}
  for(const a of AREAS){if(a.n==='Paradise Island'){a.tp={x:-40,z:-528};a.icon='🏝️'}else if(a.n==='Blockhaven Airport'){a.tp={x:390,z:-82};a.icon='✈️'}else if(a.n==='Blockhaven Peaks'){a.tp={x:24,z:324};a.icon='⛷️'}}
  if(typeof PLACES!=='undefined'&&PLACES){for(const a of AREAS.slice(-5))if(!PLACES.some(p=>p.n===a.n))PLACES.push({n:a.n,x:a.tp.x,z:a.tp.z})}mapLabelCache=null}
 function b10Tick(dt){{const alt=P.pos.y-Math.max(0,terrainH(P.pos.x,P.pos.z));if(alt>30&&scene.fog){const f=Math.min(650,scene.fog.far+alt*2.2);scene.fog.far=f;scene.fog.near=Math.max(scene.fog.near,f*.45)}}const nt=isNight();if(nt!==B10.nt){B10.nt=nt;for(const m of B10.winMats)m.emissive.setHex(nt?0xc9b27a:0x000000)}
