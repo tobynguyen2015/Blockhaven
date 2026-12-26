@@ -4003,10 +4003,13 @@ function spawnResidents(){const R=mulberry32(hashStr(String(ROOM||'x'))+911),old
 function cityTraffic(g){const loops=[[[1007,-167],[1373,-167],[1373,-113],[1007,-113]],[[1007,-47],[1373,-47],[1373,7],[1007,7]],[[1007,73],[1373,73],[1373,127],[1007,127]],[[1007,-173],[1007,133],[1073,133],[1073,-173]],[[1187,-173],[1187,133],[1253,133],[1253,-173]],[[1307,-173],[1307,133],[1373,133],[1373,-173]]];
  const cols=[0xffd23f,0xe63946,0x3a86ff,0xffffff,0x212529,0x06d6a0,0xff8c42,0x8338ec];
  loops.forEach((pts,li)=>{const L=loopLen(pts),n=6;for(let i=0;i<n;i++){const c=new THREE.Group();g.add(c);const taxi=(i+li)%3===0,col=taxi?0xffd23f:cols[(i*3+li)%cols.length];B(c,0,.3,0,1.9,.75,4,M(col));for(const[wx,wz]of[[-.85,-1.3],[.85,-1.3],[-.85,1.3],[.85,1.3]])B(c,wx,0,wz,.3,.6,.6,M(0x212529));B(c,0,1.05,.3,1.7,.6,2,taxi?M(0x212529):glassMat);if(taxi)B(c,0,1.65,.3,.8,.25,.5,M(0xffffff));B(c,-.6,.5,2.01,.35,.18,.02,M(0xfff3b0));B(c,.6,.5,2.01,.35,.18,.02,M(0xfff3b0));B10.cars.push({g:c,t:i/n+li*.07,len:L,pts,sp:9+(li%3)*1.5})}})}
-function carTick(dt){const t=performance.now();for(const c of B10.cars){if(!c.g.parent||!c.g.parent.visible)continue;const p=c.g.position,fx=Math.sin(c.g.rotation.y),fz=Math.cos(c.g.rotation.y);let block=false;
+function carTick(dt){const t=performance.now();B10.cars.forEach((c,i)=>c.ci=i);for(const c of B10.cars){let rb=false;for(const r of MP.remotes.values())if(r.tb&&r.tb.has(c.ci)){rb=true;break}
+  if(!c.g.parent||!c.g.parent.visible){c.mine=false;if(rb)c.lag=(c.lag||0)+dt;else if(c.lag>0)c.lag=Math.max(0,c.lag-dt*.6);continue}
+  const p=c.g.position,fx=Math.sin(c.g.rotation.y),fz=Math.cos(c.g.rotation.y);let block=rb;
   const near=q=>{const dx=q.x-p.x,dz=q.z-p.z,ahead=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);return ahead>0&&ahead<6&&side<1.8};
-  if(near(P.pos)&&P.pos.y<3)block=true;else{for(const r of MP.remotes.values())if(r.av&&near(r.av.g.position)){block=true;break}if(!block)for(const b of TOWNBOTS)if(b.zone==='city'&&near(b.g.position)){block=true;break}}
-  if(block){c.lag=(c.lag||0)+dt;if(t-(c.honk||0)>2500&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<20){c.honk=t;tone(392,.18,'square',.07);setTimeout(()=>tone(392,.25,'square',.07),220)}continue}
+  c.mine=near(P.pos)&&P.pos.y<3;if(c.mine)block=true;else if(!block){for(const b of TOWNBOTS)if(b.zone==='city'&&near(b.g.position)){block=true;break}}
+  if(block){c.lag=(c.lag||0)+dt;if(t-(c.honk||0)>2500&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<40){c.honk=t;if(!c.hl){c.hl=label('📢 HONK!','#ffd23f',.9);c.hl.position.set(0,2.6,0);c.g.add(c.hl)}c.hl.visible=true;c.hlT=t;tone(392,.18,'square',.07);setTimeout(()=>tone(392,.25,'square',.07),220)}continue}
+  if(c.hl&&c.hl.visible&&t-c.hlT>1200)c.hl.visible=false;
   walkLoop([c],c.pts,c.sp,dt);p.y=0}}
 // ---- hooks ----
 function b11Tick(dt){for(const b of TOWNBOTS){if(!b.zone)continue;const g=b.g;
@@ -5283,6 +5286,9 @@ async function rdInit(){const base=(window.RENDER_URL_OVERRIDE||RENDER_URL||'').
  toast(`👥 Online! Friends who join room ${ROOM} will show up here.`,3500);return true}
 window.addEventListener('pagehide',()=>{RD.closed=true;try{RD.ws&&RD.ws.close()}catch(e){}});
 
+// 🚕 shared traffic blocks
+{const _o=b10Out;b10Out=function(pr){_o(pr);const a=[];for(const c of B10.cars)if(c.mine)a.push(c.ci);pr.tb=a.length?a:undefined}}
+{const _i=b10In;b10In=function(r,p){_i(r,p);const a=p&&p.tb;r.tb=Array.isArray(a)?new Set(a.slice(0,12).filter(v=>Number.isInteger(v)&&v>=0&&v<200)):null}}
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
