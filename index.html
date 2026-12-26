@@ -5635,6 +5635,7 @@ function b45Init(){
   e.stopImmediatePropagation()},true);
  // hook the camera just before each frame is drawn
  {const _r=renderer.render.bind(renderer);renderer.render=function(s,c){if(CAMX.mode&&c===camera&&started)try{camxCam()}catch(err){}return _r(s,c)}}
+ try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{CAMX.dl=d||null}).catch(()=>{})}catch(e){}
  Object.assign(window.__bh,{CAMX,camxStart,camxExit,camxSnap,openCamMenu})}
 function openCamMenu(){openPanel('🎥 Camera',`<div class="opts" style="flex-direction:column;gap:8px">
  <button class="opt" data-c="view">${P.third?'👀 Switch to first-person':'🧍 Switch to third-person'}</button>
@@ -5664,7 +5665,8 @@ function camxCam(){const dt=Math.min(.05,(performance.now()-(CAMX.lt||performanc
  camera.up.set(0,1,0);camera.lookAt(L);if(camera.fov!==CAMX.fov){camera.fov=CAMX.fov;camera.updateProjectionMatrix()}}
 function camxSnap(){try{renderer.render(scene,camera);const src=renderer.domElement,c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');if(CAMX.filter!=='none'&&'filter' in x)x.filter=CAMX.filter;x.drawImage(src,0,0);x.filter='none';
   x.font=`bold ${Math.round(c.height*.03)}px Fredoka, sans-serif`;x.fillStyle='rgba(255,255,255,.85)';x.textAlign='right';x.fillText('📸 Blockhaven',c.width-16,c.height-16);
-  const a=document.createElement('a');a.download=`blockhaven-photo-${Date.now()}.png`;a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
+  const fn=`blockhaven-photo-${Date.now()}.png`,plain=()=>{const a=document.createElement('a');a.download=fn;a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()};
+  if(CAMX.dl)c.toBlob(b=>{CAMX.dl.save({filename:fn,data:b}).then(()=>toast('📸 Photo saved!',1400)).catch(e=>{const k=e&&e.code;if(k==='declined')return;if(k==='host_unavailable'){toast('📸 Open Blockhaven in a browser to save photos.',2500);return}try{plain()}catch(_){}})},'image/png');else plain();
   const f=$('flash');if(f){f.style.transition='none';f.style.opacity=.8;setTimeout(()=>{f.style.transition='opacity .5s';f.style.opacity=0},60)}tone(1400,.05,'square',.05);toast('📸 Photo saved!',1400)}catch(e){toast('📸 Could not save the photo on this device.',2000)}}
 
 /* ---------- map, presence, init, tick ---------- */
