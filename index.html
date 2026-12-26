@@ -914,7 +914,7 @@ for(let r=0;r<rows;r++){const y=1+r*3.4;if(y+1.4>h)break;
  for(let z=-d/2+2;z<=d/2-2;z+=3.2){instAt('win',g,-w/2-.02,y,z,.06,1.4,1.8);instAt('win',g,w/2+.02,y,z,.06,1.4,1.8)}}
 const ig=new THREE.Group();g.add(ig);
 // footprint
-const fw=(o.rot||0)%2?d:w,fd=(o.rot||0)%2?w:d;footprints.push({x:o.x,z:o.z,w:fw,d:fd,c:o.color,n:o.name});
+const fw=(o.rot||0)%2?d:w,fd=(o.rot||0)%2?w:d;footprints.push({x:o.x,z:o.z,w:fw,d:fd,c:o.color,n:o.name,h:o.h,y:o.y||0});
 const n=[[0,1],[1,0],[0,-1],[-1,0]][o.rot||0];
 const door={x:o.x+n[0]*d/2,z:o.z+n[1]*d/2};
 const bd={g,ig,o,door,normal:n,inside:{x:o.x+n[0]*(d/2-3),z:o.z+n[1]*(d/2-3)},out:{x:door.x+n[0]*3,z:door.z+n[1]*3}};
@@ -5413,6 +5413,46 @@ function wvTick(dt){WV.t+=dt;const u=WV.mat.uniforms;u.t.value=WV.t;
  if(uw){WV.rays.position.set(P.pos.x,UW.Y+30,P.pos.z);for(const m of WV.rays.children)m.material.opacity=.35+.3*Math.sin(WV.t*.7+m.userData.ph);
   WV.bub.position.set(P.pos.x,P.pos.y-6,P.pos.z);const a=WV.bub.geometry.attributes.position.array;for(let i=0;i<WV.bubV.length;i++){a[i*3+1]+=WV.bubV[i]*dt;a[i*3]+=Math.sin(WV.t*2+i)*dt*.2;if(a[i*3+1]>20)a[i*3+1]=0}WV.bub.geometry.attributes.position.needsUpdate=true}}
 
+/* ======================= ⛈️ BATCH 40: WEATHER YOU CAN FEEL ======================= */
+const WX2={wet:0,flash:0,rip:[],ri:0,ripT:0,fog:[],snow:null,snowOn:false,roadC:null,walkC:null};
+function wx2Soft(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,6,64,64,64);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.5,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+function b40Init(){
+ WX2.roadC=roadM.color.clone();WX2.walkC=walkM.color.clone();
+ // raindrop ripples
+ const rg=new THREE.RingGeometry(.55,.7,20);rg.rotateX(-Math.PI/2);
+ for(let i=0;i<46;i++){const m=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xdfefff,transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.userData.noSolid=1;m.raycast=()=>{};scene.add(m);WX2.rip.push({m,life:0})}
+ // fog banks that hug the Peaks
+ const tex=wx2Soft(),R=mulberry32(808);
+ for(let i=0;i<28;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,opacity:.3,color:0xffffff}));const x=-130+R()*260,z=330+R()*260;s.position.set(x,Math.max(0,terrainH(x,z))+8+R()*12,z);const k=30+R()*30;s.scale.set(k*1.6,k*.55,1);s.userData.vx=.6+R()*1.2;s.userData.ph=R()*TAU;s.raycast=()=>{};scene.add(s);WX2.fog.push(s)}
+ // snow on roofs (built when winter starts)
+ {const _b=b67Bolt;b67Bolt=function(){_b();WX2.flash=1;setTimeout(()=>{WX2.flash=Math.max(WX2.flash,.7)},170)}}
+ {const _u=updateSky;updateSky=function(dt){_u(dt);try{wx2Sky(dt)}catch(e){if(!window.__w2s){window.__w2s=1;console.warn('wx2s',e)}}}}
+ Object.assign(window.__bh,{WX2,wx2Snow})}
+function wx2Snow(on){if(on&&!WX2.snow){const C=[],bb=new THREE.Box3();scene.updateMatrixWorld(true);scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible&&o.parent===scene)return;const mt=Array.isArray(o.material)?o.material[0]:o.material;if(!mt||mt.transparent||mt.isMeshBasicMaterial||mt.isShaderMaterial)return;if(!o.geometry||o.geometry.type!=='BoxGeometry'&&o.geometry.type!=='BoxBufferGeometry')return;
+   bb.setFromObject(o);const sx=bb.max.x-bb.min.x,sy=bb.max.y-bb.min.y,sz=bb.max.z-bb.min.z;if(sy<.15||sy>.7||sx<2.5||sz<2.5||sx>120||sz>120||bb.max.y<2.5||bb.max.y>95)return;C.push({minX:bb.min.x,maxX:bb.max.x,minZ:bb.min.z,maxZ:bb.max.z,maxY:bb.max.y+.12})});
+  const L=C.filter(a=>{const cx=(a.minX+a.maxX)/2,cz=(a.minZ+a.maxZ)/2;return !C.some(b=>b!==a&&b.maxY>a.maxY+.8&&cx>b.minX&&cx<b.maxX&&cz>b.minZ&&cz<b.maxZ)}).slice(0,2500);
+  const geo=new THREE.BoxGeometry(1,1,1),m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xf8fbff,emissive:0x1b2230}),Math.max(1,L.length)),m4=new THREE.Matrix4();
+  L.forEach((c,i)=>{m4.makeScale(c.maxX-c.minX+.1,.24,c.maxZ-c.minZ+.1);m4.setPosition((c.minX+c.maxX)/2,c.maxY+.12,(c.minZ+c.maxZ)/2);m.setMatrixAt(i,m4)});m.count=L.length;m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;m.userData.noSolid=1;m.raycast=()=>{};scene.add(m);WX2.snow=m}
+ if(WX2.snow)WX2.snow.visible=on;WX2.snowOn=on}
+function wx2Sky(dt){const W=WEATHER[weather],out=wxOutside();
+ // lightning lights up the whole world
+ if(WX2.flash>0){const f=WX2.flash;hemi.intensity+=f*2.2;amb.intensity+=f*.9;if(SKY.dome){const u=SKY.dome.material.uniforms;u.top.value.lerp(new THREE.Color(0xdfe6ff),f*.7);u.hor.value.lerp(new THREE.Color(0xeef2ff),f*.6)}WX2.flash=Math.max(0,f-dt*5)}
+ // morning fog rolls into the Peaks
+ const inPk=P.pos.z>300&&P.pos.z<610&&Math.abs(P.pos.x)<150&&P.pos.y<150,morn=gameMin>300&&gameMin<600;
+ if(inPk&&out&&(morn||W.rain>0||weather==='Foggy')){scene.fog.far=Math.min(scene.fog.far,morn?95:130);scene.fog.near=Math.min(scene.fog.near,8)}}
+function wx2Tick(dt){const W=WEATHER[weather],S=SEASON(),out=wxOutside(),now=performance.now()/1000;
+ // roads get wet & dark in the rain, then dry off
+ const raining=W.rain>0&&S!=='Winter';WX2.wet=clamp(WX2.wet+(raining?dt/25:-dt/60),0,1);const k=1-.38*WX2.wet;roadM.color.copy(WX2.roadC).multiplyScalar(k);walkM.color.copy(WX2.walkC).multiplyScalar(1-.25*WX2.wet);
+ if(WX&&WX.pud&&WX.pud[0]){const pm=WX.pud[0].material;pm.color.copy(scene.background).multiplyScalar(.8);pm.opacity=.35+.35*WX2.wet}
+ // ripples where the rain lands
+ if(raining&&out&&P.pos.y<20){WX2.ripT-=dt;while(WX2.ripT<=0){WX2.ripT+=.045;const r=WX2.rip[WX2.ri++%WX2.rip.length],a=Math.random()*TAU,d=1.5+Math.random()*14,x=P.pos.x+Math.cos(a)*d,z=P.pos.z+Math.sin(a)*d,gy=groundAt(x,z,P.pos.y+2)[0];r.m.position.set(x,(gy>-1e8?gy:0)+.05,z);r.life=1;r.m.visible=true}}
+ for(const r of WX2.rip){if(!r.m.visible)continue;r.life-=dt*2.2;if(r.life<=0){r.m.visible=false;continue}const s=.15+(1-r.life)*.5;r.m.scale.set(s,1,s);r.m.material.opacity=r.life*.55}
+ // Peaks fog banks drift
+ const el=Math.sin((gameMin-360)/1440*TAU),dayF=clamp(el*3+.35,0,1),morn=gameMin>300&&gameMin<600;const op=(morn?.62:W.rain>0||weather==='Foggy'?.5:.26)*(weather==='Sunny'&&!morn?.7:1);
+ for(const s of WX2.fog){s.position.x+=s.userData.vx*dt;if(s.position.x>150)s.position.x=-150;s.position.y+=Math.sin(now*.2+s.userData.ph)*dt*.15;s.material.opacity=op;s.material.color.setScalar(.3+.7*dayF);s.visible=!(typeof SP!=='undefined'&&SP.inSpace)}
+ // snow on the roofs in winter
+ const win=S==='Winter'||!!WX2.force;if(win!==WX2.snowOn)wx2Snow(win)}
+
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
@@ -5420,12 +5460,12 @@ function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<56
 function b10Badges(c,W){c.font='bold 13px sans-serif';const t='✈️ 5 more places: fly from the airport!',w=c.measureText(t).width+14;c.fillStyle='rgba(20,33,61,.85)';c.fillRect(10,W-60,w,22);c.fillStyle='#ffd23f';c.textAlign='left';c.fillText(t,17,W-44)}
 function b10Out(pr){pr.hd=P.house&&HOUSES[P.house.di]&&HOUSES[P.house.di].custom?HB.code:undefined;pr.eat=MP.eat&&Date.now()-MP.eat.id<2500?MP.eat:null}
 function b10In(r,p){const e=p.eat;if(!e||typeof e!=='object'){if(r.eatSeen===undefined)r.eatSeen=0;return}if(e.id===r.eatSeen)return;const first=r.eatSeen===undefined;r.eatSeen=e.id;if(first&&Date.now()-num(e.id)>4000)return;(()=>{if(!r.av||!ITEMS[e.k])return;p={eat:e};const L=label(`😋 ${ITEMS[p.eat.k].e}`,'#ffffff',.9);L.position.y=3.1;r.av.g.add(L);setTimeout(()=>r.av&&r.av.g.remove(L),1800);if(Math.hypot(r.av.g.position.x-P.pos.x,r.av.g.position.z-P.pos.z)<14)noise(.08,.15,1800)})()}
-function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}try{b38Init()}catch(e){console.warn('b38',e)}try{b39Init()}catch(e){console.warn('b39',e)}
+function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}try{b38Init()}catch(e){console.warn('b38',e)}try{b39Init()}catch(e){console.warn('b39',e)}try{b40Init()}catch(e){console.warn('b40',e)}
  for(const a of AREAS){if(a.n==='Paradise Island'){a.tp={x:-40,z:-528};a.icon='🏝️'}else if(a.n==='Blockhaven Airport'){a.tp={x:390,z:-82};a.icon='✈️'}else if(a.n==='Blockhaven Peaks'){a.tp={x:24,z:324};a.icon='⛷️'}}
  if(typeof PLACES!=='undefined'&&PLACES){for(const a of AREAS.slice(-5))if(!PLACES.some(p=>p.n===a.n))PLACES.push({n:a.n,x:a.tp.x,z:a.tp.z})}mapLabelCache=null}
 function b10Tick(dt){{const alt=P.pos.y-Math.max(0,terrainH(P.pos.x,P.pos.z));if(alt>30&&scene.fog){const f=Math.min(650,scene.fog.far+alt*2.2);scene.fog.far=f;scene.fog.near=Math.max(scene.fog.near,f*.45)}}const nt=isNight();if(nt!==B10.nt){B10.nt=nt;for(const m of B10.winMats)m.emissive.setHex(nt?0xc9b27a:0x000000)}
  const t=performance.now();if(B10.blink)for(const b of B10.blink)b.visible=Math.floor(t/700)%2===0;
- carTick(dt);b11Tick(dt);b12Tick();b13Tick(dt);spaceTick(dt);uwTick(dt);try{b20Tick(dt)}catch(e){}try{famTick(dt)}catch(e){}try{wxTick(dt)}catch(e){if(!window.__wxe){window.__wxe=1;console.warn('wx',e)}}try{snTick(dt)}catch(e){if(!window.__snt){window.__snt=1;console.warn('snt',e)}}try{sunShTick(dt)}catch(e){if(!window.__sse){window.__sse=1;console.warn('ssh',e)}}try{wvTick(dt)}catch(e){if(!window.__wve){window.__wve=1;console.warn('wv',e)}}try{ccTick(dt)}catch(e){if(!window.__cce){window.__cce=1;console.warn('cc',e)}}try{rtTick(dt)}catch(e){if(!window.__rte){window.__rte=1;console.warn('rt',e)}}try{tbTick(dt)}catch(e){if(!window.__tbe){window.__tbe=1;console.warn('tb',e)}}try{agTick(dt)}catch(e){if(!window.__age){window.__age=1;console.warn('ag',e)}}try{skTick(dt)}catch(e){if(!window.__ske){window.__ske=1;console.warn('sk',e)}}try{hoTick(dt)}catch(e){if(!window.__hoe){window.__hoe=1;console.warn('ho',e)}}try{fdTick(dt)}catch(e){if(!window.__fde){window.__fde=1;console.warn('fd',e)}}try{pcTick(dt);hzTick(dt)}catch(e){if(!window.__pce){window.__pce=1;console.warn('pc',e)}}
+ carTick(dt);b11Tick(dt);b12Tick();b13Tick(dt);spaceTick(dt);uwTick(dt);try{b20Tick(dt)}catch(e){}try{famTick(dt)}catch(e){}try{wxTick(dt)}catch(e){if(!window.__wxe){window.__wxe=1;console.warn('wx',e)}}try{snTick(dt)}catch(e){if(!window.__snt){window.__snt=1;console.warn('snt',e)}}try{sunShTick(dt)}catch(e){if(!window.__sse){window.__sse=1;console.warn('ssh',e)}}try{wvTick(dt)}catch(e){if(!window.__wve){window.__wve=1;console.warn('wv',e)}}try{wx2Tick(dt)}catch(e){if(!window.__w2e){window.__w2e=1;console.warn('wx2',e)}}try{ccTick(dt)}catch(e){if(!window.__cce){window.__cce=1;console.warn('cc',e)}}try{rtTick(dt)}catch(e){if(!window.__rte){window.__rte=1;console.warn('rt',e)}}try{tbTick(dt)}catch(e){if(!window.__tbe){window.__tbe=1;console.warn('tb',e)}}try{agTick(dt)}catch(e){if(!window.__age){window.__age=1;console.warn('ag',e)}}try{skTick(dt)}catch(e){if(!window.__ske){window.__ske=1;console.warn('sk',e)}}try{hoTick(dt)}catch(e){if(!window.__hoe){window.__hoe=1;console.warn('ho',e)}}try{fdTick(dt)}catch(e){if(!window.__fde){window.__fde=1;console.warn('fd',e)}}try{pcTick(dt);hzTick(dt)}catch(e){if(!window.__pce){window.__pce=1;console.warn('pc',e)}}
  for(const o of B10.cows){if(!o.g.parent.visible)continue;walkLoop([o],o.pts,.7,dt)}for(const o of B10.camels){if(!o.g.parent.visible)continue;walkLoop([o],o.pts,1.6,dt)}}
 
 const HEX=/^#[0-9a-fA-F]{6}$/;
