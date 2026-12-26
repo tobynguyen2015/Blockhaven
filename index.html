@@ -5295,6 +5295,50 @@ window.addEventListener('pagehide',()=>{RD.closed=true;try{RD.ws&&RD.ws.close()}
 // 🚕 shared traffic blocks
 {const _o=b10Out;b10Out=function(pr){_o(pr);const a=[];for(const c of B10.cars)if(c.mine)a.push(c.ci);pr.tb=a.length?a:undefined}}
 {const _i=b10In;b10In=function(r,p){_i(r,p);const a=p&&p.tb;r.tb=Array.isArray(a)?new Set(a.slice(0,40).filter(v=>Number.isInteger(v)&&v>=0&&v<200)):null}}
+/* ======================= 🌅 BATCH 37: SUNSETS, NIGHT SKY & GLOWING TOWN ======================= */
+const SKY={dome:null,stars:null,starMat:null,sunGlow:null,moonGlow:null,lampPts:null,lampMat:null,pools:null,poolMat:null,t:0};
+function skyGlowTex(inner,outer){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,inner);g.addColorStop(.35,outer);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);return t}
+function b37Init(){
+ // gradient sky dome (follows the camera, drawn behind everything)
+ const mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+  uniforms:{top:{value:new THREE.Color(0x3a8ee6)},hor:{value:new THREE.Color(0x87ceeb)},sunDir:{value:new THREE.Vector3(0,1,0)},sunCol:{value:new THREE.Color(0xffffff)},glow:{value:.2},moonDir:{value:new THREE.Vector3(0,-1,0)},moonGlow:{value:0}},
+  vertexShader:'varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 top,hor,sunCol,sunDir,moonDir;uniform float glow,moonGlow;varying vec3 vD;void main(){float h=clamp(vD.y,0.,1.);vec3 c=mix(hor,top,pow(h,.55));if(vD.y<0.)c=hor;float s=max(dot(vD,normalize(sunDir)),0.);c+=sunCol*(pow(s,8.)*glow+pow(s,64.)*glow*.8)*(1.-h*.6);float m=max(dot(vD,normalize(moonDir)),0.);c+=vec3(.55,.62,.85)*pow(m,40.)*moonGlow;gl_FragColor=vec4(c,1.);}'});
+ SKY.dome=new THREE.Mesh(new THREE.SphereGeometry(520,32,16),mat);SKY.dome.renderOrder=-1000;SKY.dome.frustumCulled=false;scene.add(SKY.dome);
+ // stars
+ const N=1400,pos=new Float32Array(N*3),R=mulberry32(4242);for(let i=0;i<N;i++){const u=R()*TAU,v=Math.acos(1-R()*.95);pos[i*3]=Math.sin(v)*Math.cos(u)*480;pos[i*3+1]=Math.cos(v)*480;pos[i*3+2]=Math.sin(v)*Math.sin(u)*480}
+ const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ SKY.starMat=new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false});
+ SKY.stars=new THREE.Points(sg,SKY.starMat);SKY.stars.renderOrder=-999;SKY.stars.frustumCulled=false;scene.add(SKY.stars);
+ // soft glows around sun & moon
+ SKY.sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:skyGlowTex('rgba(255,250,220,1)','rgba(255,200,120,.35)'),transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));SKY.sunGlow.scale.set(60,60,1);scene.add(SKY.sunGlow);
+ SKY.moonGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:skyGlowTex('rgba(220,230,255,.9)','rgba(140,160,255,.18)'),transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));SKY.moonGlow.scale.set(34,34,1);scene.add(SKY.moonGlow);
+ try{moonMesh.material=new THREE.MeshBasicMaterial({map:skyMoonTex(),fog:false})}catch(e){}
+ // street light glows + light pools on the ground
+ const pts=[];const m4=new THREE.Matrix4(),v=new THREE.Vector3();
+ scene.traverse(o=>{if(o.isInstancedMesh&&o.material===bulbMat){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);pts.push([v.x,v.y,v.z])}}});
+ if(pts.length){const a=new Float32Array(pts.length*3);pts.forEach((p,i)=>{a[i*3]=p[0];a[i*3+1]=p[1]-.1;a[i*3+2]=p[2]});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
+  SKY.lampMat=new THREE.PointsMaterial({map:skyGlowTex('rgba(255,240,190,1)','rgba(255,200,110,.4)'),size:3.2,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffffff});
+  SKY.lampPts=new THREE.Points(g,SKY.lampMat);scene.add(SKY.lampPts);
+  SKY.poolMat=new THREE.MeshBasicMaterial({map:skyGlowTex('rgba(255,225,150,.9)','rgba(255,200,120,.35)'),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2});
+  const pg=new THREE.PlaneGeometry(1,1);pg.rotateX(-Math.PI/2);SKY.pools=new THREE.InstancedMesh(pg,SKY.poolMat,pts.length);
+  pts.forEach((p,i)=>{m4.makeScale(9,1,9);m4.setPosition(p[0],.06,p[2]);SKY.pools.setMatrixAt(i,m4)});SKY.pools.instanceMatrix.needsUpdate=true;scene.add(SKY.pools)}
+ {const _u=updateSky;updateSky=function(dt){_u(dt);try{skyUpd(dt)}catch(e){if(!window.__ske37){window.__ske37=1;console.warn('sky',e)}}}}
+ Object.assign(window.__bh,{SKY,skyUpd,setMin:m=>advance(((m-gameMin)%1440+1440)%1440),getMin:()=>gameMin,lockWx:w=>{SET.wLock=w}})}
+function skyMoonTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#eef1ff';x.fillRect(0,0,64,64);const R=mulberry32(7);for(let i=0;i<9;i++){x.fillStyle=`rgba(150,160,190,${.25+R()*.3})`;x.beginPath();x.arc(R()*64,R()*64,3+R()*8,0,TAU);x.fill()}return new THREE.CanvasTexture(c)}
+const skTop=new THREE.Color(),skC1=new THREE.Color(0x2f7fe0),skC2=new THREE.Color(0x03050f),skC3=new THREE.Color(0x2c2f6e),skC4=new THREE.Color(0x5d6670),skSun=new THREE.Color(),skO=new THREE.Color(0xff7a3c),skW=new THREE.Color(0xfff4d6);
+function skyUpd(dt){SKY.t+=dt;const away=typeof SP!=='undefined'&&SP.inSpace;SKY.dome.visible=SKY.stars.visible=!away;if(away){SKY.sunGlow.visible=SKY.moonGlow.visible=false;if(SKY.lampPts)SKY.lampPts.visible=SKY.pools.visible=false;return}const W=WEATHER[weather];const el=Math.sin((gameMin-360)/1440*TAU);const dayF=clamp(el*3+.35,0,1),night=1-dayF;const set=clamp(1-Math.abs(el)*5,0,1)*(W.cl<.5?1:.4);const clear=clamp(1-(W.cl-.25)/.75,0,1);
+ const cp=camera.position,u=SKY.dome.material.uniforms;SKY.dome.position.copy(cp);SKY.stars.position.copy(cp);
+ skTop.copy(skC2).lerp(W.cl>.9?skC4:skC1,dayF);skTop.lerp(skC3,set*.55);u.top.value.copy(skTop);u.hor.value.copy(scene.background);
+ const ang=(gameMin/1440)*TAU-Math.PI/2,sx=Math.cos(ang),sy=Math.sin(ang);u.sunDir.value.set(sx,sy,-.4);u.moonDir.value.set(-sx,-sy,.4);
+ skSun.copy(skW).lerp(skO,clamp(set*1.4,0,1));u.sunCol.value.copy(skSun);u.glow.value=(sy>-.15?(.25+set*1.1):0)*(.3+.7*clear);u.moonGlow.value=(-sy>-.1?.9:0)*night*clear;
+ SKY.starMat.opacity=clamp((night-.7)*3.3,0,1)*clear*(.85+.15*Math.sin(SKY.t*3));
+ SKY.sunGlow.position.copy(sunMesh.position);SKY.sunGlow.visible=sunMesh.visible;SKY.sunGlow.material.color.copy(skSun);SKY.sunGlow.scale.setScalar(50+set*60);
+ SKY.moonGlow.position.copy(moonMesh.position);SKY.moonGlow.visible=moonMesh.visible&&night>.3;
+ // clouds catch the sunset
+ if(W.cl<.9){cloudMat.color.setRGB(1,1,1).lerp(skO,set*.55);if(night>.6)cloudMat.color.multiplyScalar(.35+(1-night)*.6)}cloudMat.opacity*=1-night*.65;
+ if(SKY.lampMat){const o=clamp((night-.35)*2,0,1);SKY.lampMat.opacity=o;SKY.poolMat.opacity=o*.55;SKY.lampPts.visible=SKY.pools.visible=o>.01}}
+
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
@@ -5302,7 +5346,7 @@ function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<56
 function b10Badges(c,W){c.font='bold 13px sans-serif';const t='✈️ 5 more places: fly from the airport!',w=c.measureText(t).width+14;c.fillStyle='rgba(20,33,61,.85)';c.fillRect(10,W-60,w,22);c.fillStyle='#ffd23f';c.textAlign='left';c.fillText(t,17,W-44)}
 function b10Out(pr){pr.hd=P.house&&HOUSES[P.house.di]&&HOUSES[P.house.di].custom?HB.code:undefined;pr.eat=MP.eat&&Date.now()-MP.eat.id<2500?MP.eat:null}
 function b10In(r,p){const e=p.eat;if(!e||typeof e!=='object'){if(r.eatSeen===undefined)r.eatSeen=0;return}if(e.id===r.eatSeen)return;const first=r.eatSeen===undefined;r.eatSeen=e.id;if(first&&Date.now()-num(e.id)>4000)return;(()=>{if(!r.av||!ITEMS[e.k])return;p={eat:e};const L=label(`😋 ${ITEMS[p.eat.k].e}`,'#ffffff',.9);L.position.y=3.1;r.av.g.add(L);setTimeout(()=>r.av&&r.av.g.remove(L),1800);if(Math.hypot(r.av.g.position.x-P.pos.x,r.av.g.position.z-P.pos.z)<14)noise(.08,.15,1800)})()}
-function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}
+function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}
  for(const a of AREAS){if(a.n==='Paradise Island'){a.tp={x:-40,z:-528};a.icon='🏝️'}else if(a.n==='Blockhaven Airport'){a.tp={x:390,z:-82};a.icon='✈️'}else if(a.n==='Blockhaven Peaks'){a.tp={x:24,z:324};a.icon='⛷️'}}
  if(typeof PLACES!=='undefined'&&PLACES){for(const a of AREAS.slice(-5))if(!PLACES.some(p=>p.n===a.n))PLACES.push({n:a.n,x:a.tp.x,z:a.tp.z})}mapLabelCache=null}
 function b10Tick(dt){{const alt=P.pos.y-Math.max(0,terrainH(P.pos.x,P.pos.z));if(alt>30&&scene.fog){const f=Math.min(650,scene.fog.far+alt*2.2);scene.fog.far=f;scene.fog.near=Math.max(scene.fog.near,f*.45)}}const nt=isNight();if(nt!==B10.nt){B10.nt=nt;for(const m of B10.winMats)m.emissive.setHex(nt?0xc9b27a:0x000000)}
