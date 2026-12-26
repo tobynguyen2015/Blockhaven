@@ -3726,7 +3726,7 @@ function counter(g,x,z,col,lab,fn,ry=0){const k=new THREE.Group();k.position.set
 function hutAt(g,x,y,z,ry,col,roof,title){const h=new THREE.Group();h.position.set(x,y,z);h.rotation.y=ry;g.add(h);BC(h,0,0,-2,6,3.2,.25,M(col));BC(h,-3,0,0,.25,3.2,4,M(col));BC(h,3,0,0,.25,3.2,4,M(col));B(h,0,3.2,0,6.6,.3,4.6,M(roof));const L=label(title,'#ffffff',1.1);L.position.y=4.6;h.add(L);return h}
 function palm(g,x,y,z,R){const p=new THREE.Group();p.position.set(x,y,z);p.rotation.y=R()*TAU;g.add(p);for(let k=0;k<5;k++)B(p,k*.18,k*1.1,0,.35,1.15,.35,M(0x9c6644));for(let k=0;k<6;k++){const l=new THREE.Mesh(BOX,M(0x2d8a34));l.scale.set(.5,.08,2.6);l.position.set(.9+Math.cos(k/6*TAU)*1.1,5.6,Math.sin(k/6*TAU)*1.1);l.rotation.y=-k/6*TAU+Math.PI/2;l.rotation.x=.35;p.add(l)}return p}
 function once10(key,fn){if(P.flags[key]){toast('You already found this one! ✨');return}P.flags[key]=1;fn();save()}
-function walkLoop(list,pts,speed,dt){for(const o of list){if(!o.g.parent||!o.g.parent.visible)continue;o.t=(o.t+dt*speed/o.len)%1;const L=o.len,u=o.t*L;let acc=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(acc+l>=u){const f=(u-acc)/l;o.g.position.x=a[0]+(b[0]-a[0])*f;o.g.position.z=a[1]+(b[1]-a[1])*f;o.g.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);break}acc+=l}}}
+function walkLoop(list,pts,speed,dt){const S=Date.now()/1000;for(const o of list){if(!o.g.parent||!o.g.parent.visible)continue;if(o.t0===undefined)o.t0=o.t;if(o.lag>0)o.lag=Math.max(0,o.lag-dt*.6);o.t=((o.t0+(S-(o.lag||0))*speed/o.len)%1+1)%1;const L=o.len,u=o.t*L;let acc=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(acc+l>=u){const f=(u-acc)/l;o.g.position.x=a[0]+(b[0]-a[0])*f;o.g.position.z=a[1]+(b[1]-a[1])*f;o.g.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);break}acc+=l}}}
 const loopLen=pts=>pts.reduce((s,a,i)=>{const b=pts[(i+1)%pts.length];return s+Math.hypot(b[0]-a[0],b[1]-a[1])},0);
 function fare(a,b){const A=DESTS[a].S,D=DESTS[b].S;return Math.min(70,20+Math.round(Math.hypot(A[0]-D[0],A[2]-D[2])/40))}
 function flyMenu(from,extra=[]){const list=Object.keys(DESTS).filter(k=>k!==from).map(k=>{const d=DESTS[k],f=fare(from,k);return{t:`${d.e} Fly to ${d.n}`,s:`$${f} · ${d.tag}`,f:()=>{if(buy(f,null))startFlight(from,k)}}});choices(`✈️ Departures · ${DESTS[from].n}`,[...list,...extra])}
@@ -4006,7 +4006,7 @@ function cityTraffic(g){const loops=[[[1007,-167],[1373,-167],[1373,-113],[1007,
 function carTick(dt){const t=performance.now();for(const c of B10.cars){if(!c.g.parent||!c.g.parent.visible)continue;const p=c.g.position,fx=Math.sin(c.g.rotation.y),fz=Math.cos(c.g.rotation.y);let block=false;
   const near=q=>{const dx=q.x-p.x,dz=q.z-p.z,ahead=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);return ahead>0&&ahead<6&&side<1.8};
   if(near(P.pos)&&P.pos.y<3)block=true;else{for(const r of MP.remotes.values())if(r.av&&near(r.av.g.position)){block=true;break}if(!block)for(const b of TOWNBOTS)if(b.zone==='city'&&near(b.g.position)){block=true;break}}
-  if(block){if(t-(c.honk||0)>2500&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<20){c.honk=t;tone(392,.18,'square',.07);setTimeout(()=>tone(392,.25,'square',.07),220)}continue}
+  if(block){c.lag=(c.lag||0)+dt;if(t-(c.honk||0)>2500&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<20){c.honk=t;tone(392,.18,'square',.07);setTimeout(()=>tone(392,.25,'square',.07),220)}continue}
   walkLoop([c],c.pts,c.sp,dt);p.y=0}}
 // ---- hooks ----
 function b11Tick(dt){for(const b of TOWNBOTS){if(!b.zone)continue;const g=b.g;
