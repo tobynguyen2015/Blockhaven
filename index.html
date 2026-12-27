@@ -6003,16 +6003,17 @@ function b46Init(){fbInitVis();
 
 /* ======================= 🐶 BATCH 47: PETS RIDE IN THE CAR ======================= */
 function petGround(x,z,refY){try{const g=groundAt(x,z,refY+1.5)[0];return g>-1e8?g:0}catch(e){return 0}}
-function petSeat(g,c,show){const seats=passSeats(c);if(!show||!seats.length||c.D&&(c.D.x||[]).includes('moto')){g.visible=false;return}
- const s=seats[seats.length-1].clone();s.y-=.05;c.g.updateMatrixWorld(true);const w=c.g.localToWorld(s);g.position.copy(w);g.rotation.y=(c.yaw!=null?c.yaw:c.g.rotation.y);g.scale.setScalar(.75);g.visible=true}
-function petCarTick(dt){if(!petObj)return;const g=petObj.g;if(P.inCar&&P.inCar.g){petSeat(g,P.inCar,true)}else if(g.scale.x!==1)g.scale.setScalar(1)}
+function petTaken(driver){const S=new Set();for(const r of MP.remotes.values()){const rd=r.pres&&r.pres.rd;if(rd&&typeof rd==='object'&&rd.p===driver)S.add(Math.max(0,+rd.s|0))}if(P.ride&&P.ride.r&&P.ride.r.peer===driver)S.add(P.ride.s|0);return S}
+function petSeat(g,c,show,driver){const seats=passSeats(c);if(!show||!seats.length||c.D&&(c.D.x||[]).includes('moto')){g.visible=false;return}
+ const T=petTaken(driver);let k=-1;for(let i=seats.length-1;i>=0;i--)if(!T.has(i)){k=i;break}if(k<0){g.visible=false;return}const s=seats[k].clone();s.y-=.05;c.g.updateMatrixWorld(true);const w=c.g.localToWorld(s);g.position.copy(w);g.rotation.y=(c.yaw!=null?c.yaw:c.g.rotation.y);g.scale.setScalar(.75);g.visible=true}
+function petCarTick(dt){if(!petObj)return;const g=petObj.g;if(P.inCar&&P.inCar.g){petSeat(g,P.inCar,true,MP.myPeer)}else if(g.scale.x!==1)g.scale.setScalar(1)}
 function b47Init(){
  {const _rp=remotePet;remotePet=function(r,p,dt){_rp(r,p,dt);const g=r.petG;if(!g||!r.av)return;
   const pc=p.car&&typeof p.car==='object'?p.car:null,driving=pc&&pc.d&&r.car&&r.car.g;
-  if(driving){petSeat(g,r.car,true);return}if(g.scale.x!==1)g.scale.setScalar(1);
+  if(driving){petSeat(g,r.car,true,r.peer);return}if(g.scale.x!==1)g.scale.setScalar(1);
   if(p.rd||p.vh||r.vhG&&r.vhG.visible){g.visible=false;return}
   const q=r.av.g.position;if(Math.hypot(q.x-g.position.x,q.z-g.position.z)>8&&g.position.y>q.y+3)g.position.set(q.x+1,q.y,q.z+1);g.position.y=petGround(g.position.x,g.position.z,q.y)}}
- Object.assign(window.__bh,{petCarTick,setPet:k=>setPet(k),enterCar:c=>enterCar(c),townCars:()=>townCars,exitCar:()=>exitCar(),pet:()=>petObj,car:()=>myCar})}
+ Object.assign(window.__bh,{petSeatsN:()=>P.inCar?passSeats(P.inCar).length:0,petCarTick,setPet:k=>setPet(k),enterCar:c=>enterCar(c),townCars:()=>townCars,exitCar:()=>exitCar(),pet:()=>petObj,car:()=>myCar})}
 
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
