@@ -1554,16 +1554,40 @@ flushInst('crop',BOX,M(0x55a630));
  areaSign(g,'LAKE CAMPGROUND',234.5,230,Math.PI/2,'#2d6a4f','#ffffff');
  EXTRA_HANG.push({road:{x:230,z:200},pts:[{x:245,z:200},{x:262,z:212}]})}
 // ===== Stadium =====
-{const g=area('Blockhaven Stadium',-35,241,35,289,0x2d6a4f);const wc=M(0xadb5bd);
- BC(g,-21.5,0,241,27,8,1,wc);BC(g,21.5,0,241,27,8,1,wc);B(g,0,6,241,16,2,1,wc);BC(g,0,0,289,70,8,1,wc);BC(g,-35,0,265,1,8,48,wc);BC(g,35,0,265,1,8,48,wc);
- pad(g,0,265,68,46,0x40916c,.02);for(const x of[-22,22])pad(g,x,265,.3,40,0xffffff,.03);pad(g,0,265,.3,40,0xffffff,.03);
- for(let r=0;r<6;r++){BC(g,0,0,287.5-r*1.1,60,.55*(6-r),1.1,M(r%2?0x2b8cff:0xe63946))}
- addP(g,'soccergoal',-30,265,1);addP(g,'soccergoal',30,265,3);addP(g,'soccerball',0,262);
- GOALS.push({minX:-32,maxX:-30.3,minZ:263.2,maxZ:266.8,reset:{x:0,z:262},n:'west'},{minX:30.3,maxX:32,minZ:263.2,maxZ:266.8,reset:{x:0,z:262},n:'east'});
- const sb=sign(g,'BLOCKHAVEN STADIUM',0,9,288.4,20,3,'#14213d','#ffd23f');sb.rotation.y=Math.PI;B(g,0,8,289,22,4,.6,M(0x14213d));
- button(g,10,0,238,'Watch the big game ($20)',()=>buy(20,null,()=>{noise(2,.35,1200);toast(mpick(['🏟️ GOOOAL! The crowd goes wild!','🏟️ What a save!','🏟️ Overtime thriller!']),3000)}),0xffd23f);
- areaSign(g,'STADIUM',-10,238,0,'#14213d','#ffd23f');
- EXTRA_HANG.push({road:{x:0,z:230},pts:[{x:0,z:245},{x:-8,z:262}]})}
+{const g=area('Blockhaven Stadium',-47,236,47,300,0x2d6a4f);const wc=M(0xadb5bd),conc=M(0x9aa0a6),navy=M(0x14213d);
+ // running track, pitch with mowing stripes, and the lines
+ pad(g,0,267,72,48,0xc0504d,.012);pad(g,0,267,64,40,0x40916c,.02);for(let i=1;i<8;i+=2)pad(g,-28+i*8,267,8,40,0x4aa077,.022);
+ for(const x of[-34.2,-35.2,34.2,35.2])pad(g,x,267,.12,47,0xffffff,.016);for(const z of[244.1,245.1,288.9,289.9])pad(g,0,z,71,.12,0xffffff,.016);
+ const ln=(x,z,w,d)=>pad(g,x,z,w,d,0xffffff,.03);ln(0,247.1,64,.25);ln(0,286.9,64,.25);ln(-31.9,267,.25,40);ln(31.9,267,.25,40);ln(0,267,.25,40);
+ for(const s of[-1,1]){ln(s*25.5,267,.25,20);ln(s*28.7,257,6.6,.25);ln(s*28.7,277,6.6,.25);ln(s*29.75,267,.25,9);ln(s*30.8,262.6,2.2,.25);ln(s*30.8,271.4,2.2,.25)}
+ {const r=new THREE.Mesh(new THREE.RingGeometry(5.3,5.55,48),M(0xffffff));r.rotation.x=-Math.PI/2;r.position.set(0,.035,267);g.add(r)}
+ // stands on all four sides: concrete steps with rows of seats facing the pitch
+ const seats=[];
+ function stand(ax,sgn,front,c0,c1,rows,gap){for(let r=0;r<rows;r++){const a=front+sgn*(r+.5),hh=.5*(r+1);const segs=gap?[[c0,gap[0]],[gap[1],c1]]:[[c0,c1]];
+  for(const[s0,s1]of segs){const L=s1-s0,m=(s0+s1)/2;if(ax==='z')BC(g,m,0,a,L,hh,1,conc);else BC(g,a,0,m,1,hh,L,conc);
+   for(let p=s0+.55;p<s1-.35;p+=.9){const o=a+sgn*.08,ry=ax==='z'?(sgn>0?0:Math.PI):(sgn>0?Math.PI/2:-Math.PI/2);seats.push(ax==='z'?[p,hh,o,ry,r]:[o,hh,p,ry,r])}}}}
+ stand('z',1,291,-36,36,8);stand('z',-1,243,-36,36,6,[-5,5]);stand('x',-1,-36,243,291,9);stand('x',1,36,243,291,9);
+ {const sg=new THREE.BoxGeometry(.7,.24,.5);sg.translate(0,.12,0);const bg2=new THREE.BoxGeometry(.7,.5,.08);bg2.translate(0,.42,.22);
+  const mk=geo=>{const im=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xffffff}),seats.length);im.frustumCulled=false;im.userData.noSolid=1;g.add(im);return im};
+  const A=mk(sg),Bk=mk(bg2),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),one=new THREE.Vector3(1,1,1),c=new THREE.Color(),pal=[0xe63946,0x2b8cff,0xffd23f];
+  seats.forEach(([x,y,z,ry,r],i)=>{e.set(0,ry,0);q.setFromEuler(e);m4.compose(v.set(x,y,z),q,one);A.setMatrixAt(i,m4);Bk.setMatrixAt(i,m4);const sec=Math.floor((Math.abs(x)+Math.abs(z-267))/9)%2;c.setHex(r>=6?pal[2]:pal[sec]);A.setColorAt(i,c);c.multiplyScalar(.82);Bk.setColorAt(i,c)});
+  A.instanceMatrix.needsUpdate=Bk.instanceMatrix.needsUpdate=true;A.instanceColor.needsUpdate=Bk.instanceColor.needsUpdate=true}
+ // outer walls with the main gate on the south side
+ BC(g,0,0,299.6,93,6.5,1,wc);BC(g,-45.6,0,268,1,6.5,64,wc);BC(g,45.6,0,268,1,6.5,64,wc);BC(g,-25.5,0,236.5,41,5,1,wc);BC(g,25.5,0,236.5,41,5,1,wc);B(g,0,4.2,236.5,10.2,1.4,1,wc);
+ for(const s of[-1,1])BC(g,s*5.2,0,240,.4,3.2,6,wc);
+ // covered main stand roof
+ for(const x of[-32,-16,0,16,32])BC(g,x,0,299,.6,9,.6,navy);B(g,0,9,295,76,.4,10.4,navy);B(g,0,8.6,290.2,76,.8,.3,M(0xffd23f));
+ // floodlight towers
+ for(const[x,z]of[[-41,240],[41,240],[-41,296],[41,296]]){BC(g,x,0,z,.7,20,.7,M(0x6c757d));const hd=new THREE.Group();hd.position.set(x,20,z);hd.rotation.y=Math.atan2(-x,267-z);g.add(hd);B(hd,0,0,0,5,2.6,.5,M(0x343a40));
+  const lm=new THREE.MeshBasicMaterial({color:0xfff6d5});for(let a=0;a<3;a++)for(let b=0;b<2;b++){const L=new THREE.Mesh(BOX,lm);L.scale.set(1.2,.9,.1);L.position.set(-1.6+a*1.6,.5+b*1.2,.3);hd.add(L)}hd.rotation.x=.35}
+ // scoreboard over the gate (faces the pitch) and the name on the outside
+ B(g,0,5.1,236.9,14,4.4,.6,navy);sign(g,'🏟️ HOME  0 - 0  AWAY',0,7.3,237.25,13,3.6,'#14213d','#ffd23f');
+ const sb=sign(g,'BLOCKHAVEN STADIUM',0,6.9,235.9,18,2.4,'#14213d','#ffd23f');sb.rotation.y=Math.PI;
+ addP(g,'soccergoal',-32,267,1);addP(g,'soccergoal',32,267,3);addP(g,'soccerball',0,264);
+ GOALS.push({minX:-34,maxX:-32.3,minZ:265.2,maxZ:268.8,reset:{x:0,z:264},n:'west'},{minX:32.3,maxX:34,minZ:265.2,maxZ:268.8,reset:{x:0,z:264},n:'east'});
+ button(g,12,0,233.6,'Watch the big game ($20)',()=>buy(20,null,()=>{noise(2,.35,1200);toast(mpick(['🏟️ GOOOAL! The crowd goes wild!','🏟️ What a save!','🏟️ Overtime thriller!']),3000)}),0xffd23f);
+ areaSign(g,'STADIUM',-12,233.6,0,'#14213d','#ffd23f');
+ EXTRA_HANG.push({road:{x:0,z:230},pts:[{x:0,z:246},{x:-8,z:262}]})}
 // ===== Mini golf =====
 {const g=area('Mini Golf',-153,237,-97,293,0x52b788);pad(g,-125,265,56,56,0x95d5b2);
  for(let i=0;i<6;i++){const x=-145+(i%3)*20,z=250+Math.floor(i/3)*26;pad(g,x,z,14,8,0x2d6a4f,.025);for(const s of[-1,1]){B(g,x,0,z+s*4,14,.3,.2,M(0x8b5a2b));B(g,x+s*7,0,z,.2,.3,8,M(0x8b5a2b))}const h=new THREE.Mesh(new THREE.CircleGeometry(.25,12),M(0x111111));h.rotation.x=-Math.PI/2;h.position.set(x+5,.03,z);g.add(h);B(g,x+5,0,z,.04,1.2,.04,M(0xffffff));B(g,x+5.2,1,z,.4,.25,.02,M(0xe63946))}
@@ -1573,10 +1597,15 @@ flushInst('crop',BOX,M(0x55a630));
  EXTRA_HANG.push({road:{x:-125,z:230},pts:[{x:-125,z:244}]})}
 // ===== Picnic park =====
 {const g=area('Picnic Park',97,237,153,293,0x95d5b2);pad(g,125,265,56,56,0xa7c957);
- const gz=new THREE.Group();gz.position.set(125,0,265);g.add(gz);B(gz,0,0,0,7,.3,7,M(0xffffff));for(const[x,z]of[[-3.2,-3.2],[3.2,-3.2],[-3.2,3.2],[3.2,3.2]])BC(gz,x,.3,z,.25,2.8,.25,M(0xffffff));const rf=new THREE.Mesh(gK(5.2,1.8,6),M(0x6d597a));rf.position.y=4;gz.add(rf);
- addP(g,'picnictable',125,265);for(const[x,z]of[[105,250],[145,250],[105,280],[145,280]])addP(g,'picnictable',x,z);addP(g,'bbq',110,256);addP(g,'bbq',140,274);addP(g,'gardenfountain',125,245);
- for(const[x,z]of[[100,240],[150,240],[100,290],[150,290],[112,270],[138,258]])addP(g,'smalltree',x,z);addP(g,'swingset',138,288,0);addP(g,'frisbee',118,282);addP(g,'frisbee',132,250);
- EXTRA_HANG.push({road:{x:125,z:230},pts:[{x:125,z:242},{x:118,z:255}]})}
+ // grass terraces for the amphitheater crowd (stage is added with the talent show)
+ for(let r=0;r<5;r++)BC(g,125,0,258+r*3.5+1.75,36,.45*(r+1),3.5,M(r%2?0x7fbf5a:0x74b552));
+ for(let r=0;r<5;r++)B(g,125,0,258+r*3.5+.06,36.05,.45*(r+1)+.02,.12,M(0xb7b09c));
+ // string lights between poles
+ const bulbM=new THREE.MeshBasicMaterial({color:0xffe08a});for(const z of[256,277.5]){for(const x of[105,145])BC(g,x,0,z,.25,5.2,.25,M(0x5c4033));for(let k=0;k<14;k++){const t=k/13,b=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),bulbM);b.position.set(105+40*t,5-Math.sin(t*Math.PI)*.9,z);g.add(b)}}
+ for(const[x,z]of[[103,250],[147,250],[103,286],[147,286]])addP(g,'picnictable',x,z);addP(g,'bbq',101,264);addP(g,'bbq',150,272);addP(g,'gardenfountain',125,285);
+ for(const[x,z]of[[100,240],[150,240],[100,291],[150,291],[100,272],[150,260]])addP(g,'smalltree',x,z);addP(g,'swingset',139,289,0);addP(g,'frisbee',112,284);addP(g,'frisbee',148,281);
+ areaSign(g,'AMPHITHEATER',113,238.5,0,'#14213d','#ffd23f');
+ EXTRA_HANG.push({road:{x:125,z:230},pts:[{x:106,z:239},{x:104,z:256}]})}
 // ===== Forest lookout =====
 {const g=area('Lookout Tower',-275,-20,-255,10,0x2d6a4f);
  for(let i=0;i<30;i++)BC(g,-265,0,-26+i*.8+.4,2.4,.4*(i+1),.8,M(0x8b5a2b));BC(g,-265,0,1,4.4,12,4,M(0x6b4f3a));for(const s of[-1,1])BC(g,-265+s*2.15,12,1,.1,1,4,M(0x6b4f3a));BC(g,-265,12,3,4.4,1,.1,M(0x6b4f3a));
@@ -5116,7 +5145,7 @@ ACH.push(['rtall','🛂 Road Tripper','Collect every Route 7 passport stamp',()=
 /* ======================= 🎤 BATCH 33: TALENT SHOW & CONCERTS ======================= */
 let TS=store.get('bh_ts')||{best:0,wins:0,gold:0,shows:0};
 function tsSave(){store.set('bh_ts',TS)}
-const STG={x:0,z:251,y:1.2};
+const STG={x:125,z:248,y:1.2};
 const BANDS=[['The Block Rockers','🎸',[262,330,392,523]],['DJ Pixel','🎧',[220,277,330,440]],['Luna & the Stars','🌙',[294,370,440,587]],['Cube Pop','🎤',[330,415,494,659]]];
 const CC={on:false,crowd:[],band:[],lights:[],beat:0};
 function ccBand(){return BANDS[day%BANDS.length]}
@@ -5128,24 +5157,24 @@ function b33Init(){const g=new THREE.Group();scene.add(g);const{x,z,y}=STG;
  const cols=[0xff4f79,0x3a86ff,0xffd23f,0x06d6a0,0x8338ec];for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(1.6,9,14,1,true),new THREE.MeshBasicMaterial({color:cols[i],transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide}));l.position.set(x-8+i*4,5,z-2);l.userData.noSolid=1;g.add(l);CC.lights.push(l)}
  // steps up to the stage
  for(let i=0;i<3;i++)BC(g,x+7,0,z+3.5+.3+(2-i)*.6,2,y*(i+1)/4,.6,M(0x343a40));
- // crowd in the bleachers (z 282-287 rows) — they cheer during concerts
- for(let i=0;i<22;i++){const a=buildAvatar(randAv());const r=i%4,row=Math.floor(i/4);a.g.position.set(-24+i*2.2+((i*7)%3)*.3,.55*(6-r),287.5-r*1.1);a.g.rotation.y=Math.PI;a.g.scale.setScalar(.95);scene.add(a.g);a.g.traverse(o=>o.userData.noSolid=1);a.g.visible=false;CC.crowd.push(a)}
+ // crowd on the grass terraces — they cheer during concerts
+ for(let i=0;i<22;i++){const a=buildAvatar(randAv());const r=i%4,row=Math.floor(i/4);a.y0=.45*(r+1);a.g.position.set(STG.x-15+row*6+((i*7)%3)*.6,a.y0,258+r*3.5+1.75);a.g.rotation.y=Math.PI;a.g.scale.setScalar(.95);scene.add(a.g);a.g.traverse(o=>o.userData.noSolid=1);a.g.visible=false;CC.crowd.push(a)}
  // band members on stage
  for(let i=0;i<3;i++){const a=buildAvatar(randAv());a.g.position.set(x-4+i*4,y,z-.5);scene.add(a.g);a.g.traverse(o=>o.userData.noSolid=1);a.g.visible=false;CC.band.push(a)}
  {const k=new THREE.Group();k.position.set(x-11,0,z+6);g.add(k);BC(k,0,0,0,1.6,1.3,1.2,M(0xff4f79));const L=label('🎤 Talent Show sign-up','#ffffff',.8);L.position.y=2.4;k.add(L);setIt(k.children[0],{label:()=>'🎤 Talent Show — perform on stage!',act:openTalent})}
  g.traverse(o=>{if(o.isMesh&&o.material&&o.material.transparent)o.userData.noSolid=1});
  if(window.__bh)Object.assign(window.__bh,{TS,CC,openTalent,tsAct,ccLive,STG})}
 function ccTick(dt){const live=ccLive(),near=Math.hypot(P.pos.x-STG.x,P.pos.z-(STG.z+15))<90;const t=performance.now()/1000;
- if(live!==CC.on){CC.on=live;const b=ccBand();CC.crowd.forEach(a=>a.g.visible=live);CC.band.forEach(a=>a.g.visible=live);if(live&&Math.hypot(P.pos.x,P.pos.z-265)<400)toast(`🎸 LIVE NOW at Blockhaven Stadium: ${b[1]} ${b[0]}! Free concert until 9:30 PM.`,4500);if(!live&&near)confettiAt&&confettiAt(new THREE.Vector3(STG.x,STG.y+3,STG.z),true)}
- if(!CC.warned&&gameMin>=19*60+30&&gameMin<20*60){CC.warned=day;toast(`🎟️ Tonight at 8 PM: ${ccBand()[1]} ${ccBand()[0]} live at Blockhaven Stadium!`,4000)}if(CC.warned&&CC.warned!==day&&gameMin<19*60)CC.warned=0;
+ if(live!==CC.on){CC.on=live;const b=ccBand();CC.crowd.forEach(a=>a.g.visible=live);CC.band.forEach(a=>a.g.visible=live);if(live&&Math.hypot(P.pos.x-STG.x,P.pos.z-STG.z)<400)toast(`🎸 LIVE NOW at the Picnic Park Amphitheater: ${b[1]} ${b[0]}! Free concert until 9:30 PM.`,4500);if(!live&&near)confettiAt&&confettiAt(new THREE.Vector3(STG.x,STG.y+3,STG.z),true)}
+ if(!CC.warned&&gameMin>=19*60+30&&gameMin<20*60){CC.warned=day;toast(`🎟️ Tonight at 8 PM: ${ccBand()[1]} ${ccBand()[0]} live at the Picnic Park Amphitheater!`,4000)}if(CC.warned&&CC.warned!==day&&gameMin<19*60)CC.warned=0;
  CC.lights.forEach((l,i)=>{l.visible=live||!!CC.perf;l.rotation.z=Math.sin(t*1.3+i)*.5;l.rotation.x=Math.cos(t*1.1+i*.7)*.3});
- if(live||CC.perf){CC.crowd.forEach((a,i)=>{try{animAvatar(a,t+i,0,i%3?'clap':'disco')}catch(e){}a.g.position.y=.6*((i%4)+1)+Math.abs(Math.sin(t*4+i))*.15});if(live)CC.band.forEach((a,i)=>{try{animAvatar(a,t+i*.3,0,['robot','disco','floss'][i])}catch(e){}});
+ if(live||CC.perf){CC.crowd.forEach((a,i)=>{try{animAvatar(a,t+i,0,i%3?'clap':'disco')}catch(e){}a.g.position.y=(a.y0||0)+Math.abs(Math.sin(t*4+i))*.15});if(live)CC.band.forEach((a,i)=>{try{animAvatar(a,t+i*.3,0,['robot','disco','floss'][i])}catch(e){}});
   if(live&&near&&!SET.reduce){CC.beat-=dt;if(CC.beat<=0){CC.beat=.3;const n=ccBand()[2],k=Math.floor(t/.3)%8;tone(n[[0,2,1,3,0,2,3,1][k]],.25,'triangle',.05);if(k%2===0)tone(n[0]/2,.18,'sawtooth',.03)}}
   if(live&&near&&Math.hypot(P.pos.x-STG.x,P.pos.z-(STG.z+15))<25&&!CC.seen){CC.seen=day;if(typeof qDone==='function')qDone('concert');P.flags.concerts=(P.flags.concerts||0)+1}}else if(CC.seen&&CC.seen!==day)CC.seen=0}
 // ---------- talent show ----------
-function openTalent(){openPanel('🎤 Blockhaven Talent Show',`<div class="lab">Pick your act! You'll perform on the stadium stage for 3 judges. Win the show for cash — get a perfect score for the 🌟 Golden Buzzer!</div><div class="lab">Shows: ${TS.shows} · Wins: ${TS.wins} · 🌟 Golden Buzzers: ${TS.gold} · Best: ${TS.best}/30</div>
+function openTalent(){openPanel('🎤 Blockhaven Talent Show',`<div class="lab">Pick your act! You'll perform on the Picnic Park Amphitheater stage for 3 judges. Win the show for cash — get a perfect score for the 🌟 Golden Buzzer!</div><div class="lab">Shows: ${TS.shows} · Wins: ${TS.wins} · 🌟 Golden Buzzers: ${TS.gold} · Best: ${TS.best}/30</div>
  <div class="grid"><button class="it" data-a="sing">🎤 Sing<small>Hit the notes in rhythm</small></button><button class="it" data-a="guitar">🎸 Guitar solo<small>Faster rhythm, 4 strings</small></button><button class="it" data-a="dance">💃 Dance<small>Copy the dance moves</small></button><button class="it" data-a="magic">🎩 Magic<small>Follow the ball under the cups</small></button><button class="it" data-a="comedy">😂 Comedy<small>Pick the funniest punchlines</small></button></div>
- <div class="lab">🎸 Free concerts every night 8:00–9:30 PM at the stadium (${ccBand()[1]} ${ccBand()[0]} tonight).</div>`,b=>b.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>tsAct(el.dataset.a)))}
+ <div class="lab">🎸 Free concerts every night 8:00–9:30 PM at the Picnic Park Amphitheater (${ccBand()[1]} ${ccBand()[0]} tonight).</div>`,b=>b.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>tsAct(el.dataset.a)))}
 function tsStage(){leaveVehicles&&leaveVehicles();P.pos.set(STG.x,STG.y+.05,STG.z+1);P.yaw=Math.PI;P.pitch=0;CC.perf=true;CC.crowd.forEach(a=>a.g.visible=true)}
 function tsAct(k){tsStage();({sing:()=>tsRhythm(3,'🎤 Singing',1),guitar:()=>tsRhythm(4,'🎸 Guitar solo',1.35),dance:tsDance,magic:tsMagic,comedy:tsComedy})[k]()}
 function tsRhythm(lanes,name,spd){const notes=[];let t=1.2;for(let i=0;i<16;i++){t+=(.55+Math.random()*.35)/spd;notes.push({t,l:Math.floor(Math.random()*lanes),hit:0})}const end=t+1.2,t0=performance.now();let hits=0,miss=0;const keys=['🔴','🟡','🔵','🟢'];
@@ -5165,7 +5194,7 @@ function tsComedy(){const L=shuf(TSJOKES).slice(0,4);let i=0,score=0;const go=()
 function tsJudge(act,acc){CC.perf=false;CC.crowd.forEach(a=>a.g.visible=ccLive());P.emote='bow';acc=Math.max(0,Math.min(1,acc));const J=[['Judge Sim',0],['DJ Ramona',.5],['Grumpy Gus',-1.2]].map(([n,b])=>[n,Math.max(1,Math.min(10,Math.round(acc*10+b+(Math.random()-.5)*1.5)))]);const tot=J.reduce((a,j)=>a+j[1],0);const gold=acc>=.97;const rivals=[['Melody Mae 🎤',14+Math.random()*12],['Tricky Tom 🎩',12+Math.random()*12],['Breakdance Bo 💃',13+Math.random()*13]];const place=1+rivals.filter(r=>r[1]>tot).length;const pay=gold?600:[0,300,150,75,20][place];
  P.cash+=pay;TS.shows++;if(place===1)TS.wins++;if(gold)TS.gold++;TS.best=Math.max(TS.best,tot);tsSave();save();sfx.coin();if(place===1||gold)confettiAt&&confettiAt(P.pos,true);if(typeof qDone==='function'){qDone('talent');if(gold)qDone('golden')}
  openPanel(gold?'🌟 GOLDEN BUZZER! 🌟':`${act} — ${place===1?'🏆 You WON!':`#${place} place`}`,`<div class="lab">${J.map(j=>`${j[0]}: <b>${j[1]}/10</b>`).join(' · ')}</div><div class="lab" style="font-size:20px">Total ${tot}/30${gold?' — PERFECT!':''}</div><div class="lab">${[...rivals.map(r=>[r[0],r[1]]),['⭐ You',tot]].sort((a,b)=>b[1]-a[1]).map((r,i)=>`${i+1}. ${esc(r[0])} — ${Math.round(r[1])}`).join('<br>')}</div><div class="lab">+$${pay}</div><div class="grid"><button class="it" id="tsA">🎤 Perform again</button></div>`,()=>{$('tsA').onclick=openTalent})}
-QPOOL.push({id:'talent1',t:'Perform in the Talent Show',ev:'talent',n:1,r:100},{id:'concert1',t:'Watch a night concert at the stadium',ev:'concert',n:1,r:80});
+QPOOL.push({id:'talent1',t:'Perform in the Talent Show',ev:'talent',n:1,r:100},{id:'concert1',t:'Watch a night concert at the Picnic Park Amphitheater',ev:'concert',n:1,r:80});
 ACH.push(['golden','🌟 Golden Buzzer','Get a perfect score in the Talent Show',s=>s.golden>=1,1500],['tswin','🏆 Star of the Show','Win the Talent Show',()=>TS.wins>=1,600]);
 
 /* ======================= 👥 BATCH 34: SHARED NPCs (family, fires, criminals, emergencies) ======================= */
