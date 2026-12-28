@@ -5800,8 +5800,8 @@ function fbPassTarget(M,p){const opp=fbPl(M,1-p.t),d=fbDir(M,p.t);let best=null,
   const s=d*(q.x-p.x)*.35+Math.min(open,8)*1.2+Math.min(lane,4)*1.5-dist*.08+(q.hu?3:0)+Math.random()*2;if(s>bs){bs=s;best=q}}return best}
 function fbClaim(M,p){const b=M.ball;if(b.own===p||p.cd>0)return;const dd=Math.hypot(b.x-p.x,b.z-p.z),gk=p.role==='GK'&&fbBox(M,p.t,b.x,b.z);const hs=gk&&b.lk&&b.lk.hu&&b.lk.t!==p.t&&M.lastKind==='shot';if(dd<(gk?(hs?1.1:1.5):p.hu&&p.hu!=='me'?1.45:.85)&&b.y<(gk?2.5:1.1)){const spd=Math.hypot(b.vx,b.vz);
  if(b.own){return}
- if(gk&&spd>6&&b.lk&&b.lk.t!==p.t&&M.lastKind==='shot'){const save=hs?(.36+p.sk*.3-(spd-20)*.025-(Math.abs(b.z-PZC)>2.2?.15:0)-(b.y>1.5?.12:0)-(dd>.7?.1:0)):.42+p.sk*.5-(spd-22)*.02;if(Math.random()<save){if(Math.random()<.55){b.own=p;b.vx=b.vz=b.vy=0;b.lt=p.t;fbEv(M,`🧤 Great save by ${fbName(p)}!`);fbCrowd(.8)}else{b.vx=-b.vx*.35+(Math.random()-.5)*4;b.vz=(Math.random()-.5)*10;b.vy=2;b.lt=p.t;fbEv(M,`🧤 ${fbName(p)} tips it away!`);fbCrowd(.8)}p.cd=.5}else p.cd=.8;return}
- if(spd>15&&Math.random()>p.sk*.8){p.cd=.4;return}
+ if(gk&&!p.hu&&spd>6&&b.lk&&b.lk.t!==p.t&&M.lastKind==='shot'){const save=hs?(.36+p.sk*.3-(spd-20)*.025-(Math.abs(b.z-PZC)>2.2?.15:0)-(b.y>1.5?.12:0)-(dd>.7?.1:0)):.42+p.sk*.5-(spd-22)*.02;if(Math.random()<save){if(Math.random()<.55){b.own=p;b.vx=b.vz=b.vy=0;b.lt=p.t;fbEv(M,`🧤 Great save by ${fbName(p)}!`);fbCrowd(.8)}else{b.vx=-b.vx*.35+(Math.random()-.5)*4;b.vz=(Math.random()-.5)*10;b.vy=2;b.lt=p.t;fbEv(M,`🧤 ${fbName(p)} tips it away!`);fbCrowd(.8)}p.cd=.5}else p.cd=.8;return}
+ if(spd>15&&!p.hu&&Math.random()>p.sk*.8){p.cd=.4;return}
  if(M.offSet&&M.offSet.has(p)){M.offSet=null;b.own=null;b.vx=b.vy=b.vz=0;fbWhistle();fbEv(M,`🚩 OFFSIDE! ${fbName(p)} was beyond the last defender`);const t=1-p.t;fbOut(M,{t:1.4,x:clamp(p.x,-PX+1,PX-1),z:clamp(p.z,PZ0+1,PZ1-1),kind:'fk',team:t},`🚩 Offside — free kick to ${FBT[t?M.a:M.h][1]}`);if(p.hu==='me')toast('🚩 You were offside!',1500);return}
  M.offSet=null;b.own=p;b.lt=p.t;if(M.lastKind==='pass'&&M.passer&&M.passer.t!==p.t)M.passer=null}}
 function fbTackle(M,p){const b=M.ball,o=b.own;if(!o||o.t===p.t||p.cd>0)return;if(Math.hypot(o.x-p.x,o.z-p.z)>1.1)return;p.cd=.35;const md=M.mod[p.t]||{};
@@ -5866,8 +5866,8 @@ function fbJoinSlot(M,p){p.hu=MP.isHost||!MP.on?'me':'me';FBL.me=p;FBL.myGoals=F
 function fbLeavePitch(sentOff){const M=FBL.M;if(M){const p=M.pl.find(q=>q.hu==='me');if(p)p.hu=null}FBL.me=null;fbCtl(false);if(FBL.eq0!==undefined){P.eq=FBL.eq0;FBL.eq0=undefined;try{renderHotbar()}catch(e){}}if(sentOff)P.pos.set(0,0,241)}
 function fbCtl(on){const c=FBL.ctl;c.classList.toggle('t',!!isTouch);c.style.display=on?(isTouch?'block':'flex'):'none';document.body.classList.toggle('fbplay',!!on)}
 function fbMyKick(kind,power){const M=FBL.M,me=FBL.me;if(!M||!me||M.ph==='walk'||M.ph==='ht'||M.ph==='ft')return;const b=M.ball;
- const near=Math.hypot(b.x-P.pos.x,b.z-P.pos.z)<1.6&&b.y<1.6;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
- if(kind==='tackle'){const o=b.own;if(o&&o.t!==me.t&&Math.hypot(o.x-P.pos.x,o.z-P.pos.z)<1.8){const r=Math.random();if(r<.12){fbSend(M,{k:'foul'})}else if(r<.68){fbSend(M,{k:'steal'});toast('💪 Won the ball!',900)}else toast('😬 Missed the tackle',900)}return}
+ const near=Math.hypot(b.x-P.pos.x,b.z-P.pos.z)<(MP.isHost||!MP.on?1.6:2.2)&&b.y<1.6;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
+ if(kind==='tackle'){const o=b.own;if(!o||o===me){if(!o&&Math.hypot(b.x-P.pos.x,b.z-P.pos.z)<2.6&&b.y<1.9){fbSend(M,{k:'grab'});tone(320,.05,'square',.05)}return}if(o.t===me.t)return;if(Math.hypot(o.x-P.pos.x,o.z-P.pos.z)<1.8){const r=Math.random();if(r<.12){fbSend(M,{k:'foul'})}else if(r<.68){fbSend(M,{k:'steal'});toast('💪 Won the ball!',900)}else toast('😬 Missed the tackle',900)}return}
  if(!near&&b.own!==me)return;if(M.dead&&M.dead.tk!==me){return}
  let vx,vz,vy,sp;if(kind==='shoot'){sp=13+17*power;vy=clamp(1+(P.pitch+.1)*14,.3,9);vx=fx*sp;vz=fz*sp}
  else{let best=null,bs=-1e9;for(const q of M.pl){if(q===me||q.t!==me.t||q.off)continue;const dx=q.x-P.pos.x,dz=q.z-P.pos.z,d=Math.hypot(dx,dz);if(d<3||d>38)continue;const cos=(dx*fx+dz*fz)/d;if(cos<.5)continue;const s=cos*10-d*.15;if(s>bs){bs=s;best=q}}
@@ -5876,7 +5876,7 @@ function fbMyKick(kind,power){const M=FBL.M,me=FBL.me;if(!M||!me||M.ph==='walk'|
 function fbSend(M,e){if(MP.isHost||!MP.on){fbApply(M,FBL.me,e)}else{FBL.myEv=(FBL.myEv||0)+1;FBL.lastEv=[FBL.myEv,e.k,+(e.vx||0).toFixed(2),+(e.vy||0).toFixed(2),+(e.vz||0).toFixed(2)];
   if(e.k==='shot'||e.k==='pass'){const b=M.ball;b.own=null;b.vx=e.vx;b.vy=e.vy;b.vz=e.vz;FBL.predT=.6}}}
 function fbApply(M,p,e){if(!p)return;const b=M.ball;if(e.k==='shot'||e.k==='pass'){if(Math.hypot(b.x-p.x,b.z-p.z)>3.2&&b.own!==p)return;if(M.dead&&M.dead.tk!==p)return;if(M.dead){M.dead=null}b.own=null;b.x=p.x+Math.sign(e.vx||1)*0;b.vx=e.vx;b.vy=e.vy;b.vz=e.vz;b.lt=p.t;b.lk=p;M.lastKind=e.k;if(e.k==='pass'){fbFlagOff(M,p);M.passer=p}else{M.offSet=null;M.shooter=p}p.cd=.4;if(fbNear())noise(.06,.25,900)}
- else if(e.k==='steal'){const o=b.own;if(o&&o.t!==p.t){b.own=p;b.lt=p.t;o.cd=.8}}else if(e.k==='foul'){const o=b.own;if(o&&o.t!==p.t)fbFoul(M,p,o)}}
+ else if(e.k==='steal'){const o=b.own;if(o&&o.t!==p.t){b.own=p;b.lt=p.t;o.cd=.8}}else if(e.k==='grab'){if(b.own||M.dead||b.y>2.2)return;if(Math.hypot(b.x-p.x,b.z-p.z)>(p.hu==='me'?2.8:3.4))return;const sx=b.x,sz=b.z;p.cd=0;b.x=p.x;b.z=p.z;b.y=Math.min(b.y,.5);fbClaim(M,p);if(b.own!==p&&!M.dead){b.x=sx;b.z=sz}}else if(e.k==='foul'){const o=b.own;if(o&&o.t!==p.t)fbFoul(M,p,o)}}
 function fbEnd(M){M.wasH2=1;const t=fbMine()?fbTeamSide(M,BPL.team):-1;const rec={k:M.k,h:M.sc[0],a:M.sc[1],sc:M.gl.map(g=>[g[0]?M.a:M.h,g[3]?-1:g[1]]),me:FBL.myGoals||0};BPL.res[M.day]=rec;
  for(const k of Object.keys(BPL.res))if(+k<day-40)delete BPL.res[k];
  if(t>=0&&FBL.played&&!BPL.paid[M.day]){BPL.paid[M.day]=1;const my=M.sc[t],op=M.sc[1-t],win=my>op,draw=my===op;const pay=60+(FBL.myGoals||0)*40+(FBL.myAst||0)*20+(win?100:draw?40:0);P.cash+=pay;BPL.apps++;BPL.goals+=FBL.myGoals||0;BPL.assists+=FBL.myAst||0;
