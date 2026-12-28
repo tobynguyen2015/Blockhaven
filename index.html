@@ -5770,7 +5770,7 @@ function fbStep(M,dt){M.t+=dt;const b=M.ball;
  if(M.dead){M.dead.t-=dt;for(const p of M.pl)if(!p.off&&!p.hu)fbMoveTo(p,fbShape(M,p).x,fbShape(M,p).z,dt,.75);const D=M.dead,tk=D.tk;if(tk&&!tk.hu)fbMoveTo(tk,D.x-fbDir(M,tk.t)*.6,D.z,dt,1.2);b.x=D.x;b.z=D.z;b.y=.22;b.vx=b.vy=b.vz=0;if(D.t<=0&&(!tk||Math.hypot(tk.x-D.x,tk.z-D.z)<1.6||tk.hu||D.t<-3)){M.dead=null;fbRestart(M,D)}return}
  // players
  for(const p of M.pl){if(p.off)continue;p.cd-=dt;p.sta=clamp(p.sta-dt*(Math.hypot(p.vx,p.vz)>5?.0032:.0012)*(p.t===M.boost?.7:1),.25,1);if(p.emoT>0)p.emoT-=dt;
-  if(p.hu){const hp=fbHumPos(p);if(hp){p.vx=(hp.x-p.x)/Math.max(dt,.001);p.vz=(hp.z-p.z)/Math.max(dt,.001);p.x=hp.x;p.z=hp.z;if(p.hu==='me')p.fy=P.yaw+Math.PI;else if(Math.hypot(p.vx,p.vz)>.5)p.fy=Math.atan2(p.vx,p.vz)}if(!M.ball.own)fbClaim(M,p);continue}
+  if(p.hu){const hp=fbHumPos(p);if(hp){p.vx=(hp.x-p.x)/Math.max(dt,.001);p.vz=(hp.z-p.z)/Math.max(dt,.001);p.x=hp.x;p.z=hp.z;if(p.hu==='me')p.fy=P.yaw+Math.PI;else{const rr=MP.remotes.get(p.hu);if(rr&&rr.pres&&isFinite(+rr.pres.yaw))p.fy=+rr.pres.yaw+Math.PI;else if(Math.hypot(p.vx,p.vz)>.5)p.fy=Math.atan2(p.vx,p.vz)}}if(!M.ball.own)fbClaim(M,p);continue}
   fbAI(M,p,dt)}
  // ball
  fbBall(M,dt)}
@@ -5954,7 +5954,8 @@ function fbRender(M,dt){const show=!!M&&M.ph!=='done'&&Math.hypot(P.pos.x,P.pos.
   const vis=show&&!p.off&&!p.hu;a.g.visible=vis;if(!vis)return;let x=p.x,z=p.z,fy=p.fy;
   a.g.position.set(x,0,z);a.g.rotation.y+=((fy-a.g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*10);const sp=Math.hypot(p.vx,p.vz);try{animAvatar(a,t+i*.37,M.ph==='walk'?2:sp,p.emoT>0?p.emo:(M.ph==='ht'||M.ph==='ft')&&sp<.3?null:null)}catch(e){}});
  const b=M.ball;if(M.remote&&b.tx!=null){if(FBL.predT>0){FBL.predT-=dt;b.vy-=9.8*dt;b.x+=b.vx*dt;b.y=Math.max(.22,b.y+b.vy*dt);b.z+=b.vz*dt}else{const k=Math.min(1,dt*10);b.x+=(b.tx-b.x)*k;b.y+=(b.ty-b.y)*k;b.z+=(b.tz-b.z)*k}}
- FBL.ball.position.set(b.x,b.y,b.z);FBL.ball.rotation.x+=b.vz*dt*3;FBL.ball.rotation.z-=b.vx*dt*3;
+ {let bx=b.x,by=b.y,bz=b.z;const o=b.own;if(o&&!o.off&&M.ph!=='walk'){if(o.hu==='me'){bx=P.pos.x-Math.sin(P.yaw)*.6;bz=P.pos.z-Math.cos(P.yaw)*.6;by=.22}else if(o.hu){const rr=MP.remotes.get(o.hu);if(rr&&rr.av){const q=rr.av.g.position,yw=rr.pres&&isFinite(+rr.pres.yaw)?+rr.pres.yaw:null;if(yw!=null){bx=q.x-Math.sin(yw)*.6;bz=q.z-Math.cos(yw)*.6}else{bx=q.x+Math.sin(rr.av.g.rotation.y)*.6;bz=q.z+Math.cos(rr.av.g.rotation.y)*.6}by=.22}}else if(M.remote){const av=FBL.avs[M.pl.indexOf(o)];if(av&&av.g.visible){bx=av.g.position.x+Math.sin(av.g.rotation.y)*.55;bz=av.g.position.z+Math.cos(av.g.rotation.y)*.55;by=.22}}}
+  const D=FBL.bDisp||(FBL.bDisp={x:bx,y:by,z:bz});const jump=Math.hypot(bx-D.x,bz-D.z)>4;const k=jump?1:Math.min(1,dt*(o?25:14));D.x+=(bx-D.x)*k;D.y+=(by-D.y)*k;D.z+=(bz-D.z)*k;FBL.ball.position.set(D.x,D.y,D.z)}FBL.ball.rotation.x+=b.vz*dt*3;FBL.ball.rotation.z-=b.vx*dt*3;
  const r=FBL.ref.g,rx=clamp(b.x*.85,-PX+2,PX-2),rz=b.z<PZC?b.z+9:b.z-9;r.position.x+=(rx-r.position.x)*Math.min(1,dt*1.5);r.position.z+=(clamp(rz,PZ0+1,PZ1-1)-r.position.z)*Math.min(1,dt*1.5);r.lookAt(b.x,0,b.z);try{animAvatar(FBL.ref,t,M.ph==='h1'||M.ph==='h2'?3:0,null)}catch(e){}
  FBL.fanU.t.value=t;if(FBL.fans){const ti=[M.h,M.a];if(FBL.fanCol!==M.h*8+M.a){FBL.fanCol=M.h*8+M.a;const c=new THREE.Color();FBL.fans.pts.forEach(([p,q,rr],i)=>{c.set(FBT[ti[p.z>267?0:(rr<.6?0:1)]][rr<.8?2:3]);FBL.fans.B.setColorAt(i,c)});FBL.fans.B.instanceColor.needsUpdate=true}}}
 // ---------- tickets, league office, joining a team ----------
