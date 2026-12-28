@@ -5864,7 +5864,7 @@ function fbHTPanel(){const M=FBL.M;if(!M||M.ph!=='ht')return;const t=fbTeamSide(
 function fbJoinSlot(M,p){p.hu=MP.isHost||!MP.on?'me':'me';FBL.me=p;FBL.myGoals=FBL.myGoals||0;FBL.myAst=FBL.myAst||0;try{leaveVehicles&&leaveVehicles()}catch(e){}FBL.eq0=P.eq;P.eq=null;try{renderHotbar()}catch(e){}
  if(M.ph==='walk'||M.dead&&M.dead.kind==='ko'||M.ph==='ht'){fbPlace(M,p,true);P.pos.set(p.x,0,p.z);P.yaw=fbDir(M,p.t)>0?-Math.PI/2:Math.PI/2}else{P.pos.set(clamp(P.pos.x,-PX,PX),0,clamp(P.pos.z,PZ0,PZ1))}fbCtl(true)}
 function fbLeavePitch(sentOff){const M=FBL.M;if(M){const p=M.pl.find(q=>q.hu==='me');if(p)p.hu=null}FBL.me=null;fbCtl(false);if(FBL.eq0!==undefined){P.eq=FBL.eq0;FBL.eq0=undefined;try{renderHotbar()}catch(e){}}if(sentOff)P.pos.set(0,0,241)}
-function fbCtl(on){const c=FBL.ctl;c.style.display=on?'flex':'none'}
+function fbCtl(on){const c=FBL.ctl;c.classList.toggle('t',!!isTouch);c.style.display=on?(isTouch?'block':'flex'):'none';document.body.classList.toggle('fbplay',!!on)}
 function fbMyKick(kind,power){const M=FBL.M,me=FBL.me;if(!M||!me||M.ph==='walk'||M.ph==='ht'||M.ph==='ft')return;const b=M.ball;
  const near=Math.hypot(b.x-P.pos.x,b.z-P.pos.z)<1.6&&b.y<1.6;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
  if(kind==='tackle'){const o=b.own;if(o&&o.t!==me.t&&Math.hypot(o.x-P.pos.x,o.z-P.pos.z)<1.8){const r=Math.random();if(r<.12){fbSend(M,{k:'foul'})}else if(r<.68){fbSend(M,{k:'steal'});toast('💪 Won the ball!',900)}else toast('😬 Missed the tackle',900)}return}
@@ -5917,9 +5917,16 @@ function fbInitVis(){
  #fbHud .bug{display:flex;align-items:center;background:#14213d;color:#fff;border-radius:10px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.35)}#fbHud .bug span{padding:5px 9px}#fbHud .tm{min-width:46px;text-align:center}#fbHud .scr{background:#fff;color:#14213d;font-size:17px}#fbHud .clk{background:#ffd23f;color:#14213d}
  #fbHud .tick{background:rgba(20,33,61,.85);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;max-width:86vw;text-align:center}
  #fbCtl{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));z-index:61;display:none;flex-direction:column;gap:8px}#fbCtl button{width:74px;height:58px;border-radius:16px;border:2px solid rgba(255,255,255,.6);background:rgba(20,33,61,.8);color:#fff;font:700 13px Fredoka,system-ui,sans-serif;touch-action:none}#fbCtl .pw{height:6px;border-radius:3px;background:#ffd23f;width:0}
- #fbCtl .hint{font:600 11px Fredoka,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000;text-align:center}`;document.head.appendChild(css);
+ #fbCtl .hint{font:600 11px Fredoka,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000;text-align:center}
+ #fbCtl.t{right:0;bottom:0;width:0;height:0;display:block}#fbCtl.t button{position:fixed;border-radius:50%;padding:0;font-size:12px;line-height:1.1}
+ #fbCtl.t #fbShoot{right:calc(100px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:76px;height:76px;background:rgba(230,57,70,.88)}
+ #fbCtl.t #fbPass{right:calc(104px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom));width:64px;height:64px;background:rgba(6,214,160,.88);color:#14213d}
+ #fbCtl.t #fbTack{right:calc(184px + env(safe-area-inset-right));bottom:calc(38px + env(safe-area-inset-bottom));width:64px;height:64px}
+ #fbCtl.t #fbQuit{right:calc(186px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom));width:58px;height:40px;border-radius:12px;font-size:10px}
+ #fbCtl.t .pw{position:fixed;right:calc(101px + env(safe-area-inset-right));bottom:calc(114px + env(safe-area-inset-bottom));height:5px}
+ body.fbplay #useB,body.fbplay #atkB{display:none!important}`;document.head.appendChild(css);
  const h=document.createElement('div');h.id='fbHud';h.innerHTML='<div class="bug"><span class="tm" id="fbH"></span><span class="scr" id="fbS"></span><span class="tm" id="fbA"></span><span class="clk" id="fbC"></span></div><div class="tick" id="fbT" style="display:none"></div>';document.body.appendChild(h);FBL.hud=h;
- const c=document.createElement('div');c.id='fbCtl';c.innerHTML=`<div class="pw" id="fbPw"></div><button id="fbShoot">🥅 SHOOT<br><small>hold</small></button><button id="fbPass">➡️ PASS</button><button id="fbTack">🦶 TACKLE</button>${isTouch?'':'<div class="hint">F shoot (hold) · Q pass · R tackle</div>'}<button id="fbQuit" style="height:36px;font-size:11px">🚪 Leave pitch</button>`;document.body.appendChild(c);FBL.ctl=c;
+ const c=document.createElement('div');c.id='fbCtl';c.innerHTML=`<div class="pw" id="fbPw"></div><button id="fbShoot">🥅<br>SHOOT</button><button id="fbPass">➡️<br>PASS</button><button id="fbTack">🦶<br>TACKLE</button>${isTouch?'':'<div class="hint">F shoot (hold) · Q pass · R tackle</div>'}<button id="fbQuit" style="height:36px;font-size:11px">🚪 Leave</button>`;document.body.appendChild(c);FBL.ctl=c;
  const sh=$('fbShoot');const down=e=>{e.preventDefault();FBL.kick.down=true;FBL.kick.hold=0};const up=e=>{e&&e.preventDefault();if(!FBL.kick.down)return;FBL.kick.down=false;fbMyKick('shoot',Math.min(1,FBL.kick.hold));FBL.kick.hold=0};
  sh.addEventListener('pointerdown',down);sh.addEventListener('pointerup',up);sh.addEventListener('pointerleave',up);$('fbPass').addEventListener('pointerdown',e=>{e.preventDefault();fbMyKick('pass')});$('fbTack').addEventListener('pointerdown',e=>{e.preventDefault();fbMyKick('tackle')});
  $('fbQuit').onclick=()=>{fbLeavePitch(false);toast('🚪 You left the pitch — the AI takes your spot.',2000)};
@@ -5981,7 +5988,7 @@ function fbTick(dt){const host=MP.isHost||!MP.on,ko=fbKick(day);
  // non-host player joining: wait for the host to give us a slot
  if(FBL.joinPending&&M){const mine=M.pl.find(p=>p.hu==='me');if(mine){FBL.joinPending=false;fbJoinSlot(M,mine);FBL.played=true;toast('🏃 You\'re on the pitch!',2000)}}
  // your kick power, staying on the pitch
- if(FBL.me){if(FBL.kick.down){FBL.kick.hold+=dt;$('fbPw').style.width=Math.min(100,FBL.kick.hold*100)+'%'}else $('fbPw').style.width='0';
+ if(FBL.me){if(FBL.kick.down){FBL.kick.hold+=dt;$('fbPw').style.width=Math.round(Math.min(1,FBL.kick.hold)*74)+'px'}else $('fbPw').style.width='0';
   if(!M||M.ph==='done'){fbLeavePitch(false)}else if(Math.abs(P.pos.x)>PX+6||P.pos.z<PZ0-6||P.pos.z>PZ1+6||P.inCar){fbLeavePitch(false);toast('🚪 You left the pitch.',1800)}
   else if(M.ph==='walk'||M.dead&&M.dead.kind==='ko'&&M.dead.t>0){const p=FBL.me;if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)>1.5&&M.ph==='walk'){P.pos.set(p.x,0,p.z)}}}
  // tickets: no ticket, no entry while a match is on
