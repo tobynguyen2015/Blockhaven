@@ -5798,7 +5798,7 @@ function fbAI(M,p,dt){const b=M.ball,d=fbDir(M,p.t),md=M.mod[p.t]||{};
 function fbIncoming(M,t){const b=M.ball,gx=-fbDir(M,t)*PX;if(b.own||Math.abs(b.vx)<4||Math.sign(b.vx)!==Math.sign(gx))return null;const tt=(gx-b.x)/b.vx;if(tt<0||tt>2)return null;const z=b.z+b.vz*tt;return Math.abs(z-PZC)<5?z:null}
 function fbPassTarget(M,p){const opp=fbPl(M,1-p.t),d=fbDir(M,p.t);let best=null,bs=-1e9;for(const q of fbPl(M,p.t)){if(q===p||q.role==='GK')continue;const dist=Math.hypot(q.x-p.x,q.z-p.z);if(dist<5||dist>34)continue;let open=99;for(const o of opp)open=Math.min(open,Math.hypot(o.x-q.x,o.z-q.z));let lane=99;for(const o of opp){const t=clamp(((o.x-p.x)*(q.x-p.x)+(o.z-p.z)*(q.z-p.z))/(dist*dist),0,1);lane=Math.min(lane,Math.hypot(p.x+(q.x-p.x)*t-o.x,p.z+(q.z-p.z)*t-o.z))}
   const s=d*(q.x-p.x)*.35+Math.min(open,8)*1.2+Math.min(lane,4)*1.5-dist*.08+(q.hu?3:0)+Math.random()*2;if(s>bs){bs=s;best=q}}return best}
-function fbClaim(M,p){const b=M.ball;if(b.own===p||p.cd>0)return;const dd=Math.hypot(b.x-p.x,b.z-p.z),gk=p.role==='GK'&&fbBox(M,p.t,b.x,b.z);if(dd<(gk?1.5:.85)&&b.y<(gk?2.5:1.1)){const spd=Math.hypot(b.vx,b.vz);
+function fbClaim(M,p){const b=M.ball;if(b.own===p||p.cd>0)return;const dd=Math.hypot(b.x-p.x,b.z-p.z),gk=p.role==='GK'&&fbBox(M,p.t,b.x,b.z);if(dd<(gk?1.5:p.hu&&p.hu!=='me'?1.45:.85)&&b.y<(gk?2.5:1.1)){const spd=Math.hypot(b.vx,b.vz);
  if(b.own){return}
  if(gk&&spd>6&&b.lk&&b.lk.t!==p.t&&M.lastKind==='shot'){const save=.42+p.sk*.5-(spd-22)*.02;if(Math.random()<save){if(Math.random()<.55){b.own=p;b.vx=b.vz=b.vy=0;b.lt=p.t;fbEv(M,`🧤 Great save by ${fbName(p)}!`);fbCrowd(.8)}else{b.vx=-b.vx*.35+(Math.random()-.5)*4;b.vz=(Math.random()-.5)*10;b.vy=2;b.lt=p.t;fbEv(M,`🧤 ${fbName(p)} tips it away!`);fbCrowd(.8)}p.cd=.5}else p.cd=.8;return}
  if(spd>15&&Math.random()>p.sk*.8){p.cd=.4;return}
@@ -5890,7 +5890,7 @@ function fbPack(M){const r=v=>Math.round(v*10);const pl=[];for(const p of M.pl)p
  return{d:M.day,k:M.k,ph:M.ph,mn:Math.round(M.min*10),sc:M.sc,st:M.st,b:[r(M.ball.x),r(M.ball.y),r(M.ball.z)],o:M.ball.own?M.pl.indexOf(M.ball.own):-1,pl,ev:M.ev.slice(-3),sub:M.subs,w2:M.wasH2?1:0,tk:M.talk}}
 function fbUnpack(S){let M=FBL.M;if(!M||M.day!==S.d||M.k!==S.k){M=fbNewMatch(S.d);M.k=S.k;const f=fbFixtures(S.d)[S.k];M.h=f[0];M.a=f[1];M.remote=true;FBL.M=M;FBL.dirtyAv=true}
  M.remote=true;M.ph=S.ph;M.min=S.mn/10;M.sc=S.sc;M.st=S.st;M.subs=S.sub||M.subs;M.wasH2=S.w2;
- const B=M.ball;B.tx=S.b[0]/10;B.ty=S.b[1]/10;B.tz=S.b[2]/10;B.ownI=S.o;
+ const B=M.ball;B.tx=S.b[0]/10;B.ty=S.b[1]/10;B.tz=S.b[2]/10;B.ownI=S.o;B.own=S.o>=0?M.pl[S.o]:null;
  for(let i=0;i<M.pl.length;i++){const p=M.pl[i],o=i*6;if(S.pl[o+3]!==p.sq){p.sq=S.pl[o+3];FBL.dirtyAv=true}p.tx=S.pl[o]/10;p.tz=S.pl[o+1]/10;p.off=!!S.pl[o+2];const hu=S.pl[o+4];p.hu=hu?(hu===MP.myPeer?'me':hu):null;p.emo=S.pl[o+5]||null;p.emoT=p.emo?1:0}
  if(!FBL.me){const mine=M.pl.find(p=>p.hu==='me');if(mine&&FBL.joinPending)FBL.me=mine}
  for(const e of S.ev||[])if(e[0]>FBL.evSeen){FBL.evSeen=e[0];fbShowEv(e[1],/GOAL|HALF|FULL|PENALTY/.test(e[1]))}
