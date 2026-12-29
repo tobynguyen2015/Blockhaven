@@ -1756,7 +1756,7 @@ $('chatX').onclick=()=>$('chatBox').classList.add('hide');
 function sendChat(t){t=String(t).trim().slice(0,80);if(!t)return;tut.chatted=true;log(P.name,t,'#ffd23f');MP.myMsg={t,id:Date.now()};if(pBub)pAv.g.remove(pBub);pBub=bubble(t);pBub.position.y=3.4;pAv.g.add(pBub);pBubT=5;botsHear(t)}
 $('chatBox').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value.trim();$('chatIn').value='';$('chatBox').classList.add('hide');$('chatIn').blur();sendChat(t)});
 $('chatPh').onclick=()=>{$('chatBox').classList.add('hide');$('chatIn').blur();openPhrases()};
-function openMenu(){choices('Menu',[{t:'🏡 Home',s:'Teleport to your house',f:goHome},{t:'🚗 Cars',s:'Spawn a car',f:openCars},{t:'👕 Avatar',s:'Clothes, hair & faces',f:toggleEditor},{t:'🎒 Items',s:'Your inventory (I)',f:openItems},{t:'💃 Emotes',s:'Dance, wave & more',f:openEmotes},{t:'🏠 Houses',s:'Pick or change your house',f:openHouses},...(P.house&&HOUSES[P.house.di]&&HOUSES[P.house.di].custom?[{t:'🏗️ House Builder',s:'Design your own walls, windows, stairs & floors',f:openBuilder}]:[]),{t:'🪑 Build',s:'Place furniture & props',f:toggleBuild},{t:'🗺️ Map',s:'Big map & fast travel',f:openMap},{t:'💬 Chat',s:'Talk to players & pedestrians',f:openChat},{t:'🎥 Camera',s:'Views, photo mode & drone',f:()=>openCamMenu()},{t:'⚽ Soccer League',s:'Table, tickets, live scores & your team',f:()=>fbOffice()},{t:'📱 Phone',s:B45.unread?`${B45.unread} unread message${B45.unread>1?'s':''}`:'Messages, roles, games, races, pets & more',f:openPhone},{t:'⚙️ Settings',s:'Graphics, controls, sound & more',f:openSettings},{t:'🎭 Roles',s:`You're a ${ROLES[P.role].n}`,f:openRoles},{t:'🏠 My house',s:'Lock, keys, roommates & guestbook',f:openMyHouse},...(P.jailT>0?[{t:'⛏️ Dig out of jail',s:'Escape early (you\'ll be wanted)',f:()=>jailDig()}]:[]),{t:'🎤 Talent & Concerts',s:ccLive()?`🎸 LIVE NOW: ${ccBand()[0]}!`:'Talent show · concerts nightly 8 PM',f:()=>openTalent()},{t:'🛣️ Road Trip',s:'Route 7 through the countryside to the city',f:()=>openRoadTrip()},{t:'🚢 Trains & Boats',s:`Marina, fishing, boat race & conductor`,f:()=>openTB()},{t:'🐾 Pet World',s:P.pet?`${PET_E[P.pet]} Level ${pwLv()} · 🎀 ${PW.rib}`:'Agility, pet shows & salon',f:()=>openPetWorld()},{t:'🏍️ Moto & Skate',s:`Motorcycles & skate jams · best ${SK.best}`,f:()=>openMoto()},{t:'🏥 Hospital',s:`${HO.beds.filter(b=>!b.empty).length} patients waiting${HO.calls.length?' · 🚑 emergency!':''}`,f:()=>openHospital()},{t:'🏅 Sports',s:`Fitness ${SPT.fit}/100 · 🏆 ${SPT.tr.length} trophies`,f:()=>openSports()},{t:'🚒 Fire Dept',s:FD.fires.length?`🔥 ${FD.fires.length} active fire${FD.fires.length>1?'s':''}!`:'Fire duty, fire truck & role',f:()=>openFireHQ()},{t:'🚔 Police',s:PC.patrol?`On patrol · ${PC.crooks.length} active call${PC.crooks.length===1?'':'s'}`:'Patrol calls, wanted list & stats',f:()=>openPoliceHQ()},{t:'🌦️ Weather',s:(()=>`${wxE()} ${wxName()} · ${SEASON()} · 6-period forecast`)(),f:()=>openWeather()},{t:'👪 Family',s:(()=>FAM.m.length?`${FAM.m.length} member${FAM.m.length>1?'s':''} · the ${FAM.sur}`:'Partner, kids, grandparents & player families')(),f:()=>openFamily()},{t:'📜 Quests',s:(()=>{const c=qClaimable();return c?`🎁 ${c} reward${c>1?'s':''} to claim!`:'Daily quests & achievements'})(),f:()=>openQuests()},{t:'🎉 Events',s:'Seasons, holidays & hidden treats',f:openEvents},{t:'💼 Jobs',s:'Your levels, pay & workplaces',f:openJobs},{t:'🏪 Businesses',s:(()=>{const own=Object.keys(P.biz||{}).filter(i=>BIZ[i]);return own.length?`${own.length} owned · $${own.reduce((a,i)=>a+bizReady(+i),0)} ready`:'Buy shops that earn money'})(),f:openBiz},{t:'👗 Outfits',s:'Save & swap looks',f:openOutfits},{t:'🏠 Visitor log',s:VLOG.length?`${VLOG.length} entr${VLOG.length>1?'ies':'y'}${vUnseen?` · ${vUnseen} new`:''}`:'Who came by your house',f:openVisitors},{t:'🎓 Take the tour',s:'1-minute walkthrough',f:tutStart},{t:'💬 Chat phrases',s:'250 things pedestrians understand',f:openPhrases},{t:'👥 Players',s:'Cash, bank & health',f:openPlayers},{t:'💾 Save now',f:()=>{save();toast('Saved!')}},{t:'🔗 Copy room code',s:ROOM,f:()=>{try{navigator.clipboard.writeText(ROOM).then(()=>toast('Room code copied!'),()=>toast('Room code: '+ROOM))}catch(e){toast('Room code: '+ROOM)}}},{t:'🐾 Release pet',f:()=>{setPet(null);save()}},{t:'🚪 Leave room',f:()=>{save();location.reload()}},{t:'❓ How to play',f:help}])}
+function openMenu(){choices('Menu',[{t:'🏡 Home',s:'Teleport to your house',f:goHome},{t:'🚗 Cars',s:'Spawn a car',f:openCars},{t:'👕 Avatar',s:'Clothes, hair & faces',f:toggleEditor},{t:'🎒 Items',s:'Your inventory (I)',f:openItems},{t:'💃 Emotes',s:'Dance, wave & more',f:openEmotes},{t:'🏈 Football League',s:'BFL standings, playoffs, tickets & join a team',f:()=>afOffice()},{t:'🏠 Houses',s:'Pick or change your house',f:openHouses},...(P.house&&HOUSES[P.house.di]&&HOUSES[P.house.di].custom?[{t:'🏗️ House Builder',s:'Design your own walls, windows, stairs & floors',f:openBuilder}]:[]),{t:'🪑 Build',s:'Place furniture & props',f:toggleBuild},{t:'🗺️ Map',s:'Big map & fast travel',f:openMap},{t:'💬 Chat',s:'Talk to players & pedestrians',f:openChat},{t:'🎥 Camera',s:'Views, photo mode & drone',f:()=>openCamMenu()},{t:'⚽ Soccer League',s:'Table, tickets, live scores & your team',f:()=>fbOffice()},{t:'📱 Phone',s:B45.unread?`${B45.unread} unread message${B45.unread>1?'s':''}`:'Messages, roles, games, races, pets & more',f:openPhone},{t:'⚙️ Settings',s:'Graphics, controls, sound & more',f:openSettings},{t:'🎭 Roles',s:`You're a ${ROLES[P.role].n}`,f:openRoles},{t:'🏠 My house',s:'Lock, keys, roommates & guestbook',f:openMyHouse},...(P.jailT>0?[{t:'⛏️ Dig out of jail',s:'Escape early (you\'ll be wanted)',f:()=>jailDig()}]:[]),{t:'🎤 Talent & Concerts',s:ccLive()?`🎸 LIVE NOW: ${ccBand()[0]}!`:'Talent show · concerts nightly 8 PM',f:()=>openTalent()},{t:'🛣️ Road Trip',s:'Route 7 through the countryside to the city',f:()=>openRoadTrip()},{t:'🚢 Trains & Boats',s:`Marina, fishing, boat race & conductor`,f:()=>openTB()},{t:'🐾 Pet World',s:P.pet?`${PET_E[P.pet]} Level ${pwLv()} · 🎀 ${PW.rib}`:'Agility, pet shows & salon',f:()=>openPetWorld()},{t:'🏍️ Moto & Skate',s:`Motorcycles & skate jams · best ${SK.best}`,f:()=>openMoto()},{t:'🏥 Hospital',s:`${HO.beds.filter(b=>!b.empty).length} patients waiting${HO.calls.length?' · 🚑 emergency!':''}`,f:()=>openHospital()},{t:'🏅 Sports',s:`Fitness ${SPT.fit}/100 · 🏆 ${SPT.tr.length} trophies`,f:()=>openSports()},{t:'🚒 Fire Dept',s:FD.fires.length?`🔥 ${FD.fires.length} active fire${FD.fires.length>1?'s':''}!`:'Fire duty, fire truck & role',f:()=>openFireHQ()},{t:'🚔 Police',s:PC.patrol?`On patrol · ${PC.crooks.length} active call${PC.crooks.length===1?'':'s'}`:'Patrol calls, wanted list & stats',f:()=>openPoliceHQ()},{t:'🌦️ Weather',s:(()=>`${wxE()} ${wxName()} · ${SEASON()} · 6-period forecast`)(),f:()=>openWeather()},{t:'👪 Family',s:(()=>FAM.m.length?`${FAM.m.length} member${FAM.m.length>1?'s':''} · the ${FAM.sur}`:'Partner, kids, grandparents & player families')(),f:()=>openFamily()},{t:'📜 Quests',s:(()=>{const c=qClaimable();return c?`🎁 ${c} reward${c>1?'s':''} to claim!`:'Daily quests & achievements'})(),f:()=>openQuests()},{t:'🎉 Events',s:'Seasons, holidays & hidden treats',f:openEvents},{t:'💼 Jobs',s:'Your levels, pay & workplaces',f:openJobs},{t:'🏪 Businesses',s:(()=>{const own=Object.keys(P.biz||{}).filter(i=>BIZ[i]);return own.length?`${own.length} owned · $${own.reduce((a,i)=>a+bizReady(+i),0)} ready`:'Buy shops that earn money'})(),f:openBiz},{t:'👗 Outfits',s:'Save & swap looks',f:openOutfits},{t:'🏠 Visitor log',s:VLOG.length?`${VLOG.length} entr${VLOG.length>1?'ies':'y'}${vUnseen?` · ${vUnseen} new`:''}`:'Who came by your house',f:openVisitors},{t:'🎓 Take the tour',s:'1-minute walkthrough',f:tutStart},{t:'💬 Chat phrases',s:'250 things pedestrians understand',f:openPhrases},{t:'👥 Players',s:'Cash, bank & health',f:openPlayers},{t:'💾 Save now',f:()=>{save();toast('Saved!')}},{t:'🔗 Copy room code',s:ROOM,f:()=>{try{navigator.clipboard.writeText(ROOM).then(()=>toast('Room code copied!'),()=>toast('Room code: '+ROOM))}catch(e){toast('Room code: '+ROOM)}}},{t:'🐾 Release pet',f:()=>{setPet(null);save()}},{t:'🚪 Leave room',f:()=>{save();location.reload()}},{t:'❓ How to play',f:help}])}
 function help(){openPanel('How to play',`<div style="font-size:15px;line-height:1.55">
 <p>🏠 <b>Houses</b> — spawn one of 20 homes on a free plot. Inside: door, bed (sleep skips to morning), cabinets, fridge, TV, lamp and your own safe.</p>
 <p>💰 <b>Money</b> — you get a $250 paycheck every morning at 8:00. Work shifts at restaurants and shops, find cash in cabinets, win arcade tickets.</p>
@@ -6032,6 +6032,622 @@ function b47Init(){
   const q=r.av.g.position;if(Math.hypot(q.x-g.position.x,q.z-g.position.z)>8&&g.position.y>q.y+3)g.position.set(q.x+1,q.y,q.z+1);g.position.y=petGround(g.position.x,g.position.z,q.y)}}
  Object.assign(window.__bh,{petSeatsN:()=>P.inCar?passSeats(P.inCar).length:0,petCarTick,setPet:k=>setPet(k),enterCar:c=>enterCar(c),townCars:()=>townCars,exitCar:()=>exitCar(),pet:()=>petObj,car:()=>myCar})}
 
+/* ======================= 🏈 BATCH 48: BLOCKHAVEN FOOTBALL LEAGUE (BFL) ======================= */
+// ---------- BFL state ----------
+const AF={G:null,me:null,mySlot:null,hostTeam:null,avs:[],dirtyAv:true,evSeen:0,ticker:'',tickT:0,fanU:{t:{value:0},j:{value:.03}},throwK:{down:false,hold:0},res:{}};
+let BFL=(()=>{const d={team:-1,pos:'WR',num:11,tk:0,res:{},apps:0,tds:0,fgs:0,tkl:0,ints:0,yds:0,rings:[],champs:{},paid:{}};try{const s=store.get('bh_bfl');if(s&&typeof s==='object')return Object.assign(d,s,{res:Object.assign({},s.res||{}),paid:Object.assign({},s.paid||{})})}catch(e){}return d})();
+function afSave(){try{const k=Object.keys(BFL.res);if(k.length>400){const s0=afSeason(day)-1;for(const x of k)if(+x.split(':')[0]<s0)delete BFL.res[x]}store.set('bh_bfl',BFL)}catch(e){}}
+// ---------- teams: 2 conferences x 4 divisions x 4 teams ----------
+const AFT=[// name, abbr, color1, color2, emoji
+['Peaks Grizzlies','PKG','#2d6a4f','#ffd23f','🐻'],['Route 7 Truckers','R7T','#ff8c42','#1d1d1d','🚚'],['Countryside Bulls','CSB','#8b5a2b','#ffffff','🐂'],['Frostfield Wolves','FFW','#a8dadc','#1d3557','🐺'],
+['Paradise Sharks','PAR','#06d6a0','#14213d','🦈'],['Harbor Pirates','HBP','#1d1d1d','#e63946','🏴‍☠️'],['Coral Reef Barracudas','CRB','#ef476f','#ffd23f','🐟'],['Sunset Flamingos','SNF','#ff7eb6','#ffffff','🦩'],
+['Blockhaven Knights','BHK','#e63946','#ffffff','⚔️'],['Old Town Owls','OTO','#5c4033','#ffd23f','🦉'],['Lakeside Loons','LSL','#3a86ff','#ffffff','🪶'],['Maple Hill Moose','MHM','#9d0208','#e9c46a','🫎'],
+['Desert Scorpions','DSC','#e9c46a','#8b5a2b','🦂'],['Canyon Rattlers','CNR','#bc6c25','#283618','🐍'],['Mesa Mustangs','MMU','#3d405b','#f2cc8f','🐎'],['Dune Raiders','DRD','#6c757d','#ffd23f','🏜️'],
+['Skyline Titans','SKT','#4cc9f0','#14213d','🏙️'],['Metro Express','MTX','#8338ec','#ffffff','🚇'],['Tower Falcons','TWF','#495057','#ffd23f','🦅'],['Neon Vipers','NEV','#7af0ff','#ff006e','⚡'],
+['Airport Jets','APJ','#1d3557','#ffffff','✈️'],['Bayou Gators','BYG','#2a9d8f','#f4a261','🐊'],['Riverbend Rams','RBR','#003049','#fcbf49','🐏'],['Ember Dragons','EMD','#d62828','#fcbf49','🐉'],
+['Pixel Knights','PXK','#5a189a','#06d6a0','👾'],['Arcade Aces','ACA','#ff006e','#fb5607','🎮'],['Robot Rebels','RRB','#adb5bd','#e63946','🤖'],['Rocket Comets','RCM','#3a0ca3','#f72585','☄️'],
+['Space Astronauts','SPA','#14213d','#e5e5e5','🚀'],['Galaxy Stars','GXS','#240046','#ffd60a','⭐'],['Lunar Lynx','LUL','#6c757d','#caf0f8','🐱'],['Mars Rovers','MRV','#c1121f','#fdf0d5','🔴']];
+const AFCONF=['BFC','SFC'],AFCONFN=['Blockhaven Football Conference','Skyline Football Conference'],AFDIV=['North','South','East','West'];
+const afConf=t=>t>>4,afDv=t=>(t>>2)&3,afDivOf=(c,d)=>[0,1,2,3].map(p=>c*16+d*4+p);
+const AFR=AFT.map((t,i)=>{const R=mulberry32(hashStr('bfl-rate-'+i));return{o:64+Math.floor(R()*26),d:64+Math.floor(R()*26),k:.72+R()*.22}});
+const AFOFF=['QB','RB','WR','WR','WR','TE','OL','OL','OL','OL','OL'],AFDEF=['S','LB','CB','CB','S','LB','DL','DL','DL','DL','LB'];
+const AFFN=['Jalen','Tre','Marcus','Cole','Deshawn','Brock','Malik','Tyler','Jaxon','Isaiah','Caleb','Darius','Zion','Bo','Nate','Kobe','Ty','Ezekiel','Hunter','Andre','Rashad','Dante','Colt','Keenan','Jamal','Wyatt','Luis','Kai','Mason','Derek','Omar','Trey','Victor','Reggie','Sam','Austin'];
+const AFLN=['Johnson','Brooks','Carter','Hayes','Mitchell','Robinson','Price','Walker','Bennett','Fields','Coleman','Bryant','Harris','Ward','Jenkins','Flowers','King','Moss','Reed','Banks','Stone','Mack','Diggs','Hill','Allen','Young','Lewis','Gordon','Wright','Barnes','Cruz','Nolan','Ford','Pierce','Lamb','Rice'];
+function afRoster(t){const R=mulberry32(hashStr('bfl-roster-'+t)),used=new Set(),nm=()=>{let n;do{n=AFFN[Math.floor(R()*AFFN.length)]+' '+AFLN[Math.floor(R()*AFLN.length)]}while(used.has(n));used.add(n);return n};
+ const num=(r,i)=>({QB:[1,19],RB:[20,39],WR:[10,19],TE:[80,89],OL:[60,79],DL:[90,99],LB:[40,59],CB:[20,39],S:[20,49],K:[1,9],P:[1,9]}[r]);
+ const mk=(r,i)=>{const[a,b]=num(r);return{n:nm(),r,num:a+Math.floor(R()*(b-a+1)),sk:clamp(.6+R()*.35,.5,.97),sp:({WR:8.6,CB:8.5,RB:8.4,S:8.2,LB:7.6,TE:7.4,QB:7.2,DL:6.8,OL:6.3,K:6,P:6})[r]+R()*.6,seed:hashStr('bfl-p-'+t+'-'+r+'-'+i)}};
+ return{off:AFOFF.map(mk),def:AFDEF.map((r,i)=>mk(r,i+20)),k:mk('K',40),p:mk('P',41)}}
+const AFRO=AFT.map((_,t)=>afRoster(t));
+// ---------- season calendar: 18 regular weeks, then Wild Card, Divisional, Conference, Super Bowl ----------
+const AFWK=22,afSeason=d=>Math.floor((d-1)/AFWK)+1,afWeek=d=>(d-1)%AFWK,afWkName=w=>w<18?`Week ${w+1}`:['Wild Card Round','Divisional Round','Conference Championships','🏆 SUPER BOWL'][w-18];
+function afPlace(s,t){const R=mulberry32(hashStr('bfl-place-'+s+'-'+afConf(t)+'-'+afDv(t)));const o=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(R()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o.indexOf(t&3)}
+function afGames(s){const G=[],add=(h,a)=>G.push([h,a]);
+ for(let c=0;c<2;c++)for(let d=0;d<4;d++){const T=afDivOf(c,d);for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){add(T[i],T[j]);add(T[j],T[i])}}
+ const intra=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]][s%3];
+ for(let c=0;c<2;c++)for(const[d1,d2]of intra){const A=afDivOf(c,d1),B=afDivOf(c,d2);for(let i=0;i<4;i++)for(let j=0;j<4;j++){if((i+j)%2)add(A[i],B[j]);else add(B[j],A[i])}}
+ const sh=s%4;for(let d=0;d<4;d++){const A=afDivOf(0,d),B=afDivOf(1,(d+sh)%4);for(let i=0;i<4;i++)for(let j=0;j<4;j++){if((i+j+s)%2)add(A[i],B[j]);else add(B[j],A[i])}}
+ for(let c=0;c<2;c++)for(let d=0;d<4;d++){const partner=intra.find(p=>p.includes(d)).find(x=>x!==d);for(let od=d+1;od<4;od++){if(od===partner)continue;for(let pl=0;pl<4;pl++){const a=afDivOf(c,d).find(t=>afPlace(s,t)===pl),b=afDivOf(c,od).find(t=>afPlace(s,t)===pl);if((pl+d+od+s)%2)add(a,b);else add(b,a)}}}
+ const sh2=(sh+2)%4;for(let d=0;d<4;d++)for(let pl=0;pl<4;pl++){const a=afDivOf(0,d).find(t=>afPlace(s,t)===pl),b=afDivOf(1,(d+sh2)%4).find(t=>afPlace(s,t)===pl);if((pl+d+s)%2)add(a,b);else add(b,a)}
+ return G}
+const AFSCH=new Map();
+function afSchedule(s){if(AFSCH.has(s))return AFSCH.get(s);const G=afGames(s);let out=null;
+ for(let att=0;att<600&&!out;att++){const R=mulberry32(hashStr('bfl-wk-'+s+'-'+att)),teams=[...Array(32).keys()];for(let i=31;i>0;i--){const j=Math.floor(R()*(i+1));[teams[i],teams[j]]=[teams[j],teams[i]]}
+  const bye={};teams.forEach((t,i)=>bye[t]=4+Math.floor(i/4));let left=G.map((g,i)=>i);const W=[];let ok=true;
+  for(let w=0;w<18&&ok;w++){const busy=new Set(teams.filter(t=>bye[t]===w)),need=32-busy.size;let best=null;
+   for(let tr=0;tr<60&&!best;tr++){const used=new Set(busy),pick=[],cnt={};for(const i of left){const[h,a]=G[i];cnt[h]=(cnt[h]||0)+1;cnt[a]=(cnt[a]||0)+1}
+    const order=left.slice().sort((x,y)=>Math.max(cnt[G[y][0]],cnt[G[y][1]])-Math.max(cnt[G[x][0]],cnt[G[x][1]])||R()-.5);
+    for(const i of order){const[h,a]=G[i];if(used.has(h)||used.has(a))continue;used.add(h);used.add(a);pick.push(i)}if(pick.length*2===need)best=pick}
+   if(!best){ok=false;break}W.push(best.map(i=>G[i]));const P_=new Set(best);left=left.filter(i=>!P_.has(i))}
+  if(ok&&!left.length)out={W,bye}}
+ AFSCH.set(s,out);return out}
+// ---------- simulated games ----------
+function afSimGame(key,h,a,playoff){const R=mulberry32(hashStr('bfl-sim-'+key+':'+h+':'+a)),H=AFR[h],A=AFR[a];
+ const team=(o,dd,home)=>{let pts=0,td=0,fg=0;const drives=10+Math.floor(R()*3);const pTD=clamp(.2+(o-dd)*.006+(home?.02:0),.08,.38),pFG=.15;for(let i=0;i<drives;i++){const r=R();if(r<pTD){td++;pts+=R()<.94?7:6}else if(r<pTD+pFG){fg++;pts+=3}}if(R()<.04)pts+=2;return{pts,td,fg}};
+ const x=team(H.o,A.d,1),y=team(A.o,H.d,0);let hs=x.pts,as=y.pts,ot=false;
+ if(hs===as){ot=true;const r=R();const hw=.5+(H.o+H.d-A.o-A.d)*.004;if(playoff||r<.92){if(R()<hw)hs+=R()<.6?3:6;else as+=R()<.6?3:6}}
+ return{hs,as,ot,htd:x.td,atd:y.td}}
+function afScorers(key,t,td){const R=mulberry32(hashStr('bfl-scr-'+key+':'+t)),L=[];for(let i=0;i<td;i++){const r=R();L.push(r<.36?1:r<.58?2:r<.75?3:r<.86?4:r<.94?5:0)}return L}// offense slot (0 QB,1 RB,2-4 WR,5 TE)
+function afBox(key,t,res){const R=mulberry32(hashStr('bfl-box-'+key+':'+t));return{py:Math.round(150+R()*160+res*4),ry:Math.round(60+R()*90)}}
+// game keys: regular season `s:w:h:a`, playoffs `s:w:h:a`
+const afKey=(s,w,h,a)=>s+':'+w+':'+h+':'+a;
+function afRes(s,w,h,a,po){const k=afKey(s,w,h,a),L=BFL.res[k];if(L)return L;const r=afSimGame(k,h,a,po);return{hs:r.hs,as:r.as,ot:r.ot,sim:1,htd:r.htd,atd:r.atd}}
+// ---------- standings & tiebreakers ----------
+function afDone(s,w){const d=(s-1)*AFWK+w+1;if(d<day)return true;if(d>day)return false;const L=afLiveGame(d);return gameMin>=22*60||!!(L&&BFL.res[afKey(s,w,L[0],L[1])])}
+function afStand(s,upto){const T=AFT.map((_,i)=>({i,W:0,L:0,T:0,PF:0,PA:0,dW:0,dL:0,dT:0,cW:0,cL:0,cT:0,h2h:{}}));const S=afSchedule(s);if(!S)return T;
+ const last=upto!=null?upto:17;for(let w=0;w<=last&&w<18;w++){if(!afDone(s,w))continue;for(const[h,a]of S.W[w]){const r=afRes(s,w,h,a,false),H=T[h],A=T[a];H.PF+=r.hs;H.PA+=r.as;A.PF+=r.as;A.PA+=r.hs;const div=afConf(h)===afConf(a)&&afDv(h)===afDv(a),cf=afConf(h)===afConf(a);
+  const rec=(X,res,opp)=>{X[res]++;if(div)X['d'+res]++;if(cf)X['c'+res]++;X.h2h[opp]=(X.h2h[opp]||0)+(res==='W'?1:res==='L'?-1:0)};if(r.hs>r.as){rec(H,'W',a);rec(A,'L',h)}else if(r.hs<r.as){rec(H,'L',a);rec(A,'W',h)}else{rec(H,'T',a);rec(A,'T',h)}}}
+ return T}
+const afPct=x=>{const g=x.W+x.L+x.T;return g?(x.W+.5*x.T)/g:0},afDPct=x=>{const g=x.dW+x.dL+x.dT;return g?(x.dW+.5*x.dT)/g:0},afCPct=x=>{const g=x.cW+x.cL+x.cT;return g?(x.cW+.5*x.cT)/g:0};
+function afSort(L){return L.slice().sort((a,b)=>afPct(b)-afPct(a)||(b.h2h[a.i]||0)-(a.h2h[b.i]||0)||(afConf(a.i)===afConf(b.i)&&afDv(a.i)===afDv(b.i)?afDPct(b)-afDPct(a):0)||afCPct(b)-afCPct(a)||(b.PF-b.PA)-(a.PF-a.PA)||b.PF-a.PF||a.i-b.i)}
+function afSeeds(s){const T=afStand(s,17),out=[];for(let c=0;c<2;c++){const winners=[0,1,2,3].map(d=>afSort(afDivOf(c,d).map(t=>T[t]))[0]);const W=afSort(winners);const rest=afSort(T.filter(x=>afConf(x.i)===c&&!winners.includes(x))).slice(0,3);out.push([...W,...rest].map(x=>x.i))}return out}
+// ---------- playoffs ----------
+function afPlayoffGames(s,w){// returns [[home,away],...] for playoff week w (18..21), using earlier playoff results
+ if(w<18)return[];const seeds=afSeeds(s),seedOf=t=>{for(let c=0;c<2;c++){const k=seeds[c].indexOf(t);if(k>=0)return k}return 99};
+ const winner=(ww,h,a)=>{const r=afRes(s,ww,h,a,true);return r.hs>r.as?h:a};
+ const wc=c=>[[seeds[c][1],seeds[c][6]],[seeds[c][2],seeds[c][5]],[seeds[c][3],seeds[c][4]]];
+ if(w===18)return[...wc(0),...wc(1)];
+ const alive=c=>{const v=[seeds[c][0],...wc(c).map(([h,a])=>winner(18,h,a))];return v.sort((a,b)=>seedOf(a)-seedOf(b))};
+ const div=c=>{const v=alive(c);return[[v[0],v[3]],[v[1],v[2]]]};
+ if(w===19)return[...div(0),...div(1)];
+ const conf=c=>{const v=div(c).map(([h,a])=>winner(19,h,a)).sort((a,b)=>seedOf(a)-seedOf(b));return[v[0],v[1]]};
+ if(w===20)return[conf(0),conf(1)];
+ const champs=[0,1].map(c=>{const[h,a]=conf(c);return winner(20,h,a)});
+ const sbHome=(s%2)?champs[0]:champs[1];return[[sbHome,sbHome===champs[0]?champs[1]:champs[0]]]}
+function afWeekGames(d){const s=afSeason(d),w=afWeek(d);if(w<18){const S=afSchedule(s);return S?S.W[w]:[]}return afPlayoffGames(s,w)}
+function afLiveGame(d){const G=afWeekGames(d);if(!G.length)return null;const tm=AF.hostTeam!=null?AF.hostTeam:BFL.team;if(tm>=0){const g=G.find(x=>x[0]===tm||x[1]===tm);if(g)return g}
+ let best=G[0],bs=-1;for(const g of G){const sc=AFR[g[0]].o+AFR[g[0]].d+AFR[g[1]].o+AFR[g[1]].d-Math.abs(AFR[g[0]].o-AFR[g[1]].o)+(mulberry32(hashStr('bfl-feat-'+d+':'+g))()*20);if(sc>bs){bs=sc;best=g}}return best}
+function afKickoff(d){const R=mulberry32(hashStr('bfl-ko-'+d));return 8*60+Math.floor(R()*9)*15}
+// ---------- Skyline Stadium (east edge of Skyline City) ----------
+const AFX0=1470,AFZ0=10,AFY=.9,AFGL=45,AFEL=54,AFSW=24;// yard = 0.9 m; goal lines at x0±45, end lines ±54, sidelines z0±24
+function afBuildStadium(){const g=area('Skyline Stadium',1388,-42,1552,62,0x2d6a4f);AREAS[AREAS.length-1].tp={x:1384,z:10};AREAS[AREAS.length-1].icon='🏈';mapR('#2d6a4f',1388,-42,164,104);ZR.push({x0:1376,x1:1552,z0:-44,z1:64});
+ // road from the city's middle avenue
+ pad(g,1390,10,28,12,0x3b3f45,.03);mapR('#3b3f45',1376,4,28,12);for(let x=1380;x<=1400;x+=8)pad(g,x,10,3,.4,0xffffff,.04);
+ const wc=M(0xadb5bd),conc=M(0x8d939a),navy=M(0x14213d);
+ // turf, sidelines, end zones, yard lines and numbers
+ pad(g,AFX0,AFZ0,116,56,0x3a7d44,.012);pad(g,AFX0,AFZ0,108,48,0x40916c,.02);for(let i=0;i<10;i++)if(i%2)pad(g,AFX0-AFGL+i*9+4.5,AFZ0,9,48,0x4aa077,.022);
+ const ln=(x,z,w,d,c=0xffffff)=>pad(g,x,z,w,d,c,.03);ln(AFX0,AFZ0-AFSW,108.4,.3);ln(AFX0,AFZ0+AFSW,108.4,.3);ln(AFX0-AFEL,AFZ0,.3,48);ln(AFX0+AFEL,AFZ0,.3,48);
+ for(let y=0;y<=100;y+=5){const x=AFX0-AFGL+y*AFY;ln(x,AFZ0,y%10?.15:.25,48)}for(let y=1;y<100;y++){if(y%5===0)continue;const x=AFX0-AFGL+y*AFY;for(const z of[-23.4,-2.8,2.8,23.4])ln(x,AFZ0+z,.1,.6)}
+ AF.ez=[];for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.PlaneGeometry(9,48),new THREE.MeshLambertMaterial({color:0x1d3557}));e.rotation.x=-Math.PI/2;e.position.set(AFX0+s*(AFGL+4.5),.025,AFZ0);g.add(e);AF.ez.push(e)}
+ const numTex=t=>{const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.font='bold 52px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,64,34);return new THREE.CanvasTexture(c)};
+ for(let y=10;y<100;y+=10){const n=y<=50?y:100-y,x=AFX0-AFGL+y*AFY;for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.6),new THREE.MeshBasicMaterial({map:numTex(String(n)),transparent:true}));m.rotation.x=-Math.PI/2;m.rotation.z=s>0?Math.PI:0;m.position.set(x,.04,AFZ0+s*16);m.userData.noSolid=1;g.add(m)}}
+ {const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.fillStyle='#14213d';x.beginPath();x.arc(128,128,120,0,TAU);x.fill();x.fillStyle='#ffd23f';x.font='bold 92px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('BFL',128,120);x.font='bold 30px Fredoka, sans-serif';x.fillText('🏈',128,196);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));m.rotation.x=-Math.PI/2;m.position.set(AFX0,.035,AFZ0);m.userData.noSolid=1;g.add(m)}
+ // goalposts (slingshot style) at the back of each end zone
+ const yel=M(0xffd23f);for(const s of[-1,1]){const x=AFX0+s*AFEL+s*.3;B(g,x+s*1.2,0,AFZ0,.35,3,.35,yel);B(g,x+s*.6,2.85,AFZ0,1.5,.3,.3,yel);B(g,x,3.05,AFZ0,.25,.25,5.64,yel);for(const z of[-2.82,2.82])B(g,x,3.05,AFZ0+z,.2,9,.2,yel)}
+ // stands: concrete steps with seats facing the field
+ const seats=[];function stand(ax,sgn,front,c0,c1,rows,gap){for(let r=0;r<rows;r++){const a=front+sgn*(r+.5),hh=.5*(r+1),segs=gap?[[c0,gap[0]],[gap[1],c1]]:[[c0,c1]];
+  for(const[s0,s1]of segs){const L=s1-s0,m=(s0+s1)/2;if(ax==='z')BC(g,m,0,a,L,hh,1,conc);else BC(g,a,0,m,1,hh,L,conc);
+   for(let p=s0+.55;p<s1-.35;p+=.9){const o=a+sgn*.08,ry=ax==='z'?(sgn>0?0:Math.PI):(sgn>0?Math.PI/2:-Math.PI/2);seats.push(ax==='z'?[p,hh,o,ry,r]:[o,hh,p,ry,r])}}}}
+ stand('z',-1,AFZ0-28,AFX0-60,AFX0+60,14,[AFX0-4,AFX0+4]);stand('z',1,AFZ0+28,AFX0-60,AFX0+60,14);stand('x',-1,AFX0-60,AFZ0-28,AFZ0+28,10,[AFZ0-4,AFZ0+4]);stand('x',1,AFX0+60,AFZ0-28,AFZ0+28,10);
+ {const sg=new THREE.BoxGeometry(.7,.24,.5);sg.translate(0,.12,0);const bg2=new THREE.BoxGeometry(.7,.5,.08);bg2.translate(0,.42,.22);
+  const mk=geo=>{const im=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xffffff}),seats.length);im.frustumCulled=false;im.userData.noSolid=1;im.userData.afSeats=1;g.add(im);return im};
+  const A=mk(sg),Bk=mk(bg2),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),one=new THREE.Vector3(1,1,1),c=new THREE.Color();
+  seats.forEach(([x,y,z,ry,r],i)=>{e.set(0,ry,0);q.setFromEuler(e);m4.compose(v.set(x,y,z),q,one);A.setMatrixAt(i,m4);Bk.setMatrixAt(i,m4);c.setHex(r>=11?0xffd23f:(Math.floor((Math.abs(x-AFX0)+Math.abs(z-AFZ0))/10)%2?0x14213d:0x4cc9f0));A.setColorAt(i,c);c.multiplyScalar(.8);Bk.setColorAt(i,c)});
+  A.instanceMatrix.needsUpdate=Bk.instanceMatrix.needsUpdate=true;A.instanceColor.needsUpdate=Bk.instanceColor.needsUpdate=true;AF.seatM=A}
+ // outer walls, gate tunnel on the city side, upper rims
+ BC(g,AFX0,0,AFZ0-42.6,148,8.5,1,wc);BC(g,AFX0,0,AFZ0+42.6,148,8.5,1,wc);BC(g,AFX0+70.6,0,AFZ0,1,8.5,86,wc);BC(g,AFX0-70.6,0,AFZ0-24,1,8.5,38,wc);BC(g,AFX0-70.6,0,AFZ0+24,1,8.5,38,wc);B(g,AFX0-70.6,5.6,AFZ0,1,2.9,10.4,wc);
+ for(const s of[-1,1])BC(g,AFX0-65,0,AFZ0+s*5.2,10,4,.4,wc);B(g,AFX0-65,4,AFZ0,10,.4,10.8,navy);
+ // light towers
+ for(const[x,z]of[[-66,-38],[66,-38],[-66,38],[66,38]]){BC(g,AFX0+x,0,AFZ0+z,.9,26,.9,M(0x6c757d));const hd=new THREE.Group();hd.position.set(AFX0+x,26,AFZ0+z);hd.rotation.y=Math.atan2(-x,-z);g.add(hd);B(hd,0,0,0,7,3.2,.6,M(0x343a40));
+  const lm=new THREE.MeshBasicMaterial({color:0xfff6d5});for(let a=0;a<4;a++)for(let b=0;b<2;b++){const L=new THREE.Mesh(BOX,lm);L.scale.set(1.3,1,.1);L.position.set(-2.4+a*1.6,.6+b*1.3,.35);hd.add(L)}hd.rotation.x=.4}
+ // jumbotrons above each end
+ AF.jumbo=[];for(const s of[-1,1]){const x=AFX0+s*66;BC(g,x,0,AFZ0,1.2,12,1.2,navy);B(g,x,12,AFZ0,1,8.2,22.4,navy);const sc=new THREE.Mesh(new THREE.PlaneGeometry(21.4,7.4),new THREE.MeshBasicMaterial({color:0xffffff}));sc.position.set(x-s*.55,16.1,AFZ0);sc.rotation.y=s>0?-Math.PI/2:Math.PI/2;g.add(sc);AF.jumbo.push(sc)}
+ const sb=sign(g,'🏈 SKYLINE STADIUM · HOME OF THE BFL',AFX0-71.2,10,AFZ0,24,2.6,'#14213d','#ffd23f');sb.rotation.y=-Math.PI/2;
+ // team benches on the near sideline
+ for(const s of[-1,1]){B(g,AFX0+s*18,0,AFZ0+26.2,16,.5,.8,M(0x495057));B(g,AFX0+s*18,0,AFZ0+26.9,16,1.1,.15,M(0x495057))}
+ button(g,AFX0-72.5,0,AFZ0+7,'🎟️ Tickets & 🏈 BFL office',()=>{try{afOffice()}catch(e){console.warn(e)}},0xffd23f);
+ areaSign(g,'SKYLINE STADIUM',AFX0-72.5,AFZ0-7,Math.PI/2,'#14213d','#ffd23f');
+ AF.grp=g;return g}
+// ---------- live game engine (runs on the host; everyone else watches the host's game) ----------
+const AFCL_LIVE=6,AFCL_RUN=20;// game-seconds per real second while the ball is live / between plays with the clock running
+function afDirHome(q){return q>4?1:[1,-1,-1,1][q-1]}
+function afDir(G,t){const d=afDirHome(G.q);return t===0?d:-d}
+function afX(G,t,yl){return AFX0+afDir(G,t)*(yl-50)*AFY}
+function afYL(G,t,x){return 50+(x-AFX0)/AFY*afDir(G,t)}
+function afTeamIdx(G,t){return t?G.a:G.h}
+function afRole(G,p){return p.t===G.pos?AFOFF[p.slot]:AFDEF[p.slot]}
+function afPName(G,p){if(p.hu)return p.hu==='me'?P.name:((MP.remotes.get(p.hu)||{}).name||'Player');const R=AFRO[afTeamIdx(G,p.t)];if(p.kick)return R.k.n;return(p.t===G.pos?R.off:R.def)[p.slot].n}
+function afPInfo(G,p){const R=AFRO[afTeamIdx(G,p.t)];return p.kick?R.k:(p.t===G.pos?R.off:R.def)[p.slot]}
+function afNewGame(d){const s=afSeason(d),w=afWeek(d),g=afLiveGame(d);if(!g)return null;
+ const G={day:d,s,w,po:w>=18,h:g[0],a:g[1],ph:'walk',q:1,clk:900,sc:[0,0],to:[3,3],pos:0,yl:25,down:1,togo:10,sz:AFZ0,st:'walk',t:0,
+  pl:[],kk:[],ball:{x:AFX0,y:1,z:AFZ0,vx:0,vy:0,vz:0,hold:-1,fly:false},ev:[],evN:0,gl:[],stats:{},run:false,ot:null,firstRecv:0,play:null,flag:null,lastScoreT:-1,seq:0};
+ for(let t=0;t<2;t++)for(let i=0;i<11;i++)G.pl.push({t,slot:i,x:AFX0+(t?8:-8)+(Math.random()-.5)*4,z:AFZ0+26.5,vx:0,vz:0,fy:0,hu:null,cd:0,eng:-1,engT:0,shed:0,emo:null,emoT:0});
+ for(let t=0;t<2;t++)G.kk.push({t,slot:11,kick:true,x:AFX0+(t?14:-14),z:AFZ0+26.5,vx:0,vz:0,fy:0,hu:null,cd:0,eng:-1,engT:0,shed:0,on:false});
+ // coin toss
+ const R=mulberry32(hashStr('bfl-coin-'+d));G.firstRecv=R()<.5?0:1;return G}
+function afEv(G,txt,big){G.evN++;G.ev.push([G.evN,txt]);if(G.ev.length>6)G.ev.shift();afShowEv(txt,big)}
+function afAll(G){return G.pl.concat(G.kk.filter(k=>k.on))}
+function afOn(G,t){return G.pl.filter(p=>p.t===t)}
+function afPlayer(G,idx){return idx>=0?(idx<22?G.pl[idx]:G.kk[idx-22]):null}
+function afIdx(G,p){return p.kick?22+p.t:G.pl.indexOf(p)}
+function afCarrier(G){return G.ball.hold>=0?afPlayer(G,G.ball.hold):null}
+function afMove(p,tx,tz,dt,spd){const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz),sp=d<.2?0:Math.min(spd,d*4);const vx=d>0?dx/d*sp:0,vz=d>0?dz/d*sp:0;p.vx+=(vx-p.vx)*Math.min(1,dt*7);p.vz+=(vz-p.vz)*Math.min(1,dt*7);p.x+=p.vx*dt;p.z+=p.vz*dt;if(Math.hypot(p.vx,p.vz)>.5)p.fy=Math.atan2(p.vx,p.vz)}
+function afSpeed(G,p){const info=afPInfo(G,p);return info.sp*(p.slow>0?.35:1)}
+function afStat(G,key,f,n){const S=G.stats[key]||(G.stats[key]={});S[f]=(S[f]||0)+n}
+function afSKey(G,p){if(p.hu)return'h:'+afPName(G,p);return afTeamIdx(G,p.t)+':'+(p.kick?'k':(p.t===G.pos?'o':'d'))+':'+p.slot}
+// ---------- formations ----------
+function afForm(G){const off=G.pos,d=afDir(G,off),los=afX(G,off,G.yl),sz=G.sz;const cz=z=>clamp(z,AFZ0-22.5,AFZ0+22.5);const pos={};
+ const O=[[-4.6,0],[-6.6,-1.3],[-.6,AFZ0-19-sz],[-.6,AFZ0+19-sz],[-1.3,-8],[-.6,4.3],[-.8,-2.8],[-.8,-1.4],[-.8,0],[-.8,1.4],[-.8,2.8]];
+ const D=[[13,-8+AFZ0-sz],[5,-4],[6,AFZ0-19-sz],[6,AFZ0+19-sz],[13,8+AFZ0-sz],[5,4],[1.1,-3.3],[1.1,-1.1],[1.1,1.1],[1.1,3.3],[5,0]];
+ for(const p of G.pl){const f=p.t===off?O[p.slot]:D[p.slot];pos[afIdx(G,p)]={x:los+d*f[0],z:cz(sz+f[1])}}return pos}
+// ---------- play calling ----------
+const AFPLAYS={run_in:'🏃 Inside run',run_out:'🏃 Outside run',pass_short:'🎯 Quick slants',pass_deep:'🚀 Deep shot',pa:'🎭 Play-action',screen:'🪃 RB screen'};
+function afAICall(G){const t=G.pos,tm=afTeamIdx(G,t),late=G.q>=4&&G.clk<240,behind=G.sc[t]<G.sc[1-t],r=Math.random();
+ if(G.down===4){const fgDist=100-G.yl+17;const goFor=G.togo<=2&&(G.yl>=50||late&&behind)||(late&&behind&&G.sc[1-t]-G.sc[t]>3);
+  if(!goFor){if(fgDist<=55&&(fgDist<=50||AFR[tm].k>.85))return'fg';return'punt'}}
+ if(late&&behind||G.togo>=8&&G.down>=2)return r<.65?'pass_short':r<.9?'pass_deep':'screen';
+ if(G.togo<=2)return r<.65?(r<.4?'run_in':'run_out'):'pa';
+ return r<.24?'run_in':r<.44?'run_out':r<.68?'pass_short':r<.8?'pass_deep':r<.92?'pa':'screen'}
+// routes: [forward m, lateral m (+ = toward the middle)]
+function afRoutes(kind){if(kind==='pass_deep'||kind==='pa')return{2:[[34,0]],3:[[12,0],[30,10]],4:[[28,0]],5:[[8,0],[8,-6]],1:kind==='pa'?[[1,1.6],[0,4]]:[[-1,3]]};
+ if(kind==='screen')return{2:[[20,0]],3:[[18,0]],4:[[8,0],[6,4]],5:[[6,0]],1:[[-1.8,-5],[4,-9]]};
+ return{2:[[4,0],[11,7]],3:[[7,0],[7,-7]],4:[[11,0],[9,0]],5:[[2,0],[4,-7]],1:[[-1,3],[3,6]]}}
+// ---------- the play itself ----------
+function afSnap(G){const off=G.pos,d=afDir(G,off),los=afX(G,off,G.yl);G.st='live';G.t=0;
+ const kind=G.call||afAICall(G);G.call=null;G.play={kind,los,startYL:G.yl,dec:1.5+Math.random()*1.3,thrown:false,handed:false,gapZ:G.sz+(kind==='run_out'?(Math.random()<.5?-1:1)*7:(Math.random()-.5)*4),rush:Math.random()<.22,target:null,pressure:0};
+ G.run=!(kind==='pat'||G.two);if(kind==='fg'||kind==='punt'||kind==='pat'){afSetKick(G,kind);return}
+ const R=afRoutes(kind);for(const p of afOn(G,off)){p.route=null;p.ri=0;const rt=R[p.slot];if(rt){const side=Math.sign(G.sz-p.z)||1;p.route=rt.map(([f,l])=>({x:p.x+d*f,z:clamp(p.z+side*l,AFZ0-22.5,AFZ0+22.5)}))}}
+ const qb=G.pl.find(p=>p.t===off&&p.slot===0);G.ball.hold=afIdx(G,qb);G.ball.fly=false;
+ // man coverage assignments
+ const wr=i=>G.pl.find(p=>p.t===off&&p.slot===i);for(const p of afOn(G,1-off)){p.man=null;if(p.slot===2)p.man=wr(2);if(p.slot===3)p.man=wr(3);if(p.slot===1)p.man=wr(4);if(p.slot===5)p.man=wr(5);if(p.slot===10)p.man=wr(1)}
+ for(const p of G.pl){p.eng=-1;p.engT=0;p.shed=0;p.cd=0;p.slow=0}
+ // pre-snap penalties
+ const r=Math.random();if(r<.025){afFlag(G,'False start',off,5,{pre:true});return}if(r<.04){afFlag(G,'Offside',1-off,5,{pre:true});return}
+ afWhistleSoft()}
+function afWhistleSoft(){if(afNear())tone(1800,.06,'sine',.03)}
+function afSetKick(G,kind){const off=G.pos,d=afDir(G,off),los=afX(G,off,G.yl);G.play.kind=kind;G.play.kt=kind==='punt'?1.3:1.15;
+ const K=G.kk[off];K.on=true;const back=kind==='punt'?13:7.5;K.x=los-d*back;K.z=G.sz;K.fy=d>0?Math.PI/2:-Math.PI/2;
+ const holder=G.pl.find(p=>p.t===off&&p.slot===0);if(kind!=='punt'){holder.x=los-d*6.3;holder.z=G.sz}
+ G.ball.hold=kind==='punt'?afIdx(G,K):afIdx(G,holder);
+ if(kind==='punt'){const ret=G.pl.find(p=>p.t!==off&&p.slot===0);ret.x=los+d*42;ret.z=G.sz}}
+function afFlag(G,name,team,yds,o){// team = offending team
+ const off=G.pos,ofs=team===off;let txt=`🚩 FLAG: ${name}, ${ofs?'offense':'defense'} (${FBT_ab(afTeamIdx(G,team))}) — ${yds} yards`;
+ if(ofs){G.yl=Math.max(1,Math.round(G.yl-Math.min(yds,G.yl/2)))}else{G.yl=Math.min(99,Math.round(G.yl+Math.min(yds,(100-G.yl)/2)));G.togo-=yds;if(o.auto||G.togo<=0){G.down=1;G.togo=Math.min(10,100-G.yl);txt+=', automatic first down'}}
+ if(ofs)G.togo+=yds;if(G.togo>99)G.togo=99;afEv(G,txt+`. ${afDD(G)}`);G.st='dead';G.t=0;G.run=false;G.ball.hold=-1;G.ball.fly=false;afWhistle(2)}
+function FBT_ab(i){return AFT[i][1]}
+function afDD(G){const n=['1st','2nd','3rd','4th'][G.down-1]||'4th',g=100-G.yl<=G.togo?'Goal':G.togo;const side=G.yl<50?FBT_ab(afTeamIdx(G,G.pos)):G.yl>50?FBT_ab(afTeamIdx(G,1-G.pos)):'';return`${n} & ${g} at ${side} ${G.yl<=50?Math.round(G.yl):Math.round(100-G.yl)}`}
+function afLive(G,dt){const off=G.pos,d=afDir(G,off),b=G.ball,pl=G.play,car=afCarrier(G);G.t+=dt;
+ if(G.run)afTick(G,dt*AFCL_LIVE);
+ for(const p of afAll(G)){p.cd-=dt;p.slow-=dt;if(p.emoT>0)p.emoT-=dt}
+ // kicks
+ if(pl.kind==='fg'||pl.kind==='punt'||pl.kind==='pat'){afKickPlay(G,dt);if(G.st!=='live'||G.play.kind!=='ret')return}
+ // quarterback
+ const qb=G.pl.find(p=>p.t===off&&p.slot===0);
+ const qbPhase=car&&car.t===off&&car.slot===0&&!car.kick&&!pl.handed&&!pl.thrown&&pl.kind!=='ret';
+ for(const p of afOn(G,off)){if(p.hu){afHumMove(G,p,dt);continue}
+  if(p===car&&!qbPhase){afRunner(G,p,dt);continue}
+  if(pl.kind==='ret'){afBlock(G,p,dt);continue}
+  if(car&&car.t!==off){afMove(p,car.x+car.vx*.3,car.z+car.vz*.3,dt,afSpeed(G,p));continue}
+  if(p.slot===0){if(pl.kind==='run_in'||pl.kind==='run_out'){if(!pl.handed){afMove(p,pl.los-d*4.6,G.sz,dt,3);const rb=G.pl.find(q=>q.t===off&&q.slot===1);if(rb.hu&&car===p&&G.t>.4&&Math.hypot(rb.x-p.x,rb.z-p.z)<2.2){b.hold=afIdx(G,rb);pl.handed=true}}else afMove(p,pl.los-d*6,p.z,dt,2)}else if(!pl.thrown&&car===p){afQB(G,p,dt)}else afMove(p,p.x,p.z,dt,0);continue}
+  if(p.slot>=6){afBlock(G,p,dt);continue}
+  // runners / receivers
+  if((pl.kind==='run_in'||pl.kind==='run_out')&&p.slot===1){if(!pl.handed){afMove(p,pl.los-d*4.2,G.sz+(pl.gapZ>G.sz?.8:-.8),dt,afSpeed(G,p)*.8);if(G.t>.55&&G.t<(qb.hu?1.6:9)&&car===qb&&Math.hypot(p.x-qb.x,p.z-qb.z)<(qb.hu?1.7:2.4)){b.hold=afIdx(G,p);pl.handed=true}}continue}
+  if((pl.kind==='run_in'||pl.kind==='run_out')&&!pl.thrown){afBlock(G,p,dt);continue}
+  if(p.route&&p.ri<p.route.length){const w=p.route[p.ri];afMove(p,w.x,w.z,dt,afSpeed(G,p));if(Math.hypot(w.x-p.x,w.z-p.z)<1)p.ri++}else if(pl.thrown&&b.fly&&pl.target===p){afMove(p,b.tx,b.tz,dt,afSpeed(G,p))}else afMove(p,p.x+(p.vx*.1),p.z+(p.vz*.1),dt,1.5)}
+ if(car&&car.t===off&&car.slot===0&&(pl.kind==='run_in'||pl.kind==='run_out')&&!pl.handed&&G.t>1.3&&!car.hu){pl.handed=true;pl.keeper=true}
+ if(G.st!=='live')return;
+ // defense
+ for(const p of afOn(G,1-off)){if(p.hu){afHumMove(G,p,dt);continue}if(p===car){afRunner(G,p,dt);continue}afDefend(G,p,dt)}
+ if(G.kk[1-off].on&&!G.kk[1-off].hu)afMove(G.kk[1-off],G.kk[1-off].x,G.kk[1-off].z,dt,0);
+ // ball
+ afBallStep(G,dt);if(G.st!=='live')return;
+ const c2=afCarrier(G);if(c2)afEndCheck(G,c2);if(G.st!=='live')return;afTackles(G)}
+function afQB(G,p,dt){const off=G.pos,d=afDir(G,off),pl=G.play,ds=pl.kind==='screen'?3.2:7;afMove(p,pl.los-d*ds,G.sz,dt,3.4);
+ let press=99;for(const q of afOn(G,1-off))press=Math.min(press,Math.hypot(q.x-p.x,q.z-p.z));
+ const wait=pl.kind==='screen'?.95:pl.kind==='pa'?pl.dec+.6:pl.dec;
+ if(G.t>(press<2.6?Math.min(wait,1.1):wait)){const T=afPickTarget(G,p);if(T){afThrow(G,p,T);return}if(G.t>3.6||press<1.6){if(Math.random()<.5){// scramble
+     pl.kind='run_out';pl.handed=true;pl.keeper=true;afEv(G,`🏃 ${afPName(G,p)} scrambles!`)}else{afThrowAway(G,p)}}}}
+function afPickTarget(G,qb){const off=G.pos,d=afDir(G,off);let best=null,bs=-1e9;for(const p of afOn(G,off)){if(p.slot===0||p.slot>=6)continue;if(G.play.kind!=='screen'&&p.slot===1&&Math.random()<.5)continue;
+  let sep=99;for(const q of afOn(G,1-off))sep=Math.min(sep,Math.hypot(q.x-p.x,q.z-p.z));const dist=Math.hypot(p.x-qb.x,p.z-qb.z),gain=d*(p.x-qb.x);if(dist>45)continue;
+  if(gain<2&&!(G.play.kind==='screen'&&p.slot===1)&&G.t<2.6)continue;const s=Math.min(sep,6)*2+gain*.22-dist*.04+(p.hu?2.5:0)+(G.play.kind==='screen'&&p.slot===1?20:0)+Math.random()*1.2;if(sep<1.4&&!(G.play.kind==='screen'&&p.slot===1))continue;if(s>bs){bs=s;best=p}}return best}
+function afThrow(G,qb,T){const b=G.ball,dist=Math.hypot(T.x-qb.x,T.z-qb.z),tt=clamp(dist/20,.35,1.9),tx=T.x+T.vx*tt,tz=T.z+T.vz*tt;const info=afPInfo(G,qb),err=(1-info.sk)*2.4;
+ const ex=tx+(Math.random()-.5)*err,ez=tz+(Math.random()-.5)*err;afLaunch(G,qb,ex,1.4,ez,tt);G.play.thrown=true;G.play.target=T;G.play.passer=qb;b.tx=ex;b.tz=ez;if(afNear())noise(.05,.2,700)}
+function afThrowAway(G,qb){const d=afDir(G,G.pos);afLaunch(G,qb,qb.x+d*12,1,qb.z>AFZ0?AFZ0+30:AFZ0-30,1.2);G.play.thrown=true;G.play.target=null;G.play.passer=qb;afEv(G,`${afPName(G,qb)} throws it away.`)}
+function afLaunch(G,p,tx,ty,tz,tt){const b=G.ball;b.hold=-1;b.fly=true;b.x=p.x;b.y=1.9;b.z=p.z;b.vx=(tx-b.x)/tt;b.vz=(tz-b.z)/tt;b.vy=(ty-b.y+.5*9.8*tt*tt)/tt;b.from=afIdx(G,p);b.ft=0}
+function afBlock(G,p,dt){const off=G.pos,d=afDir(G,off),qb=G.pl.find(q=>q.t===off&&q.slot===0),car=afCarrier(G);
+ if(p.eng>=0){const e=afPlayer(G,p.eng);if(!e||e.eng!==afIdx(G,p)){p.eng=-1}else{afMove(p,e.x-d*.7,e.z,dt,2.2);return}}
+ // find the most dangerous free defender near the ball carrier / QB
+ const prot=car||qb;let best=null,bd=1e9;for(const q of afOn(G,1-off)){if(q.eng>=0||q.shed>0)continue;const dd=Math.hypot(q.x-prot.x,q.z-prot.z)+Math.hypot(q.x-p.x,q.z-p.z)*.7;if(dd<bd){bd=dd;best=q}}
+ if(best){const mx=(best.x+prot.x)/2,mz=(best.z+prot.z)/2;afMove(p,mx,mz,dt,afSpeed(G,p));if(Math.hypot(best.x-p.x,best.z-p.z)<1.25){const a=afPInfo(G,p).sk,b2=afPInfo(G,best).sk;p.eng=afIdx(G,best);best.eng=afIdx(G,p);best.engT=.8+2.2*clamp(.5+(a-b2)*1.5,.1,.95)*Math.random()+.4}}}
+function afDefend(G,p,dt){const off=G.pos,d=afDir(G,off),pl=G.play,car=afCarrier(G),b=G.ball,role=AFDEF[p.slot],sp=afSpeed(G,p);
+ if(p.eng>=0){p.engT-=dt;if(p.engT<=0){const o=afPlayer(G,p.eng);if(o)o.eng=-1;p.eng=-1;p.shed=1}else{afMove(p,p.x,p.z,dt,.4);return}}if(p.shed>0)p.shed-=dt;
+ if(pl.kind==='ret'&&car&&car.t===off){afMove(p,car.x+car.vx*.35,car.z+car.vz*.35,dt,sp);return}
+ const run=pl.kind==='run_in'||pl.kind==='run_out'||pl.handed,carPast=car&&car.t===off&&d*(car.x-pl.los)>1;
+ if(car&&car.t!==off){afMove(p,car.x-afDir(G,off)*4,clamp(p.z,AFZ0-22,AFZ0+22),dt,sp*.8);return}
+ if(b.fly&&pl.target){// play the ball
+  if(p.man===pl.target||role==='S'||Math.hypot(p.x-b.tx,p.z-b.tz)<9){afMove(p,b.tx,b.tz,dt,sp);return}}
+ if(car&&car.t===off&&(role==='DL'||run&&G.t>.45||carPast||role!=='CB'&&pl.thrown===false&&car.slot===0&&role==='LB'&&pl.rush)){const lead=Math.min(.5,Math.hypot(car.x-p.x,car.z-p.z)/sp*.5);afMove(p,car.x+car.vx*lead,car.z+car.vz*lead,dt,sp*(role==='DL'?.92:1));return}
+ if(p.man){const m=p.man;afMove(p,m.x+d*1.2,m.z,dt,sp*(.92+afPInfo(G,p).sk*.08));return}
+ if(role==='S'){let deep=pl.los+d*12;for(const q of afOn(G,off))if(d*(q.x-deep)>-3)deep=q.x+d*3;afMove(p,d>0?Math.max(deep,pl.los+d*12):Math.min(deep,pl.los+d*12),clamp((car?car.z:G.sz)+(p.slot===0?-7:7),AFZ0-22,AFZ0+22),dt,sp*.8);return}
+ afMove(p,pl.los+d*7,clamp(G.sz+(p.slot===1?-5:p.slot===5?5:0),AFZ0-22,AFZ0+22),dt,sp*.7)}
+function afRunner(G,p,dt){const t=p.t,d=afDir(G,t),sp=afSpeed(G,p)*(p.slot>=6&&!p.kick?.8:1);const opp=G.pl.filter(q=>q.t!==t);
+ let tx=p.x+d*8,tz=p.z;if(G.play&&(G.play.kind==='run_in'||G.play.kind==='run_out')&&!G.play.past&&t===G.pos){tz=G.play.gapZ;if(d*(p.x-G.play.los)>.5)G.play.past=true}
+ for(const q of opp){if(q.eng>=0)continue;const dx=q.x-p.x,dz=q.z-p.z,ahead=dx*d;if(ahead<-1||ahead>7)continue;const dd=Math.hypot(dx,dz);if(dd>6)continue;tz-=Math.sign(dz||(Math.random()-.5))*(7-dd)*.9}
+ tz=clamp(tz,AFZ0-22.8,AFZ0+22.8);afMove(p,tx,tz,dt,sp)}
+function afTackles(G){const car=afCarrier(G);if(!car)return;for(const q of afAll(G)){if(G.st!=='live'||afCarrier(G)!==car)return;if(q.t===car.t||q.eng>=0||q.cd>0)continue;if(Math.hypot(q.x-car.x,q.z-car.z)>1.05)continue;q.cd=.7;afTryTackle(G,q,car)}}
+function afTryTackle(G,q,car){const a=afPInfo(G,q).sk,c=car.kick?.55:afPInfo(G,car).sk;let p=.56+(a-c)*.6+(car.slot===0&&!car.kick&&car.t===G.pos?.15:0)-(car.spin>0?.3:0);
+ if(Math.random()<p){afTackled(G,car,q)}else{car.slow=.25;if(afNear()&&Math.random()<.5)afEvQuiet(G,`💪 ${afPName(G,car)} breaks a tackle!`)}}
+function afEvQuiet(G,t){G.tick=t;G.tickT=2}
+function afTackled(G,car,q){const b=G.ball;if(Math.random()<.013&&!car.kick){b.hold=-1;b.fly=false;b.x=car.x;b.z=car.z;b.y=.3;b.vx=(Math.random()-.5)*4;b.vz=(Math.random()-.5)*4;b.vy=2;b.loose=true;G.play.fumbler=car;afEv(G,`😱 FUMBLE! ${afPName(G,car)} loses the ball!`,true);return}
+ if(q){afStat(G,afSKey(G,q),'tkl',1);const yl=afYL(G,car.t,car.x);if(car.t===G.pos&&car.slot===0&&!G.play.thrown&&!(G.play.handed)&&yl<G.play.startYL-.5){afStat(G,afSKey(G,q),'sack',1);G.play.sack=q}}
+ afPlayOver(G,car,'tackle',q)}
+function afEndCheck(G,car){const yl=afYL(G,car.t,car.x);
+ if(yl>=100){afScoreTD(G,car);return}
+ if(Math.abs(car.z-AFZ0)>24.1){afPlayOver(G,car,'oob');return}
+ if(Math.abs(car.x-AFX0)>AFEL+1){afPlayOver(G,car,'oob');return}}
+function afBallStep(G,dt){const b=G.ball,car=afCarrier(G);
+ if(car){const fx=Math.sin(car.fy),fz=Math.cos(car.fy);b.x=car.x+fx*.35;b.z=car.z+fz*.35;b.y=1.1;b.vx=car.vx;b.vz=car.vz;return}
+ b.ft=(b.ft||0)+dt;b.vy-=9.8*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
+ if(b.loose){// fumble: nearest player falls on it
+  if(b.y<=.25){b.y=.25;b.vx*=.9;b.vz*=.9;b.vy=0}let best=null,bd=1.1;for(const p of afAll(G)){const dd=Math.hypot(p.x-b.x,p.z-b.z);if(dd<bd&&(p.cd<=0||!p.hu)){bd=dd;best=p}}
+  if(best&&b.ft>.35){b.loose=false;const lost=best.t!==G.pos;afEv(G,lost?`🔄 ${afPName(G,best)} recovers! Turnover!`:`😅 ${afPName(G,best)} falls on it — offense keeps it.`,lost);afPlayOver(G,best,'recover',null,lost)}return}
+ if(!b.fly)return;
+ // catches & interceptions
+ if(b.y<2.6&&b.vy<3){let cands=[];for(const p of afAll(G)){const dd=Math.hypot(p.x-b.x,p.z-b.z);if(dd<(p.hu?1.6:1.25))cands.push([dd,p])}cands.sort((x,y)=>x[0]-y[0]);
+  for(const[dd,p]of cands){if(afIdx(G,p)===b.from||p.t===G.pos&&p.slot===0&&!p.kick)continue;const off=G.pos;let near=99;for(const q of afAll(G))if(q.t!==p.t)near=Math.min(near,Math.hypot(q.x-p.x,q.z-p.z));
+   if(p.t===off){const pc=p.hu?.95:.86*afPInfo(G,p).sk/.8-(near<1.3?.3:0);if(Math.random()<pc){afCatch(G,p);return}else{b.vx*=.4;b.vz*=.4;b.vy=Math.max(b.vy,1.5);b.from=afIdx(G,p);if(afNear())afEvQuiet(G,`💨 Dropped by ${afPName(G,p)}!`)}}
+   else{const pi=p.hu?.5:(dd<.8?.08:.03)*afPInfo(G,p).sk/.8;if(Math.random()<pi){afIntercept(G,p);return}else if(Math.random()<.45){b.vx=-b.vx*.3;b.vz=(Math.random()-.5)*5;b.vy=2;b.from=afIdx(G,p);afEvQuiet(G,`✋ Broken up by ${afPName(G,p)}!`)}}}}
+ if(b.y<=.2){b.y=.2;afIncomplete(G)}}
+function afCatch(G,p){const b=G.ball,pl=G.play;b.fly=false;b.hold=afIdx(G,p);pl.caught=p;pl.catchYL=afYL(G,G.pos,p.x);if(pl.passer&&pl.passer!==p)afStat(G,afSKey(G,p),'rec',1);if(afNear())tone(520,.05,'triangle',.04)}
+function afIntercept(G,p){const b=G.ball;b.fly=false;b.hold=afIdx(G,p);G.play.intBy=p;afStat(G,afSKey(G,p),'int',1);if(G.play.passer)afStat(G,afSKey(G,G.play.passer),'intThrown',1);afEv(G,`🙌 INTERCEPTED by ${afPName(G,p)}!`,true);afCrowd(1.6)}
+function afIncomplete(G){const pl=G.play;G.ball.fly=false;G.ball.hold=-1;G.run=false;// defensive pass interference?
+ if(pl.target&&Math.random()<.06){const yl=clamp(Math.round(afYL(G,G.pos,pl.target.x)),G.yl+1,99);const gain=yl-G.yl;afEv(G,`🚩 FLAG: Pass interference on the defense — ${Math.round(gain)} yard penalty, automatic first down`);G.yl=yl;G.down=1;G.togo=Math.min(10,100-G.yl);G.st='dead';G.t=0;afWhistle(2);return}
+ if(G.two){G.two=false;G.after='ko';afEv(G,`❌ Two-point pass falls incomplete. ${afSB(G)}`);G.st='dead';G.t=0;afWhistle();return}
+ afEv(G,pl.target?`❌ Incomplete pass${pl.target?' intended for '+afPName(G,pl.target):''}.`:'❌ Incomplete.');afNextDown(G,0,false);G.st='dead';G.t=0;afWhistle()}
+// ---------- end of a play ----------
+function afPlayOver(G,car,how,tackler,turnover){const pl=G.play,off=G.pos;afWhistle();G.st='dead';G.t=0;
+ const carT=car.t,yl=Math.round(afYL(G,carT,car.x)),late=(G.q===2&&G.clk<120)||(G.q>=4&&G.clk<300);G.sz=clamp(car.z,AFZ0-2.8,AFZ0+2.8);
+ G.ball.hold=-1;G.ball.fly=false;
+ if(G.two){G.two=false;G.after='ko';G.run=false;G.pos=off;afEv(G,`❌ The two-point try fails. ${afSB(G)}`);return}
+ if(carT!==off||turnover){// interception / fumble recovery / return by the defense
+  if(yl<=0){G.pos=carT;G.yl=20;G.down=1;G.togo=10;afEv(G,`Touchback. ${FBT_ab(afTeamIdx(G,carT))} ball at the 20.`);G.run=false;return}
+  G.pos=carT;G.yl=clamp(yl,1,99);G.down=1;G.togo=Math.min(10,100-G.yl);G.run=false;afEv(G,`${afName(G)} takes over. ${afDD(G)}`);return}
+ if(pl.ret&&yl<=0){G.pos=carT;G.yl=25;G.down=1;G.togo=10;G.run=false;afEv(G,'Downed in the end zone — touchback.');return}
+ // safety
+ if(yl<=0){afSafety(G,car);return}
+ const gain=yl-pl.startYL;const k=afSKey(G,car);
+ if(pl.caught===car&&pl.passer){afStat(G,k,'recY',gain);afStat(G,afSKey(G,pl.passer),'passY',gain);afStat(G,afSKey(G,pl.passer),'comp',1)}else if(car.t===off&&!pl.sack)afStat(G,k,'rushY',gain);
+ // offensive holding (declined if the play went badly anyway)
+ if(Math.random()<.03&&gain>0&&!pl.ret){afFlag(G,'Holding',off,10,{});return}
+ const who=afPName(G,car),g=Math.round(gain);
+ let txt=pl.sack?`💥 SACKED by ${afPName(G,pl.sack)}! Loss of ${-g}.`:pl.caught===car?`✅ Pass complete to ${who} for ${g} yard${Math.abs(g)===1?'':'s'}.`:pl.ret?`${who} returns it to the ${Math.round(yl<=50?yl:100-yl)}.`:`${who} ${how==='oob'?'runs out of bounds after':'runs for'} ${g} yard${Math.abs(g)===1?'':'s'}.`;
+ if(pl.ret){G.pos=carT;G.yl=clamp(yl,1,99);G.down=1;G.togo=Math.min(10,100-G.yl);G.run=!(how==='oob');afEv(G,txt+` ${afDD(G)}`);return}
+ G.yl=clamp(yl,1,99);afNextDown(G,gain,true);G.run=how==='oob'?!late:true;afEv(G,txt+' '+afDD(G))}
+function afName(G){return AFT[afTeamIdx(G,G.pos)][0]}
+function afNextDown(G,gain,spotted){if(!spotted){/* incomplete: same spot */}G.togo-=spotted?gain:0;
+ if(G.togo<=0){G.down=1;G.togo=Math.min(10,100-G.yl);if(spotted&&afNear())afEvQuiet(G,'⛓️ FIRST DOWN!');return}
+ G.down++;if(G.down>4){afEv(G,`🛑 Turnover on downs!`,true);G.pos=1-G.pos;G.yl=clamp(Math.round(100-G.yl),1,99);G.down=1;G.togo=Math.min(10,100-G.yl);G.run=false}}
+// ---------- scoring ----------
+function afScoreTD(G,car){const t=car.t,ti=afTeamIdx(G,t);G.run=false;const pl=G.play;
+ if(G.two){G.two=false;if(t===G.pos){G.sc[t]+=2;afEv(G,`✌️ TWO-POINT CONVERSION is GOOD! ${afSB(G)}`,true);afCelebrate(G,t);G.after='ko'}else{G.sc[t]+=2;afEv(G,`😮 Defensive two-point return! ${afSB(G)}`,true);G.after='ko';G.pos=1-t}G.st='dead';G.t=-1;afWhistle(2);return}
+ G.sc[t]+=6;
+ const how=pl.intBy===car?'pick-six':pl.ret?'return':pl.caught===car?'catch':'run';afStat(G,afSKey(G,car),'td',1);if(pl.caught===car&&pl.passer)afStat(G,afSKey(G,pl.passer),'passTD',1);
+ if(how==='catch'&&pl.passer){const g=afYL(G,t,car.x)-pl.startYL;afStat(G,afSKey(G,car),'recY',g);afStat(G,afSKey(G,pl.passer),'passY',g)}else if(how==='run')afStat(G,afSKey(G,car),'rushY',100-pl.startYL);
+ G.gl.push([t,afSKey(G,car),afPName(G,car),car.hu?(car.hu==='me'?(MP.myPeer||'me'):car.hu):null,G.q,'TD']);
+ afEv(G,`🏈 TOUCHDOWN ${AFT[ti][0].toUpperCase()}! ${afPName(G,car)} ${({catch:'catches it',run:'runs it in','pick-six':'takes it back — PICK SIX!',return:'returns it all the way!'})[how]} — ${afSB(G)}`,true);
+ if(car.hu==='me')setTimeout(()=>toast('🏈 YOU SCORED A TOUCHDOWN! 🎉',2500),300);
+ afCelebrate(G,t);G.st='dead';G.t=-2;G.pos=t;G.after='pat';afWhistle(2)}
+function afSB(G){return`${FBT_ab(G.h)} ${G.sc[0]}–${G.sc[1]} ${FBT_ab(G.a)}`}
+function afSafety(G,car){const t=1-car.t;G.sc[t]+=2;G.run=false;afEv(G,`🛡️ SAFETY! ${AFT[afTeamIdx(G,t)][0]} get 2 points — ${afSB(G)}`,true);afCelebrate(G,t);G.st='dead';G.t=-1.5;G.after='free';G.pos=car.t;afWhistle(2)}
+function afCelebrate(G,t){for(const p of G.pl)if(p.t===t){p.emo=['victory','dab','floss','airguitar'][Math.floor(Math.random()*4)];p.emoT=3}AF.fanU.j.value=.5;setTimeout(()=>AF.fanU.j.value=.03,4500);afCrowd(2);if(afNear())try{confettiAt(new THREE.Vector3(G.ball.x,2,G.ball.z),true)}catch(e){}}
+function afWhistle(n=1){if(!afNear())return;for(let i=0;i<n;i++)setTimeout(()=>{tone(2600,.16,'sine',.06);tone(2900,.16,'sine',.04)},i*240)}
+function afCrowd(v){if(afNear())noise(v>1?2.4:1,.25*v,v>1?1300:700)}
+// ---------- kicks: field goals, extra points, punts, kickoffs ----------
+function afKickPlay(G,dt){const pl=G.play,off=G.pos,d=afDir(G,off),K=G.kk[off],b=G.ball;
+ for(const p of afOn(G,off)){if(p.slot===0&&pl.kind!=='punt'){afMove(p,pl.los-d*6.3,G.sz,dt,2);continue}if(p.hu){afHumMove(G,p,dt);continue}if(pl.kind==='punt'&&G.t>pl.kt+.3&&p.slot>=2){afMove(p,b.fly?b.tx:p.x,b.fly?b.tz:p.z,dt,afSpeed(G,p));continue}afMove(p,p.x,p.z,dt,0)}
+ for(const p of afOn(G,1-off)){if(p.hu){afHumMove(G,p,dt);continue}if(pl.kind==='punt'&&p.slot===0){if(b.fly)afMove(p,b.tx,b.tz,dt,afSpeed(G,p));continue}if(G.t<pl.kt)afMove(p,pl.los+d*1.2,p.z,dt,3);else afMove(p,p.x,p.z,dt,.5)}
+ if(!pl.kicked){if(K.hu){afMove(K,K.x,K.z,dt,0);if(G.t>9)pl.kicked=true;return}if(G.t<pl.kt){afMove(K,K.x+d*(G.t>pl.kt-.4?1.5:0),G.sz,dt,3);b.x=pl.kind==='punt'?K.x:pl.los-d*6.3;b.z=G.sz;b.y=pl.kind==='punt'?1.1:.3;return}pl.kicked=true;afAIKick(G,K);return}
+ // ball in the air
+ b.vy-=9.8*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.fly=true;
+ if(pl.kind==='punt'){const ret=G.pl.find(p=>p.t!==off&&p.slot===0);if(b.y<2.2&&b.vy<0&&ret&&Math.hypot(ret.x-b.x,ret.z-b.z)<1.6){const ryl=afYL(G,1-off,ret.x);if(ryl<=0){G.pos=1-off;G.yl=20;G.down=1;G.togo=10;afEv(G,'Punt into the end zone — touchback.');afKickDone(G);return}
+   if(Math.random()<.38||ret.hu&&false){G.pos=1-off;G.yl=clamp(Math.round(ryl),1,99);G.down=1;G.togo=Math.min(10,100-G.yl);afEv(G,`🙋 Fair catch by ${afPName(G,ret)} at the ${Math.round(G.yl<=50?G.yl:100-G.yl)}.`);afKickDone(G);return}
+   b.fly=false;b.hold=afIdx(G,ret);K.on=false;G.play={kind:'ret',ret:true,los:ret.x,startYL:ryl,thrown:true};G.pos=1-off;afEv(G,`${afPName(G,ret)} fields the punt…`);return}
+  if(b.y<=.2){const ryl=afYL(G,1-off,b.x);G.pos=1-off;G.yl=ryl<=0?20:clamp(ryl,1,99);G.down=1;G.togo=Math.min(10,100-G.yl);afEv(G,ryl<=0?'Punt into the end zone — touchback.':`Punt downed at the ${Math.round(G.yl<=50?G.yl:100-G.yl)}.`);afKickDone(G)}return}
+ // field goal / extra point: did it go through?
+ const gx=AFX0+d*(AFEL+.3);if(!pl.judged&&d*(b.x-gx)>=0){pl.judged=true;const good=Math.abs(b.z-AFZ0)<2.82&&b.y>3.05;afFGResult(G,good)}else if(!pl.judged&&b.y<=.2&&G.t>pl.kt+.4){pl.judged=true;afFGResult(G,false)}}
+function afAIKick(G,K){const pl=G.play,off=G.pos,d=afDir(G,off),b=G.ball,k=AFR[afTeamIdx(G,off)].k;b.hold=-1;
+ if(pl.kind==='punt'){const dist=(38+Math.random()*12)*AFY,tx=b.x+d*dist,tz=clamp(G.sz+(Math.random()-.5)*14,AFZ0-20,AFZ0+20);const tt=3.7+Math.random()*.6;b.vx=(tx-b.x)/tt;b.vz=(tz-b.z)/tt;b.vy=(.2-1.1+.5*9.8*tt*tt)/tt;b.tx=tx;b.tz=tz;afKickSound();return}
+ const yds=(pl.kind==='pat'?100-G.yl:100-G.yl)+17,p=clamp(1.03-(yds-20)*.013-(yds>50?.1:0),.05,.99)*(.82+k*.2),good=Math.random()<p;
+ const gx=AFX0+d*(AFEL+.3),tz=good?AFZ0+(Math.random()-.5)*3.4:AFZ0+(Math.random()<.5?-1:1)*(3.2+Math.random()*2.5);const dist=Math.abs(gx-b.x)+2,tt=clamp(dist/24,.9,2.2),ty=good?4.6+Math.random()*2:(Math.random()<.3?2.2:5);
+ b.vx=(gx+d*2-b.x)/tt;b.vz=(tz-b.z)/tt;b.vy=(ty-b.y+.5*9.8*tt*tt*.92)/tt;afKickSound()}
+function afKickSound(){if(afNear()){tone(140,.08,'square',.08);noise(.08,.3,500)}}
+function afFGResult(G,good){const pl=G.play,off=G.pos,K=G.kk[off];const yds=Math.round(100-G.yl+17);
+ if(pl.kind==='pat'){if(good){G.sc[off]+=1;afStat(G,afSKey(G,K),'xp',1)}afEv(G,good?`✅ Extra point is good. ${afSB(G)}`:`❌ Extra point is NO GOOD! ${afSB(G)}`);G.after='ko';G.st='dead';G.t=-1;K.on=false;afOT(G);return}
+ if(good){G.sc[off]+=3;afStat(G,afSKey(G,K),'fg',1);G.gl.push([off,afSKey(G,K),afPName(G,K),K.hu?(K.hu==='me'?(MP.myPeer||'me'):K.hu):null,G.q,'FG']);afEv(G,`🥅 ${yds}-yard FIELD GOAL is GOOD! ${afSB(G)}`,true);afCrowd(1.3);G.after='ko';if(K.hu==='me')toast('🥅 Your field goal is GOOD!',2200)}
+ else{afEv(G,`❌ ${yds}-yard field goal is NO GOOD.`,true);G.pos=1-off;G.yl=clamp(100-(G.yl-7),20,99);if(G.yl<20)G.yl=20;G.down=1;G.togo=10}
+ G.run=false;G.st='dead';G.t=-1;K.on=false;afOT(G)}
+function afKickDone(G){G.kk.forEach(k=>k.on=false);G.st='dead';G.t=0;G.run=false;afWhistle();afOT(G)}
+// kickoffs (after scores, to start halves, free kick after a safety)
+function afSetupKickoff(G,kicker,free){if(G.ot&&G.ot.cur!=null&&G.ot.cur===kicker){G.ot.poss[kicker]=1;G.ot.cur=1-kicker}G.pos=kicker;G.st='ko';G.t=0;G.run=false;const d=afDir(G,kicker),from=free?20:35;G.play={kind:'ko',los:afX(G,kicker,from),from,onside:false};
+ const K=G.kk[kicker];K.on=true;K.x=G.play.los-d*6;K.z=AFZ0;const ret=G.pl.find(p=>p.t!==kicker&&p.slot===0);ret.x=afX(G,kicker,from+62);ret.z=AFZ0;
+ for(const p of G.pl){if(p.t===kicker){p.x=G.play.los-d*.8;p.z=AFZ0-20+p.slot*4}else if(p!==ret){p.x=afX(G,kicker,from+(p.slot<5?50:30));p.z=AFZ0-18+p.slot*3.4}p.eng=-1;p.engT=0;p.shed=0}
+ G.setN=(G.setN||0)+1;afAssignHumans(G);const late=G.q>=4&&G.clk<180,behind=G.sc[kicker]<G.sc[1-kicker]&&G.sc[1-kicker]-G.sc[kicker]<=8;G.play.onside=late&&behind&&!free;G.ball.hold=-1;G.ball.fly=false;G.ball.x=G.play.los;G.ball.z=AFZ0;G.ball.y=.3}
+function afKickoffStep(G,dt){const pl=G.play,kt=pl.kick,d=afDir(G,G.pos),K=G.kk[G.pos],b=G.ball;G.t+=dt;
+ for(const p of afAll(G)){p.cd-=dt;p.slow-=dt}
+ if(!pl.kicked){const ready=G.t>2.2;if(K.hu){if(G.t>10)pl.kicked=true;else{afMove(K,K.x,K.z,dt,0);return}}if(!ready){afMove(K,pl.los-d*.4,AFZ0,dt,G.t>1.6?4:0);return}
+  pl.kicked=true;b.hold=-1;b.fly=true;if(!K.hu){if(pl.onside){const tx=pl.los+d*11,tz=AFZ0+(Math.random()-.5)*10,tt=1.2;b.vx=(tx-b.x)/tt;b.vz=(tz-b.z)/tt;b.vy=(.2-b.y+.5*9.8*tt*tt)/tt;b.tx=tx;b.tz=tz}else{const deep=afX(G,G.pos,pl.from+62+Math.random()*8),tt=3.6;b.vx=(deep-b.x)/tt;b.vz=(AFZ0+(Math.random()-.5)*10-b.z)/tt;b.vy=(1-b.y+.5*9.8*tt*tt)/tt;b.tx=deep;b.tz=b.z+b.vz*tt}}afKickSound();return}
+ // ball in the air / bouncing
+ if(b.fly){b.vy-=9.8*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;if(b.y<=.2){b.y=.2;b.vy=Math.abs(b.vy)>2?Math.abs(b.vy)*.35:0;b.vx*=.6;b.vz*=.6;if(Math.abs(b.vx)<.3){b.vx=0;b.vz=0}}}
+ if(!pl.onside&&b.y<=.25&&Math.abs(b.z-AFZ0)>AFSW){const t=1-G.pos;G.pos=t;G.yl=40;G.down=1;G.togo=10;afEv(G,'🚩 Kickoff out of bounds — ball at the 40.');afKickDone(G);return}
+ if(!pl.onside&&b.y<=.25&&!b.vx&&afYL(G,1-G.pos,b.x)<=0&&(pl.rest=(pl.rest||0)+dt)>1){const t=1-G.pos;G.pos=t;G.yl=35;G.down=1;G.togo=10;afEv(G,`Touchback. ${AFT[afTeamIdx(G,t)][0]} start at the 35.`);afKickDone(G);return}
+ const ret=G.pl.find(p=>p.t!==G.pos&&p.slot===0);
+ for(const p of afOn(G,G.pos)){if(p.hu){afHumMove(G,p,dt);continue}afMove(p,b.x,b.z,dt,afSpeed(G,p)*(b.fly?.85:1))}
+ for(const p of afOn(G,1-G.pos)){if(p.hu){afHumMove(G,p,dt);continue}if(p===ret&&b.fly&&b.vy!==0&&b.y>1)afMove(p,b.tx,b.tz,dt,afSpeed(G,p));else if(p===ret||pl.onside&&Math.hypot(p.x-b.x,p.z-b.z)<10)afMove(p,b.x,b.z,dt,afSpeed(G,p));else afMove(p,p.x,p.z,dt,.5)}
+ // onside recovery
+ if(pl.onside&&b.y<1.5&&d*(b.x-pl.los)>=9){let best=null,bd=1.2;for(const p of afAll(G)){const dd=Math.hypot(p.x-b.x,p.z-b.z);if(dd<bd){bd=dd;best=p}}if(best){const keep=best.t===G.pos&&Math.random()<.6;const t=keep?G.pos:1-G.pos;G.pos=t;G.yl=clamp(Math.round(afYL(G,t,b.x)),1,99);G.down=1;G.togo=10;afEv(G,keep?`😲 ONSIDE KICK RECOVERED by the kicking team!`:`Onside kick recovered by ${AFT[afTeamIdx(G,t)][0]}.`,true);afKickDone(G);return}}
+ if(!pl.onside&&b.y<2.4&&(b.vy<0||b.y<.3)&&Math.hypot(ret.x-b.x,ret.z-b.z)<1.6){const ryl=afYL(G,ret.t,ret.x);K.on=false;
+  if(ryl<=0&&(Math.random()<.65||ret.hu)&&!(ret.hu&&AF.retRun)){G.pos=ret.t;G.yl=35;G.down=1;G.togo=10;afEv(G,`Touchback. ${AFT[afTeamIdx(G,ret.t)][0]} start at the 35.`);afKickDone(G);return}
+  b.fly=false;b.hold=afIdx(G,ret);G.pos=ret.t;G.st='live';G.t=0;G.run=true;G.play={kind:'ret',ret:true,los:ret.x,startYL:ryl,thrown:true};afEv(G,`${afPName(G,ret)} takes the kickoff…`)}}
+// ---------- the clock ----------
+function afTick(G,gs){if(G.ph!=='game')return;const before=G.clk;G.clk=Math.max(0,G.clk-gs);
+ if((G.q===2||G.q===4)&&before>120&&G.clk<=120&&!G.tmw){G.tmw=G.q;G.clk=120;G.run=false;afEv(G,'⏱️ Two-minute warning.')}}
+function afAITimeout(G){if(!G.run)return;const late=(G.q===2&&G.clk<100)||(G.q>=4&&G.clk<150);if(!late)return;for(const t of[G.pos,1-G.pos]){const behind=G.sc[t]<G.sc[1-t]||(G.q===2&&t===G.pos);if(behind&&G.to[t]>0&&(t===G.pos||G.sc[1-t]-G.sc[t]<=16)){G.to[t]--;G.run=false;afEv(G,`⏸️ Timeout, ${AFT[afTeamIdx(G,t)][0]} (${G.to[t]} left).`);return}}}
+// ---------- quarters, halftime, overtime ----------
+function afEndQuarter(G){afWhistle(2);if(G.q===2){G.ph='ht';G.t=0;G.to=[3,3];afEv(G,`⏸️ HALFTIME — ${afSB(G)}`,true);return}
+ if(G.q===4||G.q>=5){if(G.sc[0]!==G.sc[1]){afFinal(G);return}if(G.q>=5&&!G.po){afEv(G,`🤝 Overtime ends in a TIE — ${afSB(G)}`,true);afFinal(G);return}
+  G.q=G.q+1;G.clk=G.po?900:600;G.to=[2,2];const R=mulberry32(hashStr('bfl-ot-'+G.day+':'+G.q));const r=R()<.5?0:1;G.ot={poss:[0,0],first:r,sudden:false};afEv(G,`⚔️ OVERTIME! 🪙 ${AFT[afTeamIdx(G,r)][0]} win the toss and receive.`,true);afSetupKickoff(G,1-r);return}
+ G.q++;G.clk=900;G.tmw=0;afEv(G,`🔄 End of the ${['1st','2nd','3rd'][G.q-2]} quarter — ${afSB(G)}. Teams switch ends.`)}
+function afOT(G){}
+function afOTDrive(G){const O=G.ot;if(!O)return;if(O.cur==null)O.cur=O.first;if(G.pos!==O.cur){O.poss[O.cur]=1;O.cur=G.pos}}
+function afOTCheck(G){const O=G.ot;if(!O)return false;afOTDrive(G);if(O.sudden&&G.sc[0]!==G.sc[1]){afFinal(G);return true}if(O.poss[0]&&O.poss[1]&&G.sc[0]!==G.sc[1]){afFinal(G);return true}if(O.poss[0]&&O.poss[1])O.sudden=true;if(O.poss[O.first]&&O.cur!==O.first&&G.sc[O.cur]>G.sc[O.first]){afFinal(G);return true}return false}
+function afFinal(G){G.ph='ft';G.t=0;G.st='dead';afWhistle(3);const w=G.sc[0]>G.sc[1]?0:G.sc[1]>G.sc[0]?1:-1;afEv(G,`🏁 FINAL${G.q>4?' (OT)':''}: ${AFT[G.h][0]} ${G.sc[0]}–${G.sc[1]} ${AFT[G.a][0]}`,true);
+ for(const p of G.pl){p.emo=w<0?null:p.t===w?'victory':'facepalm';p.emoT=w<0?0:20}if(G.w===21&&w>=0){afEv(G,`🏆 ${AFT[afTeamIdx(G,w)][0].toUpperCase()} WIN THE SUPER BOWL!`,true);try{for(let i=0;i<6;i++)setTimeout(()=>fxFirework(AFX0+(Math.random()-.5)*60,30+Math.random()*10,AFZ0+(Math.random()-.5)*40),i*500)}catch(e){}}
+ afEnd(G)}
+// ---------- the main step ----------
+function afStep(G,dt){if(!G)return;if(G.ph==='ft'){G.t+=dt;return}
+ for(const p of afAll(G))if(p.hu&&G.st!=='live')afHumMove(G,p,dt);
+ if(G.ph==='walk'){G.t+=dt;for(const p of G.pl){const f={x:AFX0+(p.t?1:-1)*(6+p.slot*1.6),z:AFZ0+(p.slot%2?-4:4)};afMove(p,f.x,f.z,dt,4.5)}if(G.t>7){G.ph='game';afEv(G,`🪙 Coin toss: ${AFT[afTeamIdx(G,G.firstRecv)][0]} will receive. Let's play football! 🏈`,true);afSetupKickoff(G,1-G.firstRecv);afWhistle()}return}
+ if(G.ph==='ht'){G.t+=dt;afHT(G);if(G.t>40){G.ph='game';G.q=3;G.clk=900;G.tmw=0;afEv(G,'🏈 Second half kickoff!');afSetupKickoff(G,G.firstRecv)}return}
+ if(G.st==='ko'){afKickoffStep(G,dt);return}
+ if(G.st==='live'){afLive(G,dt);return}
+ // dead ball → set → snap
+ G.t+=dt;if(G.run)afTick(G,dt*AFCL_RUN);for(const p of afAll(G))if(p.emoT>0)p.emoT-=dt;
+ if(G.st==='dead'){afWalkBack(G,dt);if(G.t>1.3){if(afOTCheck(G))return;
+   if(G.after==='pat'){G.after=null;afSetupPAT(G);return}
+   if(G.clk<=0){G.after=null;afEndQuarter(G);if(G.ph!=='game'||G.st==='ko')return;G.st='dead';G.t=0;return}if(G.after==='ko'){G.after=null;afSetupKickoff(G,G.pos);return}if(G.after==='free'){G.after=null;afSetupKickoff(G,G.pos,true);return}
+   afAITimeout(G);G.st='set';G.t=0;G.call=null;G.setN=(G.setN||0)+1;afAssignHumans(G)}return}
+ if(G.st==='set'){const F=afForm(G);for(const p of G.pl){if(p.hu)continue;const f=F[afIdx(G,p)];afMove(p,f.x,f.z,dt,6);p.fy=afDir(G,p.t)>0?Math.PI/2:-Math.PI/2}
+  const qbHuman=G.pl.find(p=>p.t===G.pos&&p.slot===0&&p.hu);const wait=qbHuman&&!G.call?7:G.pl.some(p=>p.hu)?2.6:2.1;if(G.t>wait){if(G.clk<=0&&!G.untimed){afEndQuarter(G);return}afSnap(G)}}}
+function afWalkBack(G,dt){for(const p of G.pl){if(p.hu)continue;const d=afDir(G,p.t),los=afX(G,G.pos,G.yl);afMove(p,los+(p.t===G.pos?-1:1)*afDir(G,G.pos)*(3+p.slot*.5),AFZ0+(p.slot-5)*2.2,dt,2.5)}}
+function afHuddle(G){const t=G.pos;const qb=G.pl.find(p=>p.t===t&&p.slot===0);if(qb&&qb.hu==='me'&&!AF.callOpen)afCallPanel(G)}
+function afSetupPAT(G){const t=G.pos,diff=G.sc[t]-G.sc[1-t],late=G.q>=4&&G.clk<480;const two=late&&[-2,-5,-10,1,5,-9,-13].includes(diff)||Math.random()<.04;G.down=1;G.togo=2;G.run=false;G.st='set';G.t=0;G.setN=(G.setN||0)+1;afAssignHumans(G);
+ if(two){G.yl=98;G.call=Math.random()<.5?'run_in':'pass_short';G.two=true;afEv(G,`✌️ Going for TWO!`)}else{G.yl=85;G.call='pat';G.two=false}G.sz=AFZ0}
+// ---------- you (and friends) on the team ----------
+const AFPOS={QB:'🎯 Quarterback',RB:'🏃 Running back',WR:'🙌 Wide receiver',TE:'💪 Tight end',OL:'🧱 Offensive line',DL:'🦏 Defensive line',LB:'🛡️ Linebacker',CB:'⚡ Cornerback',S:'🦅 Safety',K:'🦵 Kicker'};
+const afOffPos=r=>['QB','RB','WR','TE','OL'].includes(r);
+function afHumPos(G,p){if(p.hu==='me')return P.pos;const r=MP.remotes.get(p.hu);if(r&&r.pres&&isFinite(+r.pres.x))return{x:+r.pres.x,z:+r.pres.z,yaw:+r.pres.yaw};return r&&r.av?r.av.g.position:null}
+function afHumMove(G,p,dt){const hp=afHumPos(G,p);if(!hp)return;p.vx=(hp.x-p.x)/Math.max(dt,.001);p.vz=(hp.z-p.z)/Math.max(dt,.001);p.x=hp.x;p.z=hp.z;
+ if(p.hu==='me')p.fy=P.yaw+Math.PI;else if(isFinite(hp.yaw))p.fy=hp.yaw+Math.PI;else if(Math.hypot(p.vx,p.vz)>.5)p.fy=Math.atan2(p.vx,p.vz)}
+// which slot does a human take right now? (only while their unit is on the field)
+function afHumSlot(G,t,pos){if(pos==='K'){const pl=G.play;const kick=G.st==='ko'&&G.pos===t||pl&&(pl.kind==='fg'||pl.kind==='pat'||pl.kind==='punt')&&G.pos===t;return kick?G.kk[t]:null}
+ const onOff=G.pos===t,offR=afOffPos(pos);if(onOff!==offR)return null;const roles=offR?AFOFF:AFDEF;const i=roles.indexOf(pos);return i>=0?G.pl.find(p=>p.t===t&&p.slot===i):null}
+// host: put humans into their slots at the start of each play
+function afAssignHumans(G){const hs=[];if(AF.me&&AF.me.side>=0)hs.push({id:'me',side:AF.me.side,pos:BFL.pos});for(const[id,r]of MP.remotes){const j=r.afj;if(j&&j[2]===G.day){const side=G.h===j[0]?0:G.a===j[0]?1:-1;if(side>=0)hs.push({id,side,pos:j[1]})}}
+ for(const p of afAll(G))p.hu=null;for(const h of hs){const p=afHumSlot(G,h.side,h.pos);if(p&&!p.hu)p.hu=h.id}}
+// local: where should I be? on the field in my spot, or on the sideline
+function afMyPlace(G){const me=AF.me;if(!me||me.side<0)return;const mine=afAll(G).find(p=>p.hu==='me');AF.mySlot=mine||null;
+ if(mine&&(G.st==='set'||G.st==='ko')&&AF.placedSet!==G.setN){AF.placedSet=G.setN;let x=mine.x,z=mine.z;if(G.st==='set'){const F=afForm(G),f=F[afIdx(G,mine)];if(f){x=f.x;z=f.z}}P.pos.set(x,0,z);P.vy=0;P.yaw=afDir(G,mine.t)>0?-Math.PI/2:Math.PI/2;P.pitch=0}
+ if(!mine&&Math.abs(P.pos.x-AFX0)<AFEL+1&&Math.abs(P.pos.z-AFZ0)<AFSW+.5&&(G.st==='set'||G.st==='live'||G.st==='ko')&&G.ph==='game'){P.pos.set(AFX0+(me.side?16:-16)+(Math.random()-.5)*6,0,AFZ0+27.5);if(performance.now()-(AF.sideT||0)>6000){AF.sideT=performance.now();toast(me.pos==='K'?'🦵 Kicker — you come on for kicks!':`🪑 Your unit is off — wait on the sideline.`,1600)}}}
+// ---------- your actions ----------
+function afMyAct(kind,power){const G=AF.G;if(!G||G.ph!=='game')return;const me=AF.mySlot;if(!me)return;const b=G.ball,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
+ const hold=b.hold>=0&&afPlayer(G,b.hold)===me;
+ if(kind==='shoot'){// throw / kick
+  const pl=G.play;if(me.kick||(pl&&(pl.kind==='fg'||pl.kind==='pat'||pl.kind==='punt'))&&me.kick){const sp=16+14*power,vy=clamp(6+P.pitch*18,4,16);afSend(G,{k:'kick',vx:fx*sp,vy,vz:fz*sp});return}
+  if(G.st==='ko'&&me.kick){const sp=14+12*power;afSend(G,{k:'kick',vx:fx*sp,vy:clamp(8+P.pitch*16,5,16),vz:fz*sp});return}
+  if(hold&&G.st==='live'){const sp=12+16*power,vy=clamp(3+P.pitch*14,1.2,11);afSend(G,{k:'throw',vx:fx*sp,vy,vz:fz*sp});tone(300,.05,'triangle',.05);return}
+  kind='tackle'}
+ if(kind==='pass'){if(hold&&G.st==='live'){let best=-1,bs=-1e9;for(const p of G.pl){if(p.t!==me.t||p===me)continue;const dx=p.x-P.pos.x,dz=p.z-P.pos.z,d=Math.hypot(dx,dz);if(d<2.5||d>48)continue;const cos=(dx*fx+dz*fz)/d;if(cos<.6)continue;const s=cos*12-d*.08;if(s>bs){bs=s;best=afIdx(G,p)}}
+   if(best>=0){afSend(G,{k:'pass',tgt:best});tone(300,.05,'triangle',.05)}else toast('🔍 Look at a receiver to pass',1000);return}
+  if(hold){afSend(G,{k:'spin'});return}kind='tackle'}
+ if(kind==='tackle'){const c=b.hold>=0?afPlayer(G,b.hold):null;if(c&&c.t!==me.t&&Math.hypot(c.x-P.pos.x,c.z-P.pos.z)<2.2){afSend(G,{k:'tackle'})}}}
+function afSend(G,e){if(MP.isHost||!MP.on){afApply(G,afAll(G).find(p=>p.hu==='me'),e)}else{AF.myEv=(AF.myEv||0)+1;const ev=e.k==='pass'?[AF.myEv,'pass',e.tgt]:e.k==='play'?[AF.myEv,'play',e.v]:[AF.myEv,e.k,+(e.vx||0).toFixed(2),+(e.vy||0).toFixed(2),+(e.vz||0).toFixed(2),+P.pos.x.toFixed(2),+P.pos.z.toFixed(2)];AF.evQ=(AF.evQ||[]).concat([ev]).slice(-5)}}
+function afApply(G,p,e){if(!p||!G)return;const b=G.ball,pl=G.play;
+ if(e.k==='play'){if(G.st==='set'&&p.t===G.pos&&p.slot===0&&AFPLAYS[e.v]){G.call=e.v}else if(G.st==='set'&&p.t===G.pos&&(e.v==='fg'||e.v==='punt')&&G.down===4)G.call=e.v;return}
+ if(e.px!=null&&isFinite(e.px)&&Math.hypot(e.px-p.x,e.pz-p.z)<5){p.x=e.px;p.z=e.pz}
+ if(e.k==='throw'||e.k==='pass'){if(G.st!=='live'||b.hold<0||afPlayer(G,b.hold)!==p)return;if(e.k==='pass'){const T=afPlayer(G,e.tgt|0);if(!T||T.t!==p.t)return;const dist=Math.hypot(T.x-p.x,T.z-p.z),tt=clamp(dist/21,.35,1.9);afLaunch(G,p,T.x+T.vx*tt,1.4,T.z+T.vz*tt,tt);pl.target=T;b.tx=T.x+T.vx*tt;b.tz=T.z+T.vz*tt}
+  else{b.hold=-1;b.fly=true;b.x=p.x;b.y=1.9;b.z=p.z;b.vx=e.vx;b.vy=e.vy;b.vz=e.vz;b.from=afIdx(G,p);b.ft=0;pl.target=null;const tt=Math.max(.3,2*e.vy/9.8);b.tx=p.x+e.vx*tt;b.tz=p.z+e.vz*tt}
+  pl.thrown=true;pl.passer=p;if(afNear())noise(.05,.2,700);return}
+ if(e.k==='kick'){const K=p;if(!K.kick)return;if(G.st==='ko'){const kp=G.play;if(kp.kicked)return;kp.kicked=true;b.hold=-1;b.fly=true;b.x=K.x;b.z=K.z;b.y=.3;b.vx=e.vx;b.vy=e.vy;b.vz=e.vz;b.tx=b.x+e.vx*3.5;b.tz=b.z+e.vz*3.5;afKickSound();return}
+  if(pl&&(pl.kind==='fg'||pl.kind==='pat'||pl.kind==='punt')&&!pl.kicked&&G.t>pl.kt-.3){pl.kicked=true;b.hold=-1;b.fly=true;b.x=K.x;b.z=K.z;b.y=pl.kind==='punt'?1.1:.3;b.vx=e.vx;b.vy=e.vy;b.vz=e.vz;const tt=2*e.vy/9.8;b.tx=b.x+e.vx*tt;b.tz=b.z+e.vz*tt;afKickSound()}return}
+ if(e.k==='tackle'){const c=b.hold>=0?afPlayer(G,b.hold):null;if(!c||c.t===p.t||G.st!=='live')return;if(Math.hypot(c.x-p.x,c.z-p.z)>2.4)return;if(p.cd>0)return;p.cd=.6;if(Math.random()<.64+(c.spin>0?-.25:0)){afTackled(G,c,p);if(p.hu==='me')toast('💥 Tackle!',900)}else if(p.hu==='me')toast('😬 Missed!',800);return}
+ if(e.k==='spin'){if(b.hold>=0&&afPlayer(G,b.hold)===p&&!(p.spinCd>0)){p.spin=.7;p.spinCd=3;afEvQuiet(G,`🌀 ${afPName(G,p)} spins!`)}}}
+// play calling for a human quarterback
+function afCallPanel(G){AF.callOpen=true;const fourth=G.down===4;openPanel(`🏈 Call the play — ${afDD(G)}`,`<div class="opts" style="flex-direction:column">${Object.entries(AFPLAYS).map(([k,v])=>`<button class="opt" data-c="${k}">${v}</button>`).join('')}${fourth?'<button class="opt" data-c="fg">🥅 Field goal</button><button class="opt" data-c="punt">🦵 Punt</button>':''}</div><div class="lab">If you don't pick, the coach calls it in a few seconds.</div>`,b=>b.querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>{afSend(G,{k:'play',v:el.dataset.c});if(MP.isHost||!MP.on)G.call=el.dataset.c;closePanel();AF.callOpen=false;toast(`📋 ${AFPLAYS[el.dataset.c]||el.textContent}`,1200)}));
+ setTimeout(()=>{if(AF.callOpen){AF.callOpen=false;if(document.getElementById('ptitle').textContent.startsWith('🏈 Call'))closePanel()}},6500)}
+// ---------- sync: the host sends the game, everyone else follows ----------
+function afPack(G,lite){const r=v=>Math.round(v*10);const base={d:G.day,h:G.h,a:G.a,ph:G.ph,q:G.q,c:Math.round(G.clk),sc:G.sc,to:G.to,p:G.pos,yl:r(G.yl),dn:G.down,tg:Math.round(G.togo),st:G.st,ev:G.ev.slice(-2),gl:G.gl.slice(-8).map(x=>[x[0],x[1],x[2],x[3],x[4],x[5]]),n:G.setN||0};if(lite)return Object.assign(base,{lite:1});
+ const pl=[];for(const p of G.pl.concat(G.kk))pl.push(r(p.x),r(p.z),p.hu?(p.hu==='me'?MP.myPeer:p.hu):0,p.emoT>0?p.emo:0);
+ const b=G.ball;return Object.assign(base,{sz:r(G.sz),b:[r(b.x),r(b.y),r(b.z),b.hold,b.fly?1:0],pl,kk:[G.kk[0].on?1:0,G.kk[1].on?1:0],tk:G.tick&&G.tickT>0?G.tick:0})}
+function afUnpack(S){let G=AF.G;if(!G||G.day!==S.d){G=afNewGame(S.d);if(!G)return;AF.G=G;AF.dirtyAv=true;AF.evSeen=0;AF.myTD=0}
+ if(S.h!=null&&(G.h!==S.h||G.a!==S.a)){G.h=S.h|0;G.a=S.a|0;AF.dirtyAv=true}G.remote=true;G.ph=S.ph;G.q=S.q;G.clk=S.c;G.sc=S.sc;G.to=S.to||G.to;G.pos=S.p;G.yl=S.yl/10;G.down=S.dn;G.togo=S.tg;G.st=S.st;G.setN=S.n;if(Array.isArray(S.gl))G.gl=S.gl;G.lite=!!S.lite;
+ if(!S.lite){G.sz=S.sz/10;const b=G.ball;b.tx=S.b[0]/10;b.ty=S.b[1]/10;b.tz=S.b[2]/10;b.hold=S.b[3];b.fly=!!S.b[4];const all=G.pl.concat(G.kk);for(let i=0;i<all.length;i++){const p=all[i],o=i*4;if(S.pl[o]==null)continue;p.tx=S.pl[o]/10;p.tz=S.pl[o+1]/10;const hu=S.pl[o+2];p.hu=hu?(hu===MP.myPeer?'me':hu):null;p.emo=S.pl[o+3]||null;p.emoT=p.emo?1:0}G.kk[0].on=!!S.kk[0];G.kk[1].on=!!S.kk[1];if(S.tk){G.tick=S.tk;G.tickT=1.5}}
+ if((S.ev||[]).length&&S.ev[S.ev.length-1][0]<AF.evSeen-3)AF.evSeen=0;for(const e of S.ev||[])if(e[0]>AF.evSeen){AF.evSeen=e[0];afShowEv(e[1],/TOUCHDOWN|FIELD GOAL|INTERCEPT|FUMBLE|SAFETY|HALFTIME|FINAL|SUPER BOWL|OVERTIME/.test(e[1]))}
+ {const me=MP.myPeer;if(me){const n=G.gl.filter(x=>x[3]===me&&x[5]==='TD').length;if(n>(AF.myTD||0))setTimeout(()=>toast('🏈 YOU SCORED A TOUCHDOWN! 🎉',2500),300);AF.myTD=n}}
+ if(S.ph==='ft'&&!G.ended){G.ended=1;afEnd(G)}}
+// ---------- small helpers ----------
+function afNear(){return P.pos.x>1330&&P.pos.x<1620&&P.pos.z>-110&&P.pos.z<130&&P.pos.y<80}
+function afMineTeam(G){return BFL.team>=0&&G&&(G.h===BFL.team||G.a===BFL.team)}
+function afShowEv(txt,big){AF.ticker=txt;AF.tickT=big?6:4.5;if(afNear()||afMineTeam(AF.G))toast(txt,big?3500:2400)}
+function afClock(G){if(!G)return'';if(G.ph==='walk')return'PRE-GAME';if(G.ph==='ht')return'HALFTIME';if(G.ph==='ft')return G.q>4?'FINAL/OT':'FINAL';const c=Math.max(0,Math.ceil(G.clk)),q=G.q>4?(G.q>5?'2OT':'OT'):'Q'+G.q;return`${q} ${Math.floor(c/60)}:${String(c%60).padStart(2,'0')}`}
+function afKOs(d){const ko=afKickoff(d),h=Math.floor(ko/60),m=ko%60;return`${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`}
+function afPrice(d){const w=afWeek(d);return w===21?150:w>=18?60:30}
+function afHasTicket(){return BFL.tk===day}
+function afHT(G){if(G.htShown)return;G.htShown=1;if(afMineTeam(G)&&(AF.me||afNear())){const t=G.h===BFL.team?0:1,my=G.sc[t],op=G.sc[1-t];setTimeout(()=>toast(my>op?'🗣️ Coach: "Great half! Keep the pressure on — don\'t let up!"':my<op?'🗣️ Coach: "We\'re not done! Protect the ball and finish drives!"':'🗣️ Coach: "All square. The second half is ours — let\'s go!"',4500),600)}}
+// ---------- end of a live game: record it, pay the players ----------
+function afEnd(G){const s=G.s,w=G.w,k=afKey(s,w,G.h,G.a);if(G.ended2)return;G.ended2=1;
+ const sc=G.gl.filter(x=>x[5]==='TD').map(x=>[x[0]?G.a:G.h,String(x[1]||'').split(':').slice(1).join(':')||'h',String(x[2]).slice(0,20)]).slice(0,14);
+ BFL.res[k]={hs:G.sc[0],as:G.sc[1],ot:G.q>4?1:0,sc};
+ const me=AF.me;if(me&&me.side>=0&&AF.played&&!BFL.paid[k]){BFL.paid[k]=1;const t=me.side,my=G.sc[t],op=G.sc[1-t],win=my>op;const myN=MP.myPeer||'me';
+  const tds=G.gl.filter(x=>x[5]==='TD'&&(x[3]===myN||x[3]==='me'||(!MP.on&&x[3]))).length,fgs=G.gl.filter(x=>x[5]==='FG'&&(x[3]===myN||x[3]==='me'||(!MP.on&&x[3]))).length;const S=G.stats['h:'+P.name]||{};
+  const bonus=w===21?(win?2000:500):w>=18?(win?400:100):(win?150:40);const pay=80+tds*60+fgs*30+(S.tkl||0)*10+(S.int||0)*50+bonus;P.cash+=pay;BFL.apps++;BFL.tds+=tds;BFL.fgs+=fgs;BFL.tkl+=S.tkl||0;BFL.ints+=S.int||0;BFL.yds+=Math.round((S.passY||0)+(S.rushY||0)+(S.recY||0));
+  if(w===21&&win&&!BFL.rings.includes(s)){BFL.rings.push(s);setTimeout(()=>toast('💍 SUPER BOWL CHAMPION! You earned a ring!',5000),3000)}
+  setTimeout(()=>{toast(`💵 Game check: $${pay}${tds?` (${tds} TD)`:''} — ${win?'WIN! 🎉':my===op?'tie':'loss'}`,4000);sfx.coin()},2200)}
+ afSave();AF.played=false}
+// ---------- visuals ----------
+function afCfg(ti,slot,off,ref,kick){const R=AFRO[ti]||AFRO[0],q=ref?{seed:900+slot}:kick?R.k:(off?R.off:R.def)[slot],a=avSeed(q.seed||1);if(ref){a.shirtC='#f8f9fa';a.pantsC='#1d1d1d';a.shoeC='#111111';a.hat='none';a.acc='none';if(a.shirt==='dress')a.shirt='tee';return a}
+ const T=AFT[ti];a.shirtC=off?T[2]:T[2];a.pantsC=T[3];a.shoeC='#111111';a.hat='none';a.acc='none';if(a.shirt==='dress')a.shirt='tee';return a}
+function afHelmet(a,col,mask){const h=new THREE.Mesh(AF.helG,new THREE.MeshLambertMaterial({color:col}));h.position.set(0,.12,-.03);a.head.add(h);const m=new THREE.Mesh(AF.maskG,AF.maskM);m.position.set(0,-.02,.4);a.head.add(m);a.helm=h;h.userData.noSolid=m.userData.noSolid=1}
+function afAvs(G){for(const a of AF.avs)scene.remove(a.g);AF.avs=[];const all=G.pl.concat(G.kk);
+ for(const p of all){const ti=afTeamIdx(G,p.t);const a=buildAvatar(afCfg(ti,p.slot,true,false,p.kick));afHelmet(a,AFT[ti][2]);a.g.visible=false;a.g.traverse(o=>{o.userData.noSolid=1});scene.add(a.g);a.off=null;AF.avs.push(a)}
+ AF.dirtyAv=false}
+function afRecolor(G){// players swap offense/defense names but keep team colours; only the number/rating changes, so just refresh when possession flips
+ AF.lastPos=G.pos}
+function afBallTex(){const c=document.createElement('canvas');c.width=64;c.height=32;const x=c.getContext('2d');x.fillStyle='#7b3f1d';x.fillRect(0,0,64,32);x.fillStyle='#fff';x.fillRect(6,0,3,32);x.fillRect(55,0,3,32);x.fillRect(29,13,6,6);x.fillRect(22,15,20,2);return new THREE.CanvasTexture(c)}
+function afInitVis(){const sg=new THREE.SphereGeometry(.15,12,8);sg.scale(1,1,1.75);AF.ball=new THREE.Mesh(sg,new THREE.MeshLambertMaterial({map:afBallTex()}));AF.ball.visible=false;AF.ball.userData.noSolid=1;scene.add(AF.ball);
+ AF.helG=new THREE.SphereGeometry(.5,14,10,0,TAU,0,Math.PI*.62);AF.helG.scale(1,.92,1);AF.maskG=new THREE.BoxGeometry(.46,.05,.05);AF.maskM=new THREE.MeshLambertMaterial({color:0xdee2e6});
+ // line of scrimmage (blue) and first-down line (yellow)
+ const lm=c=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.32,48),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(AFX0,.05,AFZ0);m.visible=false;m.userData.noSolid=1;scene.add(m);return m};AF.losL=lm(0x3a86ff);AF.fdL=lm(0xffd23f);
+ // the chains on the sideline
+ AF.chain=new THREE.Group();for(const dz of[0])for(const k of[0,1]){const pole=new THREE.Mesh(BOX,M(k?0xff8c42:0xff8c42));pole.scale.set(.08,1.8,.08);pole.position.set(0,.9,0);const g2=new THREE.Group();g2.add(pole);AF.chain.add(g2)}AF.chain.visible=false;scene.add(AF.chain);
+ // refs
+ AF.refs=[0,1,2].map(i=>{const a=buildAvatar(afCfg(0,i,false,true));a.g.visible=false;a.g.traverse(o=>o.userData.noSolid=1);// stripes
+  for(let k=0;k<3;k++){const s=new THREE.Mesh(BOX,M(0x111111));s.scale.set(.58,.07,.36);s.position.set(0,1.0+k*.17,0);a.g.add(s)}scene.add(a.g);return a});
+ // fans in the seats
+ const seatM=AF.seatM;if(seatM){const R=mulberry32(48484),m4=new THREE.Matrix4(),v=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3(),pts=[];for(let i=0;i<seatM.count;i++){if(R()<.42)continue;seatM.getMatrixAt(i,m4);m4.decompose(v,q,s);pts.push([v.clone(),q.clone(),R()])}
+  const bg=new THREE.BoxGeometry(.5,.62,.32);bg.translate(0,.55,.05);const hg=new THREE.BoxGeometry(.36,.36,.36);hg.translate(0,1.05,.05);
+  const mat=()=>{const m=new THREE.MeshLambertMaterial({color:0xffffff});m.onBeforeCompile=sh=>{sh.uniforms.uT=AF.fanU.t;sh.uniforms.uJ=AF.fanU.j;sh.vertexShader='uniform float uT;uniform float uJ;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*1.3+instanceMatrix[3].z*1.1;transformed.y+=abs(sin(uT*5.+ph))*uJ*(.6+.4*sin(ph*3.1));')};m.customProgramCacheKey=()=>'affans';return m};
+  const B2=new THREE.InstancedMesh(bg,mat(),pts.length),H=new THREE.InstancedMesh(hg,mat(),pts.length),c=new THREE.Color(),one=new THREE.Vector3(1,1,1),skins=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'];
+  pts.forEach(([p,qq,r],i)=>{m4.compose(p,qq,one);B2.setMatrixAt(i,m4);H.setMatrixAt(i,m4);c.set(skins[Math.floor(r*5)]);H.setColorAt(i,c);B2.setColorAt(i,c)});B2.frustumCulled=H.frustumCulled=false;B2.visible=H.visible=false;B2.userData.noSolid=H.userData.noSolid=1;scene.add(B2);scene.add(H);AF.fans={B:B2,H,pts}}
+ // cheerleaders on both sidelines
+ AF.cheer=[];for(let i=0;i<8;i++){const a=buildAvatar(Object.assign(avSeed(4400+i),{shirt:'tee',hat:'none',acc:'none'}));a.g.visible=false;a.g.traverse(o=>o.userData.noSolid=1);a.g.position.set(AFX0-30+i%4*20,0,AFZ0+(i<4?-25.6:25.6));a.g.rotation.y=i<4?0:Math.PI;scene.add(a.g);AF.cheer.push(a)}
+ // HUD + controls
+ const css=document.createElement('style');css.textContent=`#afHud{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none;font:700 15px Fredoka,system-ui,sans-serif}
+ #afHud .bug{display:flex;align-items:center;background:#14213d;color:#fff;border-radius:10px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.35)}#afHud .bug span{padding:5px 8px}#afHud .tm{min-width:44px;text-align:center}#afHud .scr{background:#fff;color:#14213d;font-size:17px}#afHud .clk{background:#ffd23f;color:#14213d}#afHud .dd{background:#3a86ff;color:#fff;font-size:13px}#afHud .ps{font-size:11px}
+ #afHud .tick{background:rgba(20,33,61,.85);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;max-width:86vw;text-align:center}
+ #afCtl{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));z-index:61;display:none;flex-direction:column;gap:8px}#afCtl button{width:74px;height:58px;border-radius:16px;border:2px solid rgba(255,255,255,.6);background:rgba(20,33,61,.8);color:#fff;font:700 13px Fredoka,system-ui,sans-serif;touch-action:none}#afCtl .pw{height:6px;border-radius:3px;background:#ffd23f;width:0}
+ #afCtl .hint{font:600 11px Fredoka,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000;text-align:center;max-width:120px}
+ #afCtl.t{right:0;bottom:0;width:0;height:0;display:block}#afCtl.t button{position:fixed;border-radius:50%;padding:0;font-size:12px;line-height:1.1}
+ #afCtl.t #afF{right:calc(100px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));width:76px;height:76px;background:rgba(230,57,70,.88)}
+ #afCtl.t #afQ{right:calc(104px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom));width:64px;height:64px;background:rgba(6,214,160,.88);color:#14213d}
+ #afCtl.t #afR{right:calc(184px + env(safe-area-inset-right));bottom:calc(38px + env(safe-area-inset-bottom));width:64px;height:64px}
+ #afCtl.t #afX{right:calc(186px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom));width:58px;height:40px;border-radius:12px;font-size:10px}
+ #afCtl.t .pw{position:fixed;right:calc(101px + env(safe-area-inset-right));bottom:calc(114px + env(safe-area-inset-bottom));height:5px}
+ body.afplay #useB,body.afplay #atkB{display:none!important}`;document.head.appendChild(css);
+ const h=document.createElement('div');h.id='afHud';h.innerHTML='<div class="bug"><span class="tm" id="afH"></span><span class="scr" id="afS"></span><span class="tm" id="afA"></span><span class="clk" id="afC"></span><span class="dd" id="afD"></span></div><div class="tick" id="afT" style="display:none"></div>';document.body.appendChild(h);AF.hud=h;
+ const c=document.createElement('div');c.id='afCtl';c.innerHTML=`<div class="pw" id="afPw"></div><button id="afF">🏈<br>THROW</button><button id="afQ">🎯<br>PASS</button><button id="afR">💥<br>TACKLE</button>${isTouch?'':'<div class="hint" id="afHint">F throw/kick (hold) · Q pass to who you look at · R tackle</div>'}<button id="afX" style="height:36px;font-size:11px">🚪 Leave</button>`;document.body.appendChild(c);AF.ctl=c;
+ const K=AF.throwK,down=e=>{e&&e.preventDefault();K.down=true;K.hold=0},up=e=>{e&&e.preventDefault();if(!K.down)return;K.down=false;afMyAct('shoot',Math.min(1,K.hold));K.hold=0};
+ $('afF').addEventListener('pointerdown',down);$('afF').addEventListener('pointerup',up);$('afF').addEventListener('pointerleave',up);$('afQ').addEventListener('pointerdown',e=>{e.preventDefault();afMyAct('pass')});$('afR').addEventListener('pointerdown',e=>{e.preventDefault();afMyAct('tackle')});
+ $('afX').onclick=()=>{afLeave();toast('🚪 You left the game — the AI takes your spot.',2000)};
+ addEventListener('keydown',e=>{if(!AF.me)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;const k=e.key.toLowerCase();if(k==='f'){if(!e.repeat)down();e.stopImmediatePropagation();e.preventDefault()}else if(k==='q'){afMyAct('pass');e.stopImmediatePropagation();e.preventDefault()}else if(k==='r'){afMyAct('tackle');e.stopImmediatePropagation();e.preventDefault()}},true);
+ addEventListener('keyup',e=>{if(!AF.me)return;if(e.key.toLowerCase()==='f'){up();e.stopImmediatePropagation()}},true);
+ renderer.domElement.addEventListener('pointerdown',e=>{if(AF.me&&!isTouch&&e.button===0&&!P.eq)down()},true);addEventListener('pointerup',e=>{if(AF.me&&!isTouch&&e.button===0&&K.down)up()},true)}
+function afCtl(on){const c=AF.ctl;c.classList.toggle('t',!!isTouch);c.style.display=on?(isTouch?'block':'flex'):'none';document.body.classList.toggle('afplay',!!on)}
+function afCtlLabels(G){const me=AF.mySlot,b=G&&G.ball;if(!me){$('afF').innerHTML='🏈<br>—';return}const hold=b&&b.hold>=0&&afPlayer(G,b.hold)===me;
+ const f=me.kick?'🦵<br>KICK':'🏈<br>THROW',q=hold?(me.slot===0&&me.t===G.pos?'🎯<br>PASS':'🌀<br>SPIN'):'💥<br>TACKLE';if(AF.lblF!==f){AF.lblF=f;$('afF').innerHTML=f}if(AF.lblQ!==q){AF.lblQ=q;$('afQ').innerHTML=q}}
+function afBoard(G){const key=G?`${G.h}|${G.a}|${G.sc}|${afClock(G)}|${G.down}|${Math.round(G.yl)}|${AF.ticker.slice(0,40)}`:'idle'+day+'|'+Object.keys(BFL.res).length;if(key===AF.sbKey||!AF.jumbo)return;AF.sbKey=key;
+ const c=document.createElement('canvas');c.width=768;c.height=264;const x=c.getContext('2d');x.fillStyle='#0b132b';x.fillRect(0,0,768,264);x.textAlign='center';x.textBaseline='middle';
+ if(G){const H=AFT[G.h],A=AFT[G.a];x.fillStyle=H[2];x.fillRect(0,0,240,150);x.fillStyle=A[2];x.fillRect(528,0,240,150);x.fillStyle='#fff';x.font='bold 64px Fredoka, sans-serif';x.fillText(H[1],120,58);x.fillText(A[1],648,58);x.font='bold 90px Fredoka, sans-serif';x.fillText(G.sc[0],120,118);x.fillText(G.sc[1],648,118);
+  x.fillStyle='#ffd23f';x.font='bold 50px Fredoka, sans-serif';x.fillText(afClock(G),384,56);x.font='bold 30px Fredoka, sans-serif';x.fillStyle='#fff';if(G.ph==='game')x.fillText((G.pos===0?'◀ ':'')+afDD(G)+(G.pos===1?' ▶':''),384,112);
+  x.fillStyle='#a8dadc';x.font='24px Fredoka, sans-serif';x.fillText(`TO: ${'●'.repeat(G.to[0])}   ${afWkName(G.w)}   TO: ${'●'.repeat(G.to[1])}`,384,180);x.fillStyle='#fff';x.font='26px Fredoka, sans-serif';x.fillText((AF.tickT>0?AF.ticker:'🏈 Blockhaven Football League').slice(0,52),384,230)}
+ else{const L=afLiveGame(day),s=afSeason(day),w=afWeek(day);x.fillStyle='#ffd23f';x.font='bold 40px Fredoka, sans-serif';x.fillText(`🏈 BFL SEASON ${s} · ${afWkName(w).toUpperCase()}`,384,50);x.fillStyle='#fff';x.font='bold 52px Fredoka, sans-serif';
+  if(L){const r=BFL.res[afKey(s,w,L[0],L[1])];x.fillText(r?`FINAL  ${AFT[L[0]][1]} ${r.hs} - ${r.as} ${AFT[L[1]][1]}`:`${AFT[L[0]][1]}  vs  ${AFT[L[1]][1]}`,384,130);x.font='28px Fredoka, sans-serif';x.fillStyle='#a8dadc';x.fillText(r?'Next game tomorrow':`Kickoff ${afKOs(day)} · Tickets $${afPrice(day)}`,384,200)}
+  else{x.fillText('Offseason',384,130)}}
+ const t=new THREE.CanvasTexture(c);for(const s of AF.jumbo){if(s.material.map)s.material.map.dispose();s.material.map=t;s.material.color&&s.material.color.set(0xffffff);s.material.needsUpdate=true}}
+function afRender(G,dt){const show=!!G&&G.ph!=='done'&&!G.lite&&Math.hypot(P.pos.x-AFX0,P.pos.z-AFZ0)<300&&P.pos.y<200;AF.ball.visible=show&&G.ph==='game';for(const r of AF.refs)r.g.visible=show;for(const a of AF.cheer)a.g.visible=show;if(AF.fans){AF.fans.B.visible=AF.fans.H.visible=show}
+ AF.losL.visible=AF.fdL.visible=show&&G.ph==='game'&&(G.st==='set'||G.st==='dead'||G.st==='live')&&!(G.play&&G.play.kind==='ret')&&G.st!=='ko';
+ if(!G){for(const a of AF.avs)a.g.visible=false;return}if(AF.dirtyAv||AF.avs.length!==24||AF.avKey!==G.h*40+G.a){AF.avKey=G.h*40+G.a;afAvs(G)}const t=performance.now()/1000,all=G.pl.concat(G.kk);
+ all.forEach((p,i)=>{const a=AF.avs[i];if(G.remote&&p.tx!=null){const k=Math.min(1,dt*8),ox=p.x,oz=p.z;if(p.hu!=='me'){const far=Math.hypot(p.tx-p.x,p.tz-p.z)>12;p.x=far?p.tx:p.x+(p.tx-p.x)*k;p.z=far?p.tz:p.z+(p.tz-p.z)*k}const vx=(p.x-ox)/Math.max(dt,.001),vz=(p.z-oz)/Math.max(dt,.001);p.vx=vx;p.vz=vz;if(Math.hypot(vx,vz)>.6)p.fy=Math.atan2(vx,vz)}
+  const vis=show&&!p.hu&&(!p.kick||p.on);a.g.visible=vis;if(!vis)return;a.g.position.set(p.x,0,p.z);a.g.rotation.y+=((p.fy-a.g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*10);const sp=Math.hypot(p.vx||0,p.vz||0);
+  try{animAvatar(a,t+i*.37,G.ph==='walk'?2:Math.min(sp,9),p.emoT>0?p.emo:null)}catch(e){}});
+ const b=G.ball;if(G.remote&&b.tx!=null){const k=Math.min(1,dt*12);b.x+=(b.tx-b.x)*k;b.y+=(b.ty-b.y)*k;b.z+=(b.tz-b.z)*k}
+ {let bx=b.x,by=b.y,bz=b.z;const o=b.hold>=0?afPlayer(G,b.hold):null;if(o){if(o.hu==='me'){bx=P.pos.x-Math.sin(P.yaw)*.35;bz=P.pos.z-Math.cos(P.yaw)*.35;by=1.05}else if(o.hu){const rr=MP.remotes.get(o.hu);if(rr&&rr.av){const q=rr.av.g.position;bx=q.x;bz=q.z;by=1.05}}else{const av=AF.avs[afIdx(G,o)];if(av&&av.g.visible){bx=av.g.position.x+Math.sin(av.g.rotation.y)*.3;bz=av.g.position.z+Math.cos(av.g.rotation.y)*.3;by=1.05}}}
+  const D=AF.bDisp||(AF.bDisp={x:bx,y:by,z:bz});const jump=Math.hypot(bx-D.x,bz-D.z)>5;const k=jump?1:Math.min(1,dt*(o?25:16));D.x+=(bx-D.x)*k;D.y+=(by-D.y)*k;D.z+=(bz-D.z)*k;AF.ball.position.set(D.x,Math.max(.15,D.y),D.z);
+  const fl=!o&&(b.fly||!G.remote&&b.vx);if(fl){const v=new THREE.Vector3(b.vx||0,b.vy||0,b.vz||0);if(G.remote){v.set(b.x-(AF.pb||b).x,b.y-(AF.pb||b).y,b.z-(AF.pb||b).z)}if(v.lengthSq()>1e-5)AF.ball.lookAt(AF.ball.position.clone().add(v))}else AF.ball.rotation.set(0,o?o.fy:0,0);AF.pb={x:b.x,y:b.y,z:b.z}}
+ if(G.ph==='game'){const off=G.pos,los=afX(G,off,G.yl),fd=afX(G,off,Math.min(100,G.yl+G.togo));AF.losL.position.x=los;AF.fdL.position.x=fd;AF.fdL.visible=AF.fdL.visible&&G.yl+G.togo<100}
+ // end zones in the team colours (the home team defends the west end in Q1)
+ if(AF.ezKey!==G.h*40+G.a){AF.ezKey=G.h*40+G.a;AF.ez[0].material.color.set(AFT[G.h][2]);AF.ez[1].material.color.set(AFT[G.a][2])}
+ // refs follow the play
+ const R=AF.refs,rx=clamp(b.x,AFX0-AFEL,AFX0+AFEL),pos=[[rx+(afDir(G,G.pos)>0?-9:9),AFZ0],[rx,AFZ0-24.8],[rx,AFZ0+24.8]];R.forEach((r,i)=>{r.g.position.x+=(pos[i][0]-r.g.position.x)*Math.min(1,dt*1.6);r.g.position.z+=(pos[i][1]-r.g.position.z)*Math.min(1,dt*1.6);r.g.lookAt(b.x,0,b.z);try{animAvatar(r,t+i,G.st==='live'?3:0,null)}catch(e){}});
+ AF.cheer.forEach((a,i)=>{try{animAvatar(a,t+i*.5,0,['floss','dab','victory','floss'][i%4])}catch(e){}});
+ AF.fanU.t.value=t;if(AF.fans&&AF.fanCol!==G.h*40+G.a){AF.fanCol=G.h*40+G.a;const c=new THREE.Color();AF.fans.pts.forEach(([p,q,rr],i)=>{const home=rr<.62;c.set(AFT[home?G.h:G.a][rr%.1<.07?2:3]);AF.fans.B.setColorAt(i,c)});AF.fans.B.instanceColor.needsUpdate=true}}
+// ---------- league office ----------
+function afBuyTicket(){if(afHasTicket()){toast('🎟️ You already have a ticket for today!');return}const pr=afPrice(day);if(buy(pr,`🎟️ Ticket bought! Enjoy the game.`)){BFL.tk=day;afSave();afOffice()}}
+function afCanPlay(){const G=AF.G;return BFL.team>=0&&!AF.me&&!!G&&Math.abs(G.day-day)<=1&&afMineTeam(G)&&G.ph!=='ft'}
+function afPlayNow(){const G=AF.G;if(!afCanPlay()){toast('🏈 Your team isn\'t playing right now.');return}closePanel();const side=G.h===BFL.team?0:1;AF.me={side,pos:BFL.pos};AF.played=true;try{leaveVehicles&&leaveVehicles()}catch(e){}AF.eq0=P.eq;P.eq=null;try{renderHotbar()}catch(e){}
+ P.pos.set(AFX0+(side?16:-16),0,AFZ0+27.5);afCtl(true);if(!MP.on||MP.isHost)afAssignHumans(G);toast(`🏈 You're suited up as ${AFPOS[BFL.pos]} #${BFL.num}! ${isTouch?'Buttons: throw/kick, pass, tackle.':'F = throw/kick (hold for power) · Q = pass to who you look at / spin · R = tackle'}`,4500)}
+function afLeave(){AF.me=null;AF.mySlot=null;afCtl(false);if(AF.eq0!==undefined){P.eq=AF.eq0;AF.eq0=undefined;try{renderHotbar()}catch(e){}}const G=AF.G;if(G&&!G.remote)for(const p of afAll(G))if(p.hu==='me')p.hu=null}
+function afLeaders(s){const C={};const add=(t,u,n)=>{const k=t+'|'+n;(C[k]||(C[k]={t,n,td:0})).td++};const S=afSchedule(s);if(!S)return[];
+ for(let w=0;w<22;w++){if(!afDone(s,w))continue;const games=w<18?S.W[w]:afPlayoffGames(s,w);for(const[h,a]of games){const k=afKey(s,w,h,a),L=BFL.res[k];if(L&&Array.isArray(L.sc)){for(const x of L.sc)add(x[0],x[1],x[2]);continue}const r=afRes(s,w,h,a,w>=18);for(const[t,n]of[[h,r.htd],[a,r.atd]]){afScorers(k,t,n||0).forEach(sl=>add(t,'o:'+sl,AFRO[t].off[sl].n))}}}
+ const L=Object.values(C).sort((a,b)=>b.td-a.td||a.n.localeCompare(b.n));const top=L.slice(0,8).map((x,i)=>Object.assign({r:i+1},x));L.forEach((x,i)=>{if(i>=8&&x.n===P.name)top.push(Object.assign({r:i+1},x))});return top}
+function afOffice(tab){tab=tab||AF.tab||'home';AF.tab=tab;const s=afSeason(day),w=afWeek(day),L=afLiveGame(day),G=AF.G;
+ const live=G&&G.ph!=='ft'&&G.day===day?`<div class="lab" style="font-size:17px">🔴 LIVE ${afClock(G)} — <b>${AFT[G.h][1]} ${G.sc[0]}–${G.sc[1]} ${AFT[G.a][1]}</b>${G.ph==='game'?' · '+afDD(G):''}</div>`:'';
+ const tabs=`<div class="opts">${[['home','🏟️ Today'],['std','📊 Standings'],['po','🏆 Playoffs'],['sch','📅 Schedule'],['lead','⭐ Leaders']].map(([k,v])=>`<button class="opt" data-tab="${k}" style="${tab===k?'background:#ffd23f;color:#14213d':''}">${v}</button>`).join('')}</div>`;
+ let body='';const T=afStand(s,17),rec=i=>{const x=T[i];return`${x.W}-${x.L}${x.T?'-'+x.T:''}`},nm=i=>`${AFT[i][4]} ${AFT[i][0]}`,me=i=>i===BFL.team?'background:rgba(255,210,63,.25)':'';
+ if(tab==='home'){body=`${live}<div class="lab">📅 Season ${s} · <b>${afWkName(w)}</b> · Today's game at Skyline Stadium: ${L?`<b>${nm(L[0])} vs ${nm(L[1])}</b> · Kickoff ${afKOs(day)}`:'none'}</div>
+  <div class="opts"><button class="opt" data-a="tk">${afHasTicket()?'🎟️ Ticket ✓ (today)':`🎟️ Buy ticket — $${afPrice(day)}`}</button>${BFL.team>=0?`<button class="opt" data-a="team">🏈 My team: ${AFT[BFL.team][4]} ${AFT[BFL.team][1]} (#${BFL.num} ${BFL.pos})</button>`:'<button class="opt" data-a="join">✍️ Join a team</button>'}${afCanPlay()?'<button class="opt" data-a="play" style="background:#06d6a0;color:#14213d">🏃 PLAY in today\'s game</button>':''}</div>
+  <div class="lab"><b>${afWkName(w)} games</b></div>${afWeekGames(day).map(([h,a])=>{const k=afKey(s,w,h,a),isL=L&&L[0]===h&&L[1]===a,d=afDone(s,w),r=d?afRes(s,w,h,a,w>=18):null;return`<div class="lab">${isL?'🏟️ ':''}${AFT[a][1]} ${r?`<b>${r.as}</b>`:''} @ ${AFT[h][1]} ${r?`<b>${r.hs}</b>${r.ot?' (OT)':''} · FINAL`:isL?'· '+afKOs(day)+' (live here)':'· tonight'}</div>`}).join('')||'<div class="lab">No games today.</div>'}
+  ${BFL.team>=0?`<div class="lab">Your career: ${BFL.apps} games · ${BFL.tds} TD · ${BFL.fgs} FG · ${BFL.tkl} tackles · ${BFL.ints} INT · ${BFL.yds} yards${BFL.rings.length?' · 💍'.repeat(BFL.rings.length):''}</div>`:''}
+  <div class="lab" style="opacity:.75">How the season works: 18 regular-season weeks (17 games + a bye), then 7 teams per conference make the playoffs — 4 division winners + 3 wild cards. The #1 seed gets a bye. Wild Card → Divisional → Conference Championships → 🏆 Super Bowl. Each in-game day is one week.</div>`}
+ if(tab==='std'){body=[0,1].map(c=>`<div class="lab"><b>${AFCONFN[c]} (${AFCONF[c]})</b></div>`+[0,1,2,3].map(d=>`<div class="lab" style="opacity:.75">${AFCONF[c]} ${AFDIV[d]}</div><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="opacity:.7"><td>Team</td><td>W-L-T</td><td>PF</td><td>PA</td><td>Div</td></tr>${afSort(afDivOf(c,d).map(t=>T[t])).map(x=>`<tr style="${me(x.i)}"><td>${nm(x.i)}</td><td>${rec(x.i)}</td><td>${x.PF}</td><td>${x.PA}</td><td>${x.dW}-${x.dL}</td></tr>`).join('')}</table>`).join('')).join('')}
+ if(tab==='po'){const seeds=afSeeds(s);body=`<div class="lab">${w<18?'📈 Playoff picture if the season ended today:':'🏆 Playoff seeds:'}</div>`+[0,1].map(c=>`<div class="lab"><b>${AFCONF[c]}</b></div>${seeds[c].map((t,i)=>`<div class="lab" style="${me(t)}">${i+1}. ${nm(t)} (${rec(t)})${i===0?' — bye':i<4?' — division winner':' — wild card'}</div>`).join('')}`).join('');
+  for(let pw=18;pw<=21;pw++){if(w<pw&&!(pw===18&&w>=17))break;const gs=afPlayoffGames(s,pw);body+=`<div class="lab"><b>${afWkName(pw)}</b></div>`+gs.map(([h,a])=>{const d=afDone(s,pw),r=d?afRes(s,pw,h,a,true):null;return`<div class="lab">${AFT[a][1]} ${r?`<b>${r.as}</b>`:''} @ ${AFT[h][1]} ${r?`<b>${r.hs}</b>${r.ot?' (OT)':''}`:''}${pw===21?' 🏆':''}</div>`}).join('')}
+  if(w===21&&afDone(s,21)){const[h,a]=afPlayoffGames(s,21)[0],r=afRes(s,21,h,a,true);body+=`<div class="lab" style="font-size:17px">🏆 Super Bowl champions: <b>${nm(r.hs>r.as?h:a)}</b></div>`}}
+ if(tab==='sch'){const tm=BFL.team>=0?BFL.team:(L?L[0]:0),S=afSchedule(s);body=`<div class="lab"><b>${nm(tm)} — Season ${s}</b> (${rec(tm)})</div>`;for(let ww=0;ww<18;ww++){const g=S.W[ww].find(x=>x[0]===tm||x[1]===tm);if(!g){body+=`<div class="lab">Week ${ww+1}: bye</div>`;continue}const home=g[0]===tm,op=home?g[1]:g[0],d=afDone(s,ww),r=d?afRes(s,ww,g[0],g[1],false):null;let res='';if(r){const my=home?r.hs:r.as,o=home?r.as:r.hs;res=` — <b>${my>o?'W':my<o?'L':'T'} ${my}-${o}</b>`}body+=`<div class="lab" style="${ww===w?'background:rgba(255,210,63,.25)':''}">Week ${ww+1}: ${home?'vs':'@'} ${nm(op)}${res}</div>`}}
+ if(tab==='lead'){const Lx=afLeaders(s);body=`<div class="lab"><b>Touchdown leaders</b></div>`+(Lx.length?Lx.map(p=>`<div class="lab">${p.r===9||p.r>9&&!Lx.some(q=>q.r===p.r-1)?'⋯<br>':''}${p.r}. ${p.n} (${AFT[p.t]?AFT[p.t][1]:''}) — ${p.td} 🏈</div>`).join(''):'<div class="lab">No touchdowns yet this season.</div>')}
+ openPanel(`🏈 Blockhaven Football League`,tabs+body,b=>{b.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>afOffice(el.dataset.tab));b.querySelectorAll('[data-a]').forEach(el=>el.onclick=()=>{const a=el.dataset.a;if(a==='tk')afBuyTicket();if(a==='join'||a==='team')afJoinPanel();if(a==='play')afPlayNow()})})}
+function afJoinPanel(){openPanel('🏈 Join a BFL team',`<div class="lab">Sign for a team and play in their live games at Skyline Stadium. Pay per game: $80, +$60 a touchdown, +$30 a field goal, +$10 a tackle, +$50 an interception, plus a win bonus (bigger in the playoffs — $2,000 for winning the Super Bowl!).</div>
+ <div class="grid">${AFT.map((t,i)=>`<button class="it" data-t="${i}" style="${BFL.team===i?'outline:3px solid #ffd23f':''}">${t[4]} ${t[0]}<small>${AFCONF[afConf(i)]} ${AFDIV[afDv(i)]} · OFF ${AFR[i].o} DEF ${AFR[i].d}</small></button>`).join('')}</div>
+ <div class="lab">Choose your position</div><div class="opts">${Object.entries(AFPOS).map(([k,v])=>`<button class="opt" data-p="${k}" style="${BFL.pos===k?'background:#ffd23f;color:#14213d':''}">${v}</button>`).join('')}</div>
+ <div class="lab" style="opacity:.75">Offense (QB, RB, WR, TE, OL) plays when your team has the ball; defense (DL, LB, CB, S) when they don't; the kicker comes on for kickoffs, punts, field goals and extra points. Off the field you wait on the sideline.</div>
+ ${BFL.team>=0?'<div class="opts"><button class="opt" data-q="1">🚪 Leave my team</button></div>':''}`,b=>{const num=p=>({QB:7,RB:28,WR:11,TE:87,OL:72,DL:94,LB:52,CB:24,S:33,K:3})[p];
+  b.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{BFL.team=+el.dataset.t;BFL.num=num(BFL.pos);afSave();toast(`✍️ You signed with the ${AFT[BFL.team][0]}! ${AFT[BFL.team][4]}`,2500);afJoinPanel()});
+  b.querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>{BFL.pos=el.dataset.p;BFL.num=num(BFL.pos);afSave();afJoinPanel()});const q=b.querySelector('[data-q]');if(q)q.onclick=()=>{BFL.team=-1;afSave();afJoinPanel()}})}
+// ---------- main tick ----------
+function afMainTick(dt){if(!AF.ready)return;const host=MP.isHost||!MP.on,ko=afKickoff(day),s=afSeason(day),w=afWeek(day),L=afLiveGame(day),key=L?afKey(s,w,L[0],L[1]):null;
+ if(L&&!AF.G&&!BFL.res[key]&&gameMin>=ko-45&&gameMin<ko&&AF.warned!==day){AF.warned=day;toast(`🏈 ${afWkName(w)} kickoff soon at Skyline Stadium: ${AFT[L[1]][0]} @ ${AFT[L[0]][0]}! Tickets $${afPrice(day)}.`,4500);if(BFL.team===L[0]||BFL.team===L[1])setTimeout(()=>toast('🏈 That\'s YOUR team! Head to Skyline Stadium and open 🏈 Football League to play.',4000),2200)}
+ if(host&&L&&!AF.G&&!BFL.res[key]&&gameMin>=ko&&gameMin<ko+12*60){AF.G=afNewGame(day);AF.dirtyAv=true;AF.evSeen=0}
+ const G=AF.G;
+ if(G&&host&&!G.remote){// remote players' events
+  for(const[id,r]of MP.remotes){const Q=Array.isArray(r.afe)?r.afe:[];for(const e of Q){if(!Array.isArray(e)||!(e[0]>(r.afeSeen||0)))continue;r.afeSeen=e[0];const p=afAll(G).find(q=>q.hu===id);if(!p)continue;if(e[1]==='pass')afApply(G,p,{k:'pass',tgt:e[2]|0});else if(e[1]==='play')afApply(G,p,{k:'play',v:String(e[2])});else afApply(G,p,{k:e[1],vx:+e[2],vy:+e[3],vz:+e[4],px:e[5]!=null?+e[5]:null,pz:e[6]!=null?+e[6]:null})}}
+  for(const p of afAll(G))if(p.hu&&p.hu!=='me'){const r=MP.remotes.get(p.hu);if(!r||!r.afj)p.hu=null}
+  if(AF.me)for(const p of afAll(G))if(p.hu==='me'&&!AF.me)p.hu=null;
+  afStep(G,Math.min(dt,.05));if(G.ph==='ft'&&G.t>25){G.ph='done';AF.G=null}}
+ else if(G&&G.remote){if(performance.now()-(AF.lastRx||0)>15000)AF.G=null}
+ const g2=AF.G;
+ if(AF.me&&g2&&g2.ph!=='done'){afMyPlace(g2);afCtlLabels(g2);const K=AF.throwK;if(K.down){K.hold+=dt;$('afPw').style.width=Math.round(Math.min(1,K.hold)*74)+'px'}else $('afPw').style.width='0';
+  // a human quarterback calls the play
+  const me=AF.mySlot;if(me&&!me.kick&&me.slot===0&&me.t===g2.pos&&g2.st==='set'&&AF.callN!==g2.setN&&g2.ph==='game'&&!(g2.call==='pat')&&!g2.lite){AF.callN=g2.setN;afCallPanel(g2)}
+  if(P.inCar||Math.hypot(P.pos.x-AFX0,P.pos.z-AFZ0)>90){afLeave();toast('🚪 You left the stadium.',1800)}}
+ else if(AF.me&&(!g2||g2.ph==='done'))afLeave();
+ // tickets: no ticket, no entry while a game is on
+ if(g2&&g2.ph!=='done'&&!afHasTicket()&&!AF.me&&P.pos.x>1394&&P.pos.x<1548&&P.pos.z>-38&&P.pos.z<58&&P.pos.y<30&&!P.inCar){P.pos.set(1384,0,10);P.vy=0;if(performance.now()-(AF.tkT||0)>4000){AF.tkT=performance.now();toast(`🎟️ A game is on! You need a ticket ($${afPrice(day)}) — tap the yellow box at the gate.`,3500)}}
+ // HUD
+ if(AF.tickT>0)AF.tickT-=dt;if(g2&&g2.tickT>0){g2.tickT-=dt;if(g2.tick&&g2.tick!==AF.lastTick&&afNear()){AF.lastTick=g2.tick;AF.ticker=g2.tick;AF.tickT=2.2}}
+ const showHud=g2&&g2.ph!=='done'&&(AF.me||afNear()&&afHasTicket()||afMineTeam(g2));AF.hud.style.display=showHud?'flex':'none';
+ if(showHud){$('afH').textContent=AFT[g2.h][1];$('afH').style.borderBottom='4px solid '+AFT[g2.h][2];$('afA').textContent=AFT[g2.a][1];$('afA').style.borderBottom='4px solid '+AFT[g2.a][2];$('afS').textContent=`${g2.sc[0]} - ${g2.sc[1]}`;$('afC').textContent=afClock(g2);
+  const dd=$('afD');dd.style.display=g2.ph==='game'&&g2.st!=='ko'?'':'none';if(g2.ph==='game')dd.textContent=(g2.pos===0?'🏈◀ ':'')+afDD(g2).replace(/ at .*/,'')+(g2.pos===1?' ▶🏈':'');const tk=$('afT');tk.style.display=AF.tickT>0?'block':'none';tk.textContent=AF.ticker}
+ afBoard(g2&&g2.ph!=='done'?g2:null);afRender(g2&&g2.ph!=='done'?g2:null,dt);if(g2&&g2.ph==='ht')afHT(g2)}
+function b48Init(){afBuildStadium();afInitVis();AF.ready=true;
+ {const _o=b10Out;b10Out=function(pr){_o(pr);const G=AF.G;if(G&&MP.isHost&&!G.remote&&G.ph!=='done'){let near=false;for(const[,r]of MP.remotes){const x=r.pres&&+r.pres.x,z=r.pres&&+r.pres.z;if(isFinite(x)&&Math.hypot(x-AFX0,z-AFZ0)<300||r.afj){near=true;break}}pr.af=afPack(G,!near)}else pr.af=undefined;
+  pr.aft=MP.isHost?BFL.team:undefined;pr.afj=AF.me&&!MP.isHost&&AF.G?[BFL.team,BFL.pos,AF.G.day]:undefined;pr.afe=!MP.isHost&&AF.evQ&&AF.evQ.length?AF.evQ:undefined;
+  if(!AF.G||AF.G.ph==='done'){const s=afSeason(day),o={};const ks=Object.keys(BFL.res).filter(k=>+k.split(':')[0]===s).sort((a,b)=>+a.split(':')[1]-+b.split(':')[1]).slice(-5);for(const k of ks){const v=BFL.res[k];o[k]={hs:v.hs,as:v.as,ot:v.ot?1:0,sc:(v.sc||[]).slice(0,6)}}pr.afr=ks.length?{h:MP.isHost?1:0,r:o}:undefined}else pr.afr=undefined}}
+ {const _i=b10In;b10In=function(r,p){_i(r,p);if(!p)return;r.afj=Array.isArray(p.afj)?p.afj:null;r.afe=Array.isArray(p.afe)?p.afe:null;if(typeof p.aft==='number')AF.hostTeam=MP.isHost?null:p.aft;
+  if(p.afr&&typeof p.afr==='object'&&p.afr.r&&typeof p.afr.r==='object'){let ch=0;for(const[k,v]of Object.entries(p.afr.r)){if(!/^\d+:\d+:\d+:\d+$/.test(k)||!v||typeof v!=='object')continue;const hs=v.hs|0,as=v.as|0;if(hs<0||as<0||hs>150||as>150)continue;if(AF.G&&AF.G.ph!=='done'&&afKey(AF.G.s,AF.G.w,AF.G.h,AF.G.a)===k)continue;const mine=BFL.res[k],nv={hs,as,ot:v.ot?1:0,sc:Array.isArray(v.sc)?v.sc.slice(0,14).filter(g=>Array.isArray(g)).map(g=>[g[0]|0,String(g[1]).slice(0,8),String(g[2]).slice(0,20)]):[]};
+    if(!mine||(p.afr.h&&!MP.isHost&&(mine.hs!==hs||mine.as!==as))){BFL.res[k]=Object.assign(mine||{},nv);ch=1}}if(ch)afSave()}
+  if(p.af&&!MP.isHost&&typeof p.af==='object'&&(p.af.lite||Array.isArray(p.af.pl)&&p.af.pl.length===96)){try{AF.lastRx=performance.now();afUnpack(p.af)}catch(e){console.warn('af',e)}}}}
+ // remote pass events are queued as [seq,'pass',target]
+ Object.assign(window.__bh,{AF,BFL,AFT,AFR,AFRO,afNewGame,afStep,afOffice,afPlayNow,afMyAct,afSchedule,afSeeds,afPlayoffGames,afStand,afLiveGame,afKickoff,afSeason,afWeek,afRes,afLeaders,afPack,afUnpack,afMainTick,afSetupKickoff,afSnap,afThrow,afAll,afFinal})}
+
 /* ---------- map, presence, init, tick ---------- */
 function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<560&&P.pos.z>-850&&P.pos.z<650)return;
  c.fillStyle='#1e96d6';c.fillRect(T(-1000),T(-1650),2000*s,1300*s);
@@ -6039,12 +6655,12 @@ function b10Map(c,T,big){if(big)return;const s=T(1)-T(0);if(Math.abs(P.pos.x)<56
 function b10Badges(c,W){c.font='bold 13px sans-serif';const t='✈️ 5 more places: fly from the airport!',w=c.measureText(t).width+14;c.fillStyle='rgba(20,33,61,.85)';c.fillRect(10,W-60,w,22);c.fillStyle='#ffd23f';c.textAlign='left';c.fillText(t,17,W-44)}
 function b10Out(pr){pr.hd=P.house&&HOUSES[P.house.di]&&HOUSES[P.house.di].custom?HB.code:undefined;pr.eat=MP.eat&&Date.now()-MP.eat.id<2500?MP.eat:null}
 function b10In(r,p){const e=p.eat;if(!e||typeof e!=='object'){if(r.eatSeen===undefined)r.eatSeen=0;return}if(e.id===r.eatSeen)return;const first=r.eatSeen===undefined;r.eatSeen=e.id;if(first&&Date.now()-num(e.id)>4000)return;(()=>{if(!r.av||!ITEMS[e.k])return;p={eat:e};const L=label(`😋 ${ITEMS[p.eat.k].e}`,'#ffffff',.9);L.position.y=3.1;r.av.g.add(L);setTimeout(()=>r.av&&r.av.g.remove(L),1800);if(Math.hypot(r.av.g.position.x-P.pos.x,r.av.g.position.z-P.pos.z)<14)noise(.08,.15,1800)})()}
-function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}try{b38Init()}catch(e){console.warn('b38',e)}try{b39Init()}catch(e){console.warn('b39',e)}try{b40Init()}catch(e){console.warn('b40',e)}try{b41Init()}catch(e){console.warn('b41',e)}try{b42Init()}catch(e){console.warn('b42',e)}try{b43Init()}catch(e){console.warn('b43',e)}try{b44Init()}catch(e){console.warn('b44',e)}try{b45Init()}catch(e){console.warn('b45',e)}try{b46Init()}catch(e){console.warn('b46',e)}try{b47Init()}catch(e){console.warn('b47',e)}
+function b10Init(){buildCity();buildFarm();buildDesert();buildVolcano();buildIslet();try{b11Init()}catch(e){console.warn('b11',e)}for(const ms of[300,3000,8000])setTimeout(()=>{try{solidPass()}catch(e){console.warn('b13',e)}},ms);try{r2Init()}catch(e){console.warn('r2',e)}try{b15Init()}catch(e){console.warn('b15',e)}try{b16Init()}catch(e){console.warn('b16',e)}try{b18Init()}catch(e){console.warn('b18',e)}try{b19Init()}catch(e){console.warn('b19',e)}try{b20Init()}catch(e){console.warn('b20',e)}try{b21Init()}catch(e){console.warn('b21',e)}try{b22Init()}catch(e){console.warn('b22',e)}try{b23Init()}catch(e){console.warn('b23',e)}try{b24Init()}catch(e){console.warn('b24',e)}try{b25Init()}catch(e){console.warn('b25',e)}try{b26Init()}catch(e){console.warn('b26',e)}try{b27Init()}catch(e){console.warn('b27',e)}try{b28Init()}catch(e){console.warn('b28',e)}try{b29Init()}catch(e){console.warn('b29',e)}try{b30Init()}catch(e){console.warn('b30',e)}try{b31Init()}catch(e){console.warn('b31',e)}try{b32Init()}catch(e){console.warn('b32',e)}try{b33Init()}catch(e){console.warn('b33',e)}try{b34Init()}catch(e){console.warn('b34',e)}try{b37Init()}catch(e){console.warn('b37',e)}try{b38Init()}catch(e){console.warn('b38',e)}try{b39Init()}catch(e){console.warn('b39',e)}try{b40Init()}catch(e){console.warn('b40',e)}try{b41Init()}catch(e){console.warn('b41',e)}try{b42Init()}catch(e){console.warn('b42',e)}try{b43Init()}catch(e){console.warn('b43',e)}try{b44Init()}catch(e){console.warn('b44',e)}try{b45Init()}catch(e){console.warn('b45',e)}try{b46Init()}catch(e){console.warn('b46',e)}try{b47Init()}catch(e){console.warn('b47',e)}try{b48Init()}catch(e){console.warn('b48',e)}
  for(const a of AREAS){if(a.n==='Paradise Island'){a.tp={x:-40,z:-528};a.icon='🏝️'}else if(a.n==='Blockhaven Airport'){a.tp={x:390,z:-82};a.icon='✈️'}else if(a.n==='Blockhaven Peaks'){a.tp={x:24,z:324};a.icon='⛷️'}}
  if(typeof PLACES!=='undefined'&&PLACES){for(const a of AREAS.slice(-5))if(!PLACES.some(p=>p.n===a.n))PLACES.push({n:a.n,x:a.tp.x,z:a.tp.z})}mapLabelCache=null}
 function b10Tick(dt){{const alt=P.pos.y-Math.max(0,terrainH(P.pos.x,P.pos.z));if(alt>30&&scene.fog){const f=Math.min(650,scene.fog.far+alt*2.2);scene.fog.far=f;scene.fog.near=Math.max(scene.fog.near,f*.45)}}const nt=isNight();if(nt!==B10.nt){B10.nt=nt;for(const m of B10.winMats)m.emissive.setHex(nt?0xc9b27a:0x000000)}
  const t=performance.now();if(B10.blink)for(const b of B10.blink)b.visible=Math.floor(t/700)%2===0;
- carTick(dt);b11Tick(dt);b12Tick();b13Tick(dt);spaceTick(dt);uwTick(dt);try{b20Tick(dt)}catch(e){}try{famTick(dt)}catch(e){}try{wxTick(dt)}catch(e){if(!window.__wxe){window.__wxe=1;console.warn('wx',e)}}try{snTick(dt)}catch(e){if(!window.__snt){window.__snt=1;console.warn('snt',e)}}try{sunShTick(dt)}catch(e){if(!window.__sse){window.__sse=1;console.warn('ssh',e)}}try{wvTick(dt)}catch(e){if(!window.__wve){window.__wve=1;console.warn('wv',e)}}try{wx2Tick(dt)}catch(e){if(!window.__w2e){window.__w2e=1;console.warn('wx2',e)}}try{wndTick(dt)}catch(e){if(!window.__wne){window.__wne=1;console.warn('wnd',e)}}try{ilTick(dt)}catch(e){if(!window.__ile){window.__ile=1;console.warn('il',e)}}try{fxTick(dt)}catch(e){if(!window.__fxe){window.__fxe=1;console.warn('fx',e)}}try{fbTick(dt)}catch(e){if(!window.__fbe){window.__fbe=1;console.warn('fb',e)}}try{petCarTick(dt)}catch(e){if(!window.__pce){window.__pce=1;console.warn('petcar',e)}}try{ccTick(dt)}catch(e){if(!window.__cce){window.__cce=1;console.warn('cc',e)}}try{rtTick(dt)}catch(e){if(!window.__rte){window.__rte=1;console.warn('rt',e)}}try{tbTick(dt)}catch(e){if(!window.__tbe){window.__tbe=1;console.warn('tb',e)}}try{agTick(dt)}catch(e){if(!window.__age){window.__age=1;console.warn('ag',e)}}try{skTick(dt)}catch(e){if(!window.__ske){window.__ske=1;console.warn('sk',e)}}try{hoTick(dt)}catch(e){if(!window.__hoe){window.__hoe=1;console.warn('ho',e)}}try{fdTick(dt)}catch(e){if(!window.__fde){window.__fde=1;console.warn('fd',e)}}try{pcTick(dt);hzTick(dt)}catch(e){if(!window.__pce){window.__pce=1;console.warn('pc',e)}}
+ carTick(dt);b11Tick(dt);b12Tick();b13Tick(dt);spaceTick(dt);uwTick(dt);try{b20Tick(dt)}catch(e){}try{famTick(dt)}catch(e){}try{wxTick(dt)}catch(e){if(!window.__wxe){window.__wxe=1;console.warn('wx',e)}}try{snTick(dt)}catch(e){if(!window.__snt){window.__snt=1;console.warn('snt',e)}}try{sunShTick(dt)}catch(e){if(!window.__sse){window.__sse=1;console.warn('ssh',e)}}try{wvTick(dt)}catch(e){if(!window.__wve){window.__wve=1;console.warn('wv',e)}}try{wx2Tick(dt)}catch(e){if(!window.__w2e){window.__w2e=1;console.warn('wx2',e)}}try{wndTick(dt)}catch(e){if(!window.__wne){window.__wne=1;console.warn('wnd',e)}}try{ilTick(dt)}catch(e){if(!window.__ile){window.__ile=1;console.warn('il',e)}}try{fxTick(dt)}catch(e){if(!window.__fxe){window.__fxe=1;console.warn('fx',e)}}try{fbTick(dt)}catch(e){if(!window.__fbe){window.__fbe=1;console.warn('fb',e)}}try{petCarTick(dt)}catch(e){if(!window.__pce){window.__pce=1;console.warn('petcar',e)}}try{afMainTick(dt)}catch(e){if(!window.__afe){window.__afe=1;console.warn('aftick',e)}}try{ccTick(dt)}catch(e){if(!window.__cce){window.__cce=1;console.warn('cc',e)}}try{rtTick(dt)}catch(e){if(!window.__rte){window.__rte=1;console.warn('rt',e)}}try{tbTick(dt)}catch(e){if(!window.__tbe){window.__tbe=1;console.warn('tb',e)}}try{agTick(dt)}catch(e){if(!window.__age){window.__age=1;console.warn('ag',e)}}try{skTick(dt)}catch(e){if(!window.__ske){window.__ske=1;console.warn('sk',e)}}try{hoTick(dt)}catch(e){if(!window.__hoe){window.__hoe=1;console.warn('ho',e)}}try{fdTick(dt)}catch(e){if(!window.__fde){window.__fde=1;console.warn('fd',e)}}try{pcTick(dt);hzTick(dt)}catch(e){if(!window.__pce){window.__pce=1;console.warn('pc',e)}}
  for(const o of B10.cows){if(!o.g.parent.visible)continue;walkLoop([o],o.pts,.7,dt)}for(const o of B10.camels){if(!o.g.parent.visible)continue;walkLoop([o],o.pts,1.6,dt)}}
 
 const HEX=/^#[0-9a-fA-F]{6}$/;
