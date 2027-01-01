@@ -7,10 +7,50 @@ const MAX_MSG = 64 * 1024;      // biggest single message
 const MAX_PEERS = 30;           // players per room
 const rooms = new Map();        // room -> Map(peer -> { ws, state })
 
+// --- leaderboards (kept in memory; players' games re-send the last board they saw, so it survives restarts) ---
+const LB_KEYS = ['cash', 'goals', 'tds', 'pts'];
+const lb = {}; for (const k of LB_KEYS) lb[k] = new Map(); // name -> value
+function lbAdd(name, k, v) {
+  name = String(name || '').replace(/[<>]/g, '').trim().slice(0, 14); v = Math.floor(Number(v));
+  if (!name || !LB_KEYS.includes(k) || !isFinite(v) || v <= 0 || v > 1e9) return;
+  const m = lb[k]; if (!m.has(name) || m.get(name) < v) m.set(name, v);
+  if (m.size > 300) { const low = [...m.entries()].sort((a, b) => a[1] - b[1]).slice(0, m.size - 300); for (const [n] of low) m.delete(n); }
+}
+function lbTop() { const o = {}; for (const k of LB_KEYS) o[k] = [...lb[k].entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([n, v]) => ({ n, v })); return o; }
+function send200(res, obj) { res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' }); res.end(JSON.stringify(obj)); }
+
 const server = http.createServer((req, res) => {
+  const url = (req.url || '/').split('?')[0];
+  if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST' }); return res.end(); }
+  // public rooms: only rooms where someone switched on "list my room"
+  if (url === '/rooms') {
+    const out = [];
+    for (const [code, R] of rooms) {
+      let pub = null;
+      for (const o of R.values()) if (o.state.pub === '1') { pub = o; break; }
+      if (!pub) continue;
+      let host = ''; try { host = JSON.parse(o2s(pub.state.pubn)); } catch { host = ''; }
+      out.push({ code, n: R.size, host: String(host || '').slice(0, 14) });
+    }
+    return send200(res, { rooms: out.sort((a, b) => b.n - a.n).slice(0, 40) });
+  }
+  if (url === '/lb' && req.method === 'GET') return send200(res, lbTop());
+  if (url === '/lb' && req.method === 'POST') {
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 20000) req.destroy(); });
+    req.on('end', () => {
+      try { const m = JSON.parse(body);
+        if (m && m.me) for (const k of LB_KEYS) lbAdd(m.me.n, k, m.me[k]);
+        if (m && m.seed) for (const k of LB_KEYS) if (Array.isArray(m.seed[k])) for (const e of m.seed[k].slice(0, 20)) if (e) lbAdd(e.n, k, e.v);
+      } catch {}
+      send200(res, lbTop());
+    });
+    return;
+  }
   res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
   res.end('Blockhaven server is awake. Rooms: ' + rooms.size);
 });
+function o2s(v) { return typeof v === 'string' ? v : JSON.stringify(v || ''); }
 
 const wss = new WebSocketServer({ server, maxPayload: MAX_MSG });
 
