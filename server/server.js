@@ -17,6 +17,33 @@ function lbAdd(name, k, v) {
   if (m.size > 300) { const low = [...m.entries()].sort((a, b) => a[1] - b[1]).slice(0, m.size - 300); for (const [n] of low) m.delete(n); }
 }
 function lbTop() { const o = {}; for (const k of LB_KEYS) o[k] = [...lb[k].entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([n, v]) => ({ n, v })); return o; }
+// --- player-made minigames (in memory; creators' games re-send their own games, so they come back after restarts) ---
+const MG = new Map(); // id -> { id, key, name, by, mode, code, n, up, plays, t }
+const MG_MODES = ['obby', 'race', 'hide', 'deathrun', 'coins'];
+function mgClean(m) {
+  if (!m || typeof m.code !== 'string' || m.code.length > 24000 || m.code.length < 8) return null;
+  const name = String(m.name || '').replace(/[<>]/g, '').trim().slice(0, 28), by = String(m.by || '').replace(/[<>]/g, '').trim().slice(0, 14);
+  const mode = MG_MODES.includes(m.mode) ? m.mode : 'obby', key = String(m.key || '').slice(0, 40);
+  if (!name || !key) return null;
+  return { name, by, mode, key, code: m.code, n: Math.max(0, Math.min(999, Math.floor(Number(m.n) || 0))) };
+}
+function mgPut(m, id) {
+  const c = mgClean(m); if (!c) return null;
+  id = String(id || m.id || '').replace(/[^a-z0-9]/gi, '').slice(0, 12);
+  const old = id && MG.get(id);
+  if (old && old.key !== c.key) return null;
+  if (!id) id = Math.random().toString(36).slice(2, 10);
+  MG.set(id, Object.assign(old || { up: 0, plays: 0, t: Date.now() }, c, { id }));
+  if (MG.size > 600) { const low = [...MG.values()].sort((a, b) => (a.up + a.plays / 5) - (b.up + b.plays / 5) || a.t - b.t)[0]; MG.delete(low.id); }
+  return id;
+}
+function mgList(sort) {
+  const L = [...MG.values()].map(g => ({ id: g.id, name: g.name, by: g.by, mode: g.mode, n: g.n, up: g.up, plays: g.plays, t: g.t }));
+  L.sort(sort === 'new' ? (a, b) => b.t - a.t : (a, b) => (b.up * 3 + b.plays) - (a.up * 3 + a.plays) || b.t - a.t);
+  return L.slice(0, 60);
+}
+function readBody(req, max, cb) { let body = ''; req.on('data', c => { body += c; if (body.length > max) req.destroy(); }); req.on('end', () => { let m = null; try { m = JSON.parse(body); } catch {} cb(m); }); }
+
 function send200(res, obj) { res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' }); res.end(JSON.stringify(obj)); }
 
 const server = http.createServer((req, res) => {
@@ -34,6 +61,11 @@ const server = http.createServer((req, res) => {
     }
     return send200(res, { rooms: out.sort((a, b) => b.n - a.n).slice(0, 40) });
   }
+  if (url === '/mg' && req.method === 'GET') { const q = (req.url.split('?')[1] || ''); return send200(res, { games: mgList(q.includes('sort=new') ? 'new' : 'top') }); }
+  if (url.startsWith('/mg/') && req.method === 'GET') { const g = MG.get(url.slice(4)); return send200(res, g ? { id: g.id, name: g.name, by: g.by, mode: g.mode, code: g.code, up: g.up, plays: g.plays } : { error: 'not found' }); }
+  if (url === '/mg' && req.method === 'POST') return readBody(req, 30000, m => { const id = mgPut(m, m && m.id); send200(res, id ? { id } : { error: 'bad game' }); });
+  if (url === '/mg/sync' && req.method === 'POST') return readBody(req, 200000, m => { let n = 0; if (m && Array.isArray(m.games)) for (const g of m.games.slice(0, 8)) { if (g && g.id && !MG.has(String(g.id)) && mgPut(g, g.id)) n++; } send200(res, { added: n }); });
+  if (url.startsWith('/mg/') && req.method === 'POST') { const [id, act] = url.slice(4).split('/'); const g = MG.get(id); if (g) { if (act === 'up') g.up++; else if (act === 'play') g.plays++; } return send200(res, g ? { up: g.up, plays: g.plays } : { error: 'not found' }); }
   if (url === '/lb' && req.method === 'GET') return send200(res, lbTop());
   if (url === '/lb' && req.method === 'POST') {
     let body = '';
